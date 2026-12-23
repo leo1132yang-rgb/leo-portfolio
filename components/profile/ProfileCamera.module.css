@@ -1,0 +1,553 @@
+.camera {
+  width: min(100%, max(240px, 100svh - 434px));
+  container-type: inline-size;
+  --alloy: linear-gradient(99deg, #aaa79f, #f5f2e9 6%, #e6e2d9 23%, #bdbab3 74%, #c9c6be 95%, #918f89);
+}
+.composition {
+  --shot: 1450ms;
+  --tilt: 7deg;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.16;
+}
+.composition::before {
+  content: "";
+  position: absolute;
+  inset: 7% auto auto 1%;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #ff9962, #fc6331 52%, #d53812);
+  mask-image: linear-gradient(
+    to bottom,
+    #000 54%,
+    transparent 54% 61%,
+    #000 61% 71%,
+    transparent 71% 78%,
+    #000 78% 85%,
+    transparent 85% 91%,
+    #000 91%
+  );
+}
+.portrait {
+  position: absolute;
+  width: 85%;
+  aspect-ratio: 1;
+  left: -3%;
+  bottom: 0;
+  transform-origin: 50% 94%;
+  pointer-events: none;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.handWindow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 60% 40% / 0 0 38% 32%;
+  pointer-events: none;
+}
+.body,
+.grip {
+  display: block;
+  position: absolute;
+  right: 1.7%;
+  bottom: 1.7%;
+  width: 43%;
+  aspect-ratio: 1.38;
+  padding: 0;
+}
+.rig,
+.grip {
+  transform-origin: 50% 56%;
+  transform: rotate(var(--tilt));
+  transition: transform 0.4s var(--ease);
+}
+.rig {
+  position: absolute;
+  display: block;
+  inset: 0;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.grip {
+  opacity: 0;
+}
+.grip img {
+  position: absolute;
+  max-width: none;
+  width: 183%;
+  height: auto;
+  top: -27%;
+  left: -40.7%;
+}
+.grip img:first-child {
+  clip-path: polygon(0 13.5%, 35.5% 13.5%, 35.5% 0, 100% 0, 100% 100%, 0 100%);
+}
+.finger {
+  clip-path: inset(0 64.5% 86.3% 0);
+  transform-origin: 12% 12%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .composition:has(.body:hover) {
+    --tilt: 2deg;
+  }
+}
+.composition:has(.body:focus-visible) {
+  --tilt: 0deg;
+}
+.case,
+.dial,
+.shutter,
+.cover,
+.finder,
+.lens,
+.barrel,
+.barrel span,
+.bezel,
+.glass,
+.focus,
+.counter {
+  display: block;
+  position: absolute;
+  overflow: hidden;
+}
+.case {
+  pointer-events: auto;
+  inset: 6% 0 0;
+  border-radius: 4cqw;
+}
+.front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: repeating-linear-gradient(0deg, #0000 0 1px, #00000008 1.5px 2px), var(--alloy);
+  border-radius: 4cqw;
+  box-shadow:
+    inset 0 0.4cqw 0.3cqw #ffffffe6,
+    inset 0 -0.6cqw 0.55cqw #181a1c9c,
+    0 1.7cqw 4cqw #0005;
+}
+.front > svg {
+  position: absolute;
+  left: 5%;
+  top: 6.2%;
+  width: 17%;
+  height: auto;
+  color: #171919;
+}
+.dial,
+.shutter {
+  bottom: 91%;
+  background:
+    repeating-linear-gradient(90deg, #0004 0 0.36cqw, #fff4 0.45cqw 0.69cqw, transparent 0.7cqw 1cqw), var(--alloy);
+  border-radius: 1cqw;
+  box-shadow:
+    inset 0 0.4cqw 0.25cqw #fffe,
+    inset 0 -2.3cqw 0.4cqw #333;
+}
+.dial {
+  left: 6%;
+  width: 16%;
+  height: 9%;
+}
+.shutter {
+  right: 10%;
+  height: 8%;
+  width: 11%;
+  background: var(--alloy);
+  transition: transform 0.17s;
+}
+.body:active .shutter {
+  transform: translateY(33%);
+}
+.cover {
+  inset: 28% 0 5%;
+  background:
+    linear-gradient(90deg, #521c1399, transparent 4%, #fff2 9%, transparent 27%, #7a130f24 90%, #380c0399),
+    repeating-radial-gradient(ellipse at 40% 30%, #61210c52 0 0.14cqw, #ffefca33 0.21cqw, transparent 0.42cqw) 0
+      0 / 1.1cqw 1cqw,
+    linear-gradient(170deg, #ff7d48, #df4721);
+  box-shadow:
+    inset 0 0.5cqw 0.3cqw #4b180da8,
+    inset 0 -0.6cqw 0.7cqw #310b0544,
+    0 0.45cqw 0.1cqw #fffe;
+}
+.finder {
+  width: 14%;
+  height: 14%;
+  right: 5%;
+  top: 7%;
+  border-radius: 1.7cqw;
+  background:
+    radial-gradient(ellipse at 32% 12%, #bbdbdfcc, transparent 34%),
+    linear-gradient(142deg, #6a707b, #0e1a20 45%, #182b37 73%, #686890);
+  border: 1.2cqw solid #232525;
+  box-shadow:
+    inset 0 0 0 0.65cqw #0d0d0e,
+    0 0.4cqw 0.4cqw #fff,
+    0 -0.4cqw 0.3cqw #353537;
+}
+.counter {
+  left: 7.3%;
+  bottom: 12.8%;
+  width: 10.6%;
+  height: 11.3%;
+  display: grid;
+  place-items: center;
+  padding: 0.68cqw 0 0.6cqw;
+  font: 500 4.2cqw/1.1 var(--mono);
+  color: #fff6de;
+  background: #232322;
+  border-radius: 1.15cqw;
+  box-shadow:
+    inset 0 0.6cqw 1cqw #000,
+    0 0.4cqw 0.2cqw #ffad7d,
+    0 -0.3cqw 0.25cqw #431800;
+}
+.lens,
+.barrel,
+.barrel span,
+.glass {
+  border-radius: 50%;
+}
+.lens {
+  width: 61%;
+  aspect-ratio: 1;
+  top: 53%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 18deg,
+    #acaaaa,
+    #333 16%,
+    #cdccc9 28%,
+    #222 48%,
+    #747673 63%,
+    #f5f5f5 80%,
+    #7f8486 85%,
+    #acaaaa
+  );
+  box-shadow:
+    0 0.3cqw 0.6cqw #000a,
+    1.2cqw 2cqw 2.6cqw #13080399,
+    3.8cqw 4cqw 6cqw #411a0d66;
+}
+.barrel {
+  inset: 1.3%;
+  background:
+    repeating-conic-gradient(#0009 0 0.4deg, transparent 0.76deg 1.5deg),
+    conic-gradient(#26272b, #525455, #0c0d0f, #252626, #747678, #343531, #26272b);
+  box-shadow: 0 0 0 0.2cqw #262222;
+  transition: transform 0.66s var(--ease);
+}
+.barrel span {
+  inset: 4%;
+  background: linear-gradient(140deg, #454545, #101113 53%, #171819);
+  box-shadow:
+    0 0 0 0.3cqw #111,
+    inset 0 0.3cqw 0.35cqw #ffffff55,
+    inset 0 -0.6cqw 0.45cqw black;
+}
+.bezel {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font: 500 12px var(--mono);
+  letter-spacing: 2px;
+  fill: #f2efe4;
+}
+.glass {
+  inset: 19%;
+  background: #07090c;
+  box-shadow:
+    0 0 0 0.6cqw #181f24,
+    0 0 0 1cqw #444448,
+    0 0 0 1.6cqw #131415,
+    0 0 0 1.85cqw #303237,
+    0 0 0 2.3cqw #030405,
+    0 0.25cqw 0.1cqw 2.45cqw #555658;
+}
+.glass img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 89% center;
+  filter: brightness(1.55);
+  animation: expose 0.58s var(--ease) both;
+}
+@keyframes expose {
+  from {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 27% 10% at 31% 13%, #d7ffff8a, transparent 100%),
+    radial-gradient(ellipse 35% 19% at 59% 98%, #9580cf9c, transparent 99%),
+    linear-gradient(150deg, #99d9ff33 0 34%, transparent 35% 76%, #68ece12e);
+  box-shadow:
+    inset 0 0 2cqw 0.4cqw #020612,
+    inset 0 0 4cqw 1cqw #075060aa;
+  transition: transform 0.75s var(--ease);
+}
+.body:hover .glass::after {
+  transform: rotate(23deg);
+}
+.focus {
+  inset: 34%;
+  --mark: linear-gradient(#fff9 0 0);
+  background:
+    var(--mark) top left,
+    var(--mark) top right,
+    var(--mark) bottom left,
+    var(--mark) bottom right,
+    var(--mark) top left,
+    var(--mark) top right,
+    var(--mark) bottom left,
+    var(--mark) bottom right;
+  background-size:
+    22% 1px,
+    22% 1px,
+    22% 1px,
+    22% 1px,
+    1px 22%,
+    1px 22%,
+    1px 22%,
+    1px 22%;
+  background-repeat: no-repeat;
+  transition: transform 0.5s var(--ease);
+}
+.body:hover .focus {
+  transform: scale(0.76);
+}
+/* Keep the button's hit area stationary, while the paired hands and lens
+   travel along one arc. Offsets are relative to the full portrait stage. */
+@media (prefers-reduced-motion: no-preference) {
+  .composition[data-shooting="true"] .rig {
+    animation: lift var(--shot) both;
+  }
+  .composition[data-shooting="true"] .grip {
+    animation:
+      lift var(--shot) both,
+      grasp var(--shot) both;
+  }
+  .composition[data-shooting="true"] :is(.front, .dial, .shutter) {
+    animation: swap var(--shot) both;
+  }
+  .composition[data-shooting="true"] .portrait {
+    animation: aim var(--shot) both;
+  }
+  .composition[data-shooting="true"] .glass img {
+    animation: aperture var(--shot) both;
+  }
+  .composition[data-shooting="true"] .finger {
+    animation: press var(--shot) both;
+  }
+  .composition[data-shooting="true"] .rig::after {
+    position: absolute;
+    content: "";
+    pointer-events: none;
+    width: 90%;
+    aspect-ratio: 1;
+    left: 5%;
+    top: 56%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fffcf6 2%, #e4f4ffdf 19%, #d6ecff66 43%, transparent);
+    animation: flash var(--shot) both;
+  }
+}
+@keyframes lift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(var(--tilt));
+  }
+  6% {
+    transform: translate(-1cqw, 1cqw) rotate(9deg);
+  }
+  24% {
+    transform: translate(-31cqw, -5cqw) rotate(-6deg);
+    animation-timing-function: cubic-bezier(0.22, 0.67, 0.21, 1);
+  }
+  42% {
+    transform: translate(-39.6cqw, -27.2cqw) rotate(0.6deg);
+  }
+  49%,
+  54%,
+  66% {
+    transform: translate(-39.6cqw, -26.6cqw) rotate(0deg);
+  }
+  57% {
+    transform: translate(-39.6cqw, -26.1cqw) rotate(-0.7deg);
+  }
+  84% {
+    transform: translate(-31cqw, -5cqw) rotate(-5deg);
+  }
+  96% {
+    transform: translate(0.6cqw, 0) rotate(8deg);
+  }
+}
+@keyframes aim {
+  0%,
+  9%,
+  100% {
+    transform: rotate(0deg);
+  }
+  41%,
+  69% {
+    transform: rotate(7.4deg);
+  }
+}
+@keyframes grasp {
+  0%,
+  14%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  86% {
+    opacity: 1;
+  }
+}
+@keyframes swap {
+  0%,
+  14%,
+  91%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  86% {
+    opacity: 0;
+  }
+}
+@keyframes aperture {
+  0%,
+  51%,
+  68%,
+  100% {
+    opacity: 1;
+  }
+  55%,
+  59% {
+    opacity: 0;
+  }
+}
+@keyframes press {
+  0%,
+  50%,
+  66%,
+  100% {
+    transform: rotate(0);
+  }
+  55%,
+  59% {
+    transform: rotate(3.2deg);
+  }
+}
+@keyframes flash {
+  0%,
+  54% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.25);
+  }
+  56% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scale(1.25);
+  }
+}
+.controls,
+.controls button,
+.read span {
+  display: flex;
+  align-items: center;
+}
+.controls {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.controls button {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  color: var(--ink);
+  border-radius: 25px;
+  border: 1px solid var(--line);
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+.controls .read {
+  border: 0;
+  gap: 9px;
+  font-size: 14px;
+}
+.read > span {
+  gap: 12px;
+}
+.read svg {
+  color: var(--gold);
+}
+.controls button:hover {
+  border-color: currentColor;
+  color: var(--gold);
+}
+.year {
+  font: 14px var(--mono);
+}
+@container (max-width: 285px) {
+  .read .city {
+    display: none;
+  }
+  .controls .read {
+    gap: 4px;
+  }
+}
+@media (max-width: 767px) {
+  .camera {
+    flex: 0 0 min(46%, 225px);
+  }
+  .body,
+  .grip {
+    width: max(46%, 62px);
+    right: 0;
+    bottom: 0;
+  }
+  .controls {
+    margin-top: 5px;
+  }
+  .controls button {
+    min-width: min(36px, 22cqw);
+    border: 0;
+  }
+  .controls button:first-child {
+    justify-content: flex-start;
+  }
+  .controls button:last-child {
+    justify-content: flex-end;
+  }
+  .controls .read {
+    min-width: 0;
+  }
+  .year {
+    font-size: 12px;
+  }
+}

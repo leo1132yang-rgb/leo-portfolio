@@ -1,201 +1,199 @@
 "use client";
+import { useWorkEntry } from "@/hooks/useFeatured";
+import Link from "@/components/brand/BrandLink";
+import type { PosterItem } from "@/data/posterCollections";
+import { useLanguage } from "./LanguageProvider";
+import { Arrow } from "./brand/Brand";
+import { Artwork, Section, WorkPage, useGallery, number } from "./brand/Work";
+import a from "./brand/Work.module.css";
+import s from "./brand/Print.module.css";
 
-import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { useLanguage } from "@/components/LanguageProvider";
-import { SiteNavbar } from "@/components/layout/SiteNavbar";
-import { ProjectBackButton } from "@/components/ProjectBackButton";
-import { ProjectTiltCard } from "@/components/projects/ProjectTiltCard";
-
-export type PosterItem = { src: string; previewSrc: string };
-type PosterGroup = "event" | "course";
-
-type PosterCopy = {
-  title: { cn: string; en: string };
-  eyebrow: string;
-  description: { cn: string; en: string };
-  tags: { cn: string[]; en: string[] };
-  info: Array<{
-    title: { cn: string; en: string };
-    items: { cn: string[]; en: string[] };
-  }>;
-};
-
-const copy: Record<PosterGroup, PosterCopy> = {
+const groups = {
   event: {
-    title: { cn: "活动及广告海报设计", en: "Event & Advertising Posters" },
-    eyebrow: "EVENT & ADVERTISING",
-    description: {
-      cn: "用于活动宣传、品牌广告、节日传播、线下物料与主题视觉推广，强调信息传达与视觉记忆点的统一。",
-      en: "Visual communication for events, brand campaigns, seasonal promotions and offline materials, balancing clear information with memorable imagery.",
-    },
-    tags: {
-      cn: ["活动宣传", "品牌广告", "节日传播", "KV 视觉", "线下物料"],
-      en: ["Campaigns", "Brand Ads", "Seasonal", "Key Visual", "Print"],
-    },
-    info: [
-      { title: { cn: "项目类型", en: "Project Types" }, items: { cn: ["活动主视觉", "品牌广告", "节日海报", "推广物料"], en: ["Event key visuals", "Brand advertising", "Seasonal posters", "Campaign materials"] } },
-      { title: { cn: "设计关注点", en: "Design Focus" }, items: { cn: ["信息层级", "品牌调性", "传播效率", "视觉冲击力"], en: ["Information hierarchy", "Brand character", "Communication", "Visual impact"] } },
-      { title: { cn: "交付内容", en: "Deliverables" }, items: { cn: ["主视觉海报", "横版延展", "线上传播图", "线下物料视觉"], en: ["Key visual poster", "Landscape adaptations", "Social assets", "Offline materials"] } },
-    ],
+    cn: "活动与广告",
+    en: "Campaigns",
+    href: "/projects/poster-design/event-ad-posters",
+    picks: [16, 17, 18],
   },
   course: {
-    title: { cn: "课程海报设计", en: "Course Posters" },
-    eyebrow: "COURSE POSTERS",
-    description: {
-      cn: "用于课程推广、讲师包装、培训宣传与知识传播场景，强调课程信息清晰、视觉吸引与内容专业感。",
-      en: "Poster systems for courses, speakers, training and knowledge sharing, designed for clarity, attraction and professional credibility.",
-    },
-    tags: {
-      cn: ["课程推广", "讲师包装", "培训宣传", "知识传播", "教育视觉"],
-      en: ["Courses", "Speakers", "Training", "Knowledge", "Education"],
-    },
-    info: [
-      { title: { cn: "应用场景", en: "Applications" }, items: { cn: ["课程招生", "讲师宣传", "培训活动", "系列课程推广"], en: ["Course enrolment", "Speaker promotion", "Training events", "Course series"] } },
-      { title: { cn: "设计重点", en: "Design Focus" }, items: { cn: ["信息清晰", "课程卖点提炼", "专业可信度", "视觉统一性"], en: ["Information clarity", "Value proposition", "Credibility", "Visual consistency"] } },
-      { title: { cn: "交付内容", en: "Deliverables" }, items: { cn: ["单张课程海报", "系列课程海报", "讲师推广图", "培训传播图"], en: ["Course posters", "Poster series", "Speaker assets", "Training assets"] } },
-    ],
+    cn: "课程推广",
+    en: "Courses",
+    href: "/projects/poster-design/course-posters",
+    picks: [12, 9, 14],
   },
 };
-
-function representativeItems(items: PosterItem[], count: number) {
-  if (items.length <= count) return items.map((item, index) => ({ item, index }));
-  const seen = new Set<number>();
-  return Array.from({ length: count }, (_, position) => Math.round((position * (items.length - 1)) / (count - 1)))
-    .filter((index) => !seen.has(index) && seen.add(index))
-    .map((index) => ({ item: items[index], index }));
+type Group = keyof typeof groups;
+const campaignNames = [
+  ["荣耀庆典", "Awards celebration"],
+  ["香港研学游", "Hong Kong study tour"],
+  ["瑞士之旅", "Switzerland"],
+  ["海上之旅", "Harbour cruise"],
+  ["团队活动", "Team event"],
+  ["扬帆启航", "Setting sail"],
+  ["赛马活动", "Horse racing"],
+  ["价值", "Value"],
+  ["植物护肤", "Botanical purity"],
+  ["水润平衡", "Pure balance"],
+  ["抹茶", "Matcha still"],
+  ["智能腕表", "Move smart"],
+  ["家居音响", "Home resonance"],
+  ["无线充电", "Power form"],
+  ["像素汽水", "Pixel fizz"],
+  ["无线耳机", "Air motion"],
+  ["剩余", "Leftovers"],
+  ["塑料之海", "A sea of plastic"],
+  ["等待敲门声", "Waiting for a knock"],
+  ["茧", "Cocoon"],
+  ["把灵感传播出去", "Sharing inspiration"],
+  ["跨年盛典", "New Year gala"],
+  ["未来创想季", "Future ideas"],
+  ["婚礼视觉", "Wedding stationery"],
+  ["团建活动", "Team building"],
+];
+function slide(item: PosterItem, i: number, group: Group, cn: boolean) {
+  const course = group === "course";
+  return {
+    src: item.readerSrc ?? item.src,
+    preview: item.previewSrc,
+    title:
+      !course && campaignNames[i]
+        ? campaignNames[i][cn ? 0 : 1]
+        : (cn ? "课程海报" : "Course poster") + " " + number(i + 1),
+    tall: course && i < 7,
+    format: course
+      ? "course"
+      : [0, 2, 3, 4, 5, 6].includes(i)
+        ? "banner"
+        : i >= 21 && i <= 24
+          ? "kit"
+          : "poster",
+  };
 }
 
-function PosterStack({ items, group }: { items: PosterItem[]; group: PosterGroup }) {
+export function PosterDesignLanding({
+  eventPosters,
+  coursePosters,
+}: {
+  eventPosters: PosterItem[];
+  coursePosters: PosterItem[];
+}) {
+  const { language } = useLanguage(),
+    cn = language === "cn";
+  const plates = ([8, 11, 15, 17, 18, 19] as const)
+    .filter((i) => eventPosters[i])
+    .map((i) => slide(eventPosters[i], i, "event", cn));
+  const { suffix } = useWorkEntry();
+  const gallery = useGallery(plates);
   return (
-    <div className={`poster-category-stack poster-category-stack--${group}`} aria-hidden="true">
-      {representativeItems(items, 5).map(({ item }, index) => (
-        <img key={item.src} src={item.previewSrc} alt="" loading="lazy" decoding="async" className={`poster-category-stack__sheet poster-category-stack__sheet--${index + 1}`} />
-      ))}
-    </div>
+    <WorkPage
+      id="poster-design"
+      intro={
+        cn
+          ? "从一张产品广告到一整套课程长图，按活动与课程分成两组。也可以直接翻看下方的精选作品。"
+          : "Two collections, from product campaigns to long-form course guides. Browse a series or open the selection below."
+      }
+    >
+      <div className={s.sets}>
+        {(["event", "course"] as const).map((group) => {
+          const config = groups[group],
+            items = group === "event" ? eventPosters : coursePosters;
+          return (
+            <Link className={s.book} href={config.href + suffix} key={group}>
+              <div className={s.spread}>
+                {config.picks.map((i) => items[i] && <img alt="" key={i} src={items[i].previewSrc} />)}
+              </div>
+              <div className={s.label}>
+                <h2 className={a.title}>{config[language]}</h2>
+                <span>
+                  {items.length} {cn ? "件作品" : "works"}
+                </span>
+                <Arrow angle={-45} size={25} />
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+      <Section label="Selection" title={cn ? "精选海报" : "Selected posters"} />
+      <div className={s.plates}>
+        {plates.map((item, i) => (
+          <figure className={a.rise} key={item.src}>
+            <Artwork item={item} open={() => gallery.open(i)} />
+            <figcaption>{item.title}</figcaption>
+          </figure>
+        ))}
+      </div>
+      {gallery.viewer}
+    </WorkPage>
   );
 }
-
-function PosterCategoryCard({ group, items }: { group: PosterGroup; items: PosterItem[] }) {
-  const { language } = useLanguage();
-  const cn = language === "cn";
-  const info = copy[group];
-  const href = group === "event" ? "/projects/poster-design/event-ad-posters" : "/projects/poster-design/course-posters";
-
+export function PosterCollectionPage({ items, group }: { items: PosterItem[]; group: Group }) {
+  const { language } = useLanguage(),
+    cn = language === "cn",
+    course = group === "course";
+  const originals = items.map((item, i) => slide(item, i, group, cn));
+  const order = course ? ["course"] : ["poster", "kit", "banner"];
+  const slides = order.flatMap((format) => originals.filter((item) => item.format === format));
+  const { suffix } = useWorkEntry();
+  const gallery = useGallery(slides);
   return (
-    <ProjectTiltCard className={`poster-category-tilt poster-category-tilt--${group}`}>
-      <Link href={href} className="poster-category-card">
-        <div className="poster-category-card__media"><PosterStack group={group} items={items} /><span className="poster-category-card__halo" /></div>
-        <div className="poster-category-card__copy">
-          <div className="poster-category-card__meta"><span>{group === "event" ? "01" : "02"}</span><i>{items.length} {cn ? "张海报" : "POSTERS"}</i></div>
-          <h2>{info.title[language]}</h2>
-          <p>{info.eyebrow}</p>
-          <span className="poster-category-card__action">{cn ? "查看作品" : "View Collection"} <b>→</b></span>
+    <WorkPage
+      id="poster-design"
+      section={"Print　/　" + groups[group].en}
+      title={groups[group][language] + (cn ? "海报" : " posters")}
+      intro={
+        cn
+          ? course
+            ? "课程招募、主题讲座与学习计划。长图打开后可以直接上下滚动阅读。"
+            : "从活动横幅到产品广告与公益海报。点开任一张，可左右翻看整组作品。"
+          : course
+            ? "Course announcements, talks and training programmes. Scroll through longer pieces in the viewer."
+            : "Event banners, product campaigns and public interest posters. Open a piece to browse the collection."
+      }
+    >
+      <div className={s.switcher}>
+        <div className={a.tabs}>
+          {(["event", "course"] as const).map((key) => (
+            <Link
+              key={key}
+              href={groups[key].href + suffix}
+              aria-current={key === group ? "page" : undefined}
+            >
+              {groups[key][language]}
+            </Link>
+          ))}
         </div>
-      </Link>
-    </ProjectTiltCard>
-  );
-}
-
-export function PosterDesignLanding({ eventPosters, coursePosters }: { eventPosters: PosterItem[]; coursePosters: PosterItem[] }) {
-  const { language } = useLanguage();
-  const cn = language === "cn";
-  return (
-    <main className="poster-design-page poster-design-landing">
-      <SiteNavbar />
-      <ProjectBackButton fallbackHref="/projects" />
-      <div className="poster-design-atmosphere" aria-hidden="true" />
-      <section className="poster-design-landing__inner">
-        <Link href="/projects" className="poster-design-breadcrumb">← {cn ? "返回项目作品" : "Back to Projects"}</Link>
-        <header className="poster-design-heading">
-          <div><span>03 / SELECTED WORK</span><h1>{cn ? "视觉海报设计" : "Poster Design"}</h1><p>POSTER DESIGN</p></div>
-          <p className="poster-design-heading__intro">{cn ? "活动传播、品牌广告与课程推广的视觉表达。" : "Visual expression for campaigns, brand advertising and course promotion."}</p>
-        </header>
-        <section className="poster-category-grid" aria-label={cn ? "海报作品分类" : "Poster collections"}>
-          <PosterCategoryCard group="event" items={eventPosters} />
-          <PosterCategoryCard group="course" items={coursePosters} />
-        </section>
-      </section>
-    </main>
-  );
-}
-
-function PosterLightbox({ items, index, onChange, onClose }: { items: PosterItem[]; index: number; onChange: (index: number) => void; onClose: () => void }) {
-  const { language } = useLanguage();
-  const cn = language === "cn";
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowLeft") onChange((index - 1 + items.length) % items.length);
-      if (event.key === "ArrowRight") onChange((index + 1) % items.length);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
-  }, [index, items.length, onChange, onClose]);
-
-  return (
-    <motion.div className="poster-lightbox" role="dialog" aria-modal="true" aria-label={cn ? "海报大图预览" : "Poster preview"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <button type="button" className="poster-lightbox__close" onClick={onClose} aria-label={cn ? "关闭" : "Close"}>×</button>
-      <button type="button" className="poster-lightbox__previous" onClick={() => onChange((index - 1 + items.length) % items.length)} aria-label={cn ? "上一张" : "Previous"}>←</button>
-      <motion.img key={items[index].src} src={items[index].src} alt={cn ? `海报作品 ${String(index + 1).padStart(2, "0")}` : `Poster ${String(index + 1).padStart(2, "0")}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} />
-      <span className="poster-lightbox__count">{String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</span>
-      <button type="button" className="poster-lightbox__next" onClick={() => onChange((index + 1) % items.length)} aria-label={cn ? "下一张" : "Next"}>→</button>
-    </motion.div>
-  );
-}
-
-export function PosterCollectionPage({ group, items }: { group: PosterGroup; items: PosterItem[] }) {
-  const { language } = useLanguage();
-  const cn = language === "cn";
-  const info = copy[group];
-  const [selectedIndex, setSelectedIndex] = useState(group === "course" ? Math.min(5, items.length - 1) : 0);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const featured = useMemo(() => representativeItems(items, 6), [items]);
-
-  return (
-    <main className="poster-design-page poster-collection-page">
-      <SiteNavbar />
-      <ProjectBackButton fallbackHref="/projects/poster-design" />
-      <div className="poster-design-atmosphere" aria-hidden="true" />
-      <section className="poster-collection-page__inner">
-        <div className="poster-collection-topline"><Link href="/projects/poster-design" className="poster-design-breadcrumb">← {cn ? "返回视觉海报设计" : "Back to Poster Design"}</Link><span>{group === "event" ? "01" : "02"} / {String(items.length).padStart(2, "0")}</span></div>
-        <section className="poster-collection-columns">
-          <div className="poster-viewer-column">
-            <button type="button" className="poster-main-viewer" onClick={() => setLightboxIndex(selectedIndex)}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.img key={items[selectedIndex].previewSrc} src={items[selectedIndex].previewSrc} alt={cn ? `当前海报 ${selectedIndex + 1}` : `Current poster ${selectedIndex + 1}`} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.22 }} />
-              </AnimatePresence>
-              <span>{cn ? "点击查看大图" : "View full size"} ↗</span>
-            </button>
-            <div className="poster-thumbnail-rail" aria-label={cn ? "选择海报" : "Select poster"}>
-              {items.map((item, index) => <button type="button" key={item.src} className={selectedIndex === index ? "is-active" : ""} onClick={() => setSelectedIndex(index)} aria-label={cn ? `选择第 ${index + 1} 张海报` : `Select poster ${index + 1}`}><img src={item.previewSrc} alt="" loading="lazy" decoding="async" /><i>{String(index + 1).padStart(2, "0")}</i></button>)}
+        <span>
+          {items.length} {cn ? "件作品" : "works"}
+        </span>
+      </div>
+      {order.map((format) => {
+        const subset = slides.filter((item) => item.format === format);
+        if (!subset.length) return null;
+        return (
+          <section key={format}>
+            {format === "kit" && (
+              <Section label="Event identity" title={cn ? "活动物料" : "Event graphics"} />
+            )}
+            {format === "banner" && <Section label="Wide format" title={cn ? "活动横幅" : "Banners"} />}
+            <div className={s.index} data-format={format}>
+              {subset.map((item) => {
+                const i = slides.indexOf(item);
+                return (
+                  <figure key={item.src} className={a.rise}>
+                    <Artwork item={item} priority={i < 4} open={() => gallery.open(i)} />
+                    <figcaption>
+                      {!course && <small>{number(i + 1)}　</small>}
+                      {item.title}
+                      {item.tall && <span>{cn ? "长图" : "Scroll"}</span>}
+                    </figcaption>
+                  </figure>
+                );
+              })}
             </div>
-          </div>
-          <div className="poster-collection-story">
-            <span className="poster-collection-story__number">{group === "event" ? "01" : "02"}</span>
-            <p className="poster-collection-story__eyebrow">{info.eyebrow}</p>
-            <h1>{info.title[language]}</h1>
-            <p className="poster-collection-story__description">{info.description[language]}</p>
-            <div className="poster-collection-tags">{info.tags[language].map((tag) => <span key={tag}>{tag}</span>)}</div>
-            <div className="poster-featured-heading"><div><span>{cn ? "精选作品" : "Selected Works"}</span><p>SELECTED POSTERS / 06</p></div><i /></div>
-            <div className="poster-featured-grid">
-              {featured.map(({ item, index }, position) => <button type="button" key={item.src} onClick={() => setSelectedIndex(index)} className={selectedIndex === index ? "is-active" : ""}><img src={item.previewSrc} alt="" loading="lazy" decoding="async" /><span><b>{cn ? "代表作品" : "Selected work"} {String(position + 1).padStart(2, "0")}</b><i>{cn ? "查看大图" : "View poster"} →</i></span></button>)}
-            </div>
-          </div>
-          <aside className="poster-collection-info">
-            <div className="poster-collection-info__head"><span>ARCHIVE</span><b>{String(items.length).padStart(2, "0")}</b><p>{cn ? "张真实海报作品" : "Original poster works"}</p></div>
-            {info.info.map((section, sectionIndex) => <section key={section.title.cn}><h2><span>0{sectionIndex + 1}</span>{section.title[language]}</h2><ul>{section.items[language].map((item) => <li key={item}>{item}</li>)}</ul></section>)}
-          </aside>
-        </section>
-        <section className="poster-full-gallery">
-          <header><div><span>{cn ? "全部作品" : "Complete Archive"}</span><h2>{info.title[language]}</h2></div><p>{String(items.length).padStart(2, "0")} / POSTERS</p></header>
-          <div className="poster-full-gallery__grid">{items.map((item, index) => <button type="button" key={item.src} onClick={() => setLightboxIndex(index)}><span><img src={item.previewSrc} alt="" loading="lazy" decoding="async" /></span><i>{String(index + 1).padStart(2, "0")}</i></button>)}</div>
-        </section>
-      </section>
-      <AnimatePresence>{lightboxIndex !== null && <PosterLightbox items={items} index={lightboxIndex} onChange={setLightboxIndex} onClose={() => setLightboxIndex(null)} />}</AnimatePresence>
-    </main>
+          </section>
+        );
+      })}
+      {gallery.viewer}
+    </WorkPage>
   );
 }

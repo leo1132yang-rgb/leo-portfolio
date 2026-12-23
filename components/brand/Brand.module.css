@@ -1,0 +1,1023 @@
+.frame {
+  --paper: #101417;
+  --surface: #1a2025;
+  --ink: #f6f4ee;
+  --sub: #b9bec0;
+  --line: #cfdae335;
+  --accent: #ff6939;
+  --gold: #ff8962;
+  --blue: #c1c9cd;
+  --serif: "Baskerville", "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --gutter: clamp(36px, 6.5vw, 148px);
+  --site-width: 1480px;
+  --inset: max(var(--gutter), (100vw - var(--site-width)) / 2);
+  --nav: 88px;
+  --chapter-space: clamp(80px, 8vw, 146px);
+  --chapter-title: clamp(46px, 4.85vw, 86px);
+  --ease: cubic-bezier(0.18, 0.72, 0.24, 1);
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100svh;
+  font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.paper {
+  --paper: #f0ede4;
+  --ink: #1d2223;
+  --sub: #45494a;
+  --blue: #515653;
+  --gold: #ab3915;
+  --line: #211c1633;
+  --accent: #d64c21;
+  color-scheme: light;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 7% 12%, #fffdf683, transparent 52%),
+    linear-gradient(114deg, #ece8dd, var(--paper) 54%, #e5e0d5);
+}
+.paper .pill:hover {
+  color: #fffaf4;
+}
+.frame :is(h1, h2, h3, h4, p, figure, ol, ul) {
+  margin: 0;
+}
+.frame button,
+.frame a {
+  touch-action: manipulation;
+}
+.frame svg {
+  flex: none;
+}
+.frame :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 5px;
+}
+.frame [id] {
+  scroll-margin-top: calc(var(--nav) + 8px);
+}
+.wrap {
+  width: min(var(--site-width), 100% - var(--gutter) * 2);
+  margin-inline: auto;
+}
+.frame .header {
+  display: block;
+  position: fixed;
+  z-index: 190;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--nav);
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: rgb(16 20 23 / 86%);
+  box-shadow: 0 1px var(--line);
+  backdrop-filter: blur(20px) saturate(125%);
+  transition:
+    color 0.26s,
+    background 0.4s var(--ease),
+    backdrop-filter 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+.frame .header[data-light="true"] {
+  color: #1d2223;
+  background: #f0ede4ee;
+  box-shadow: 0 1px #211c162b;
+}
+.header[data-light="true"] .contact {
+  border-color: #211c1655;
+}
+.header[data-light="true"] .contact:hover {
+  background: #1d2223;
+  color: #fffaf4;
+}
+.frame .header[data-glass="true"] {
+  color: white;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.header .wrap {
+  display: grid;
+  height: 100%;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  color: inherit;
+  font-weight: 650;
+  font-size: 29px;
+  letter-spacing: -0.064em;
+  line-height: 1;
+}
+.trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  min-width: 0;
+  min-height: 44px;
+  max-width: min(25vw, 340px);
+  font: 500 17px/1.35 var(--serif);
+}
+.trail span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.trail svg {
+  color: var(--gold);
+  transition: translate 0.18s var(--ease);
+}
+.trail:is(:hover, :focus-visible) svg {
+  translate: -3px 0;
+}
+@media (min-width: 768px) and (max-width: 1050px) {
+  .trail {
+    max-width: 15vw;
+  }
+}
+@media (max-width: 767px) {
+  .trail {
+    max-width: calc(100% - 185px);
+    font-size: 16px;
+    gap: 7px;
+  }
+}
+.signature {
+  display: block;
+  width: 83px;
+  height: 50px;
+  transform: rotate(-8deg);
+  overflow: visible;
+}
+.signature path {
+  stroke-dasharray: 1;
+}
+.sun {
+  color: var(--accent);
+  transition: transform 0.75s var(--ease);
+}
+.logo:hover .sun {
+  transform: rotate(-28deg);
+}
+.progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.links,
+.navRight,
+.lang,
+.contact,
+.hamburger,
+.textLink,
+.pill,
+.footerLinks,
+.footerLinks button,
+.closing a,
+.menuTop,
+.drawerLinks a {
+  display: flex;
+  align-items: center;
+}
+.links {
+  gap: clamp(20px, 3vw, 52px);
+}
+.links a {
+  font-size: 15px;
+  letter-spacing: 0.015em;
+  line-height: 44px;
+  position: relative;
+  font-weight: 500;
+  color: inherit;
+  transition: opacity 0.22s;
+}
+.links a::after,
+.links .marker {
+  content: "";
+  position: absolute;
+  inset: 2px -15px;
+  border-radius: 22px;
+  background: currentColor;
+  opacity: 0;
+  scale: 0.92;
+  transition:
+    opacity 0.18s,
+    scale 0.22s var(--ease);
+  pointer-events: none;
+}
+.links a:not([aria-current]):hover::after {
+  opacity: 0.075;
+  scale: 1;
+}
+.links .marker {
+  scale: 1;
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent);
+}
+.links .marker::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 7px);
+  bottom: 0;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+@media (max-width: 1150px) {
+  .links a::after,
+  .links .marker {
+    inset-inline: -9px;
+  }
+}
+.navRight {
+  justify-content: flex-end;
+  gap: clamp(12px, 2.2vw, 38px);
+}
+.lang button {
+  min-width: 34px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.64;
+  transition: opacity 0.18s;
+}
+.lang button[aria-pressed="true"],
+.lang button:hover {
+  opacity: 1;
+}
+.lang button + button {
+  position: relative;
+  margin-left: 6px;
+}
+.lang button + button::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: -3px;
+  height: 12px;
+  width: 1px;
+  transform: rotate(18deg);
+  background: currentColor;
+  opacity: 0.5;
+}
+.contact {
+  border-radius: 99px;
+  border: 1px solid #ffffff69;
+  padding: 0 19px;
+  transition:
+    background 0.28s,
+    color 0.28s;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.contact svg {
+  transition: translate 0.3s var(--ease);
+}
+.contact:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.contact:hover svg {
+  translate: 3px -3px;
+}
+.hamburger {
+  display: none;
+  justify-content: flex-end;
+  width: 40px;
+  height: 44px;
+}
+.drawer {
+  border: 0;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0 var(--gutter) 38px;
+  max-height: none;
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+}
+.drawer[open] {
+  display: flex;
+  flex-direction: column;
+  animation: rise 0.33s var(--ease);
+}
+:global(html):has(.drawer[open]) {
+  overflow: hidden;
+}
+.menuTop {
+  justify-content: space-between;
+  min-height: var(--nav);
+  margin-bottom: auto;
+}
+.menuTop button {
+  font: 300 38px/1 Arial;
+  width: 44px;
+  height: 44px;
+  text-align: right;
+}
+.drawerLinks {
+  padding-block: 32px;
+}
+.drawerLinks a {
+  gap: 20px;
+  line-height: 2.4;
+  font-size: clamp(27px, 8vw, 40px);
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+.drawerLinks a {
+  animation: rise 0.48s var(--ease) backwards;
+}
+.drawerLinks a:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.drawerLinks a:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.drawerLinks a:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.drawerLinks small {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 400;
+}
+.drawerLinks svg {
+  margin-left: auto;
+}
+.drawerLinks [aria-current="true"],
+.drawerLinks [aria-current="page"] {
+  color: var(--gold);
+}
+.drawer .contact {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.frame .footer {
+  display: block;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  background: radial-gradient(ellipse at 83% 100%, #39241f66, transparent 60%), #0b1014;
+  color: var(--ink);
+  letter-spacing: 0;
+  text-transform: none;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.closing {
+  padding: clamp(62px, 6vw, 114px) 0;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: center;
+}
+.clock {
+  font: 12px/1.5 var(--mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sub);
+}
+.clock::before {
+  content: "";
+  background: var(--accent);
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+.closing p a {
+  font: 500 clamp(45px, 6.5vw, 120px) / 1.13 var(--serif);
+  margin: 26px 0;
+  letter-spacing: -0.045em;
+  gap: 0.36em;
+  width: fit-content;
+}
+.closing p svg {
+  width: 0.8em;
+  height: 0.8em;
+  color: var(--accent);
+  stroke-width: 1.24;
+}
+.closing .signature {
+  width: clamp(142px, 18vw, 308px);
+  height: auto;
+  color: var(--accent);
+}
+.closing .clock {
+  color: #eee9df;
+}
+.closing:hover .signature path {
+  animation: ink 1s var(--ease);
+}
+.email {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.email a {
+  font-size: clamp(16px, 1.48vw, 25px);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  border-bottom: 1px solid var(--line);
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.email button,
+.cardTop button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--sub);
+}
+.email button:hover,
+.card button:hover:not(.pill),
+.card a:hover:not(.pill) {
+  color: var(--gold);
+}
+.email span {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  font-size: 13px;
+  color: var(--gold);
+}
+:global(html):has(.card[open]) {
+  overflow: hidden;
+}
+.card {
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  max-height: 92dvh;
+  width: min(92%, 530px);
+  color: var(--ink);
+  background: transparent;
+}
+.card > div {
+  padding: clamp(20px, 4vw, 44px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.card[open] {
+  animation: rise 0.4s var(--ease);
+}
+.card::backdrop {
+  background: #07090cbb;
+  backdrop-filter: blur(10px);
+}
+.cardTop,
+.identity,
+.cardLinks {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cardTop {
+  justify-content: space-between;
+  margin-top: -12px;
+}
+.cardTop button {
+  font: 300 35px/1 Arial;
+  margin-right: -10px;
+}
+.identity {
+  margin: 38px 0 12px;
+}
+.identity h2 {
+  font: 500 clamp(40px, 6vw, 58px) / 1.2 var(--serif);
+  letter-spacing: -0.04em;
+}
+.identity .signature {
+  margin-left: auto;
+  color: var(--accent);
+}
+.identity .sun {
+  width: 30px;
+}
+.card p {
+  color: var(--sub);
+  font-size: clamp(12px, 3.2vw, 15px);
+  line-height: 1.65;
+}
+.card .email {
+  margin: 30px 0 42px;
+}
+.cardLinks {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  gap: clamp(16px, 4vw, 34px);
+}
+.cardLinks .pill {
+  padding: 0 18px;
+  gap: 10px;
+}
+.cardLinks .textLink {
+  gap: 6px;
+}
+.footer a:hover,
+.footer button:hover {
+  color: var(--gold);
+}
+.footerLinks {
+  gap: 28px;
+  padding: 28px 0 40px;
+  font-size: 14px;
+  border-top: 1px solid #ffffff36;
+  color: #dae0e1;
+}
+.footerLinks span {
+  margin-right: auto;
+}
+.footerLinks button {
+  gap: 7px;
+}
+.eyebrow {
+  font: 500 12px/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--blue);
+}
+.eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--accent);
+}
+.pageTitle {
+  font-size: clamp(56px, 5.8vw, 100px);
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+.textLink,
+.pill {
+  gap: 14px;
+  width: fit-content;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 550;
+  min-height: 46px;
+}
+.textLink svg,
+.pill svg,
+.closing a svg {
+  transition: translate 0.3s var(--ease);
+}
+.textLink:hover svg,
+.closing a:hover svg {
+  translate: 3px -3px;
+}
+.pill {
+  border-radius: 60px;
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 56px;
+  padding: 0 27px;
+  gap: 22px;
+  transition:
+    background 0.25s,
+    transform 0.25s;
+}
+.pill:hover {
+  background: var(--gold);
+  transform: translateY(-2px);
+}
+.pill:hover svg {
+  translate: 4px 0;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The element stays visible in browsers without scroll-driven animation. */
+@keyframes approach {
+  from {
+    opacity: 0.4;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer {
+      view-timeline: --footer;
+    }
+    .closing .signature path {
+      animation: ink linear both;
+      animation-timeline: --footer;
+      animation-range: entry 12% entry 84%;
+    }
+    .approach,
+    .closing {
+      animation: approach linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 34%;
+    }
+  }
+}
+.reveal {
+  animation: rise 0.72s var(--ease) both;
+}
+:global(body):has(.frame) :global(.sound-toggle__panel) {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+}
+:global(body):has(.frame) :global(.sound-toggle:not(.is-open) .sound-toggle__panel) {
+  visibility: hidden;
+}
+:global(body):has(.frame) :global(.sound-toggle__button) {
+  font-size: 0;
+  min-width: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  background: #1d211ddb;
+  color: white;
+  border: 1px solid #ffffff66;
+  box-shadow: none;
+}
+:global(body):has(.frame) :global(.sound-toggle__button) span {
+  font-size: 0;
+  color: #f8f7f3;
+  width: 20px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(
+    0 37%,
+    14% 37%,
+    14% 63%,
+    0 63%,
+    0 37%,
+    29% 37%,
+    29% 15%,
+    43% 15%,
+    43% 85%,
+    29% 85%,
+    29% 37%,
+    57% 37%,
+    57% 0%,
+    71% 0%,
+    71% 100%,
+    57% 100%,
+    57% 37%,
+    86% 37%,
+    86% 26%,
+    100% 26%,
+    100% 74%,
+    86% 74%,
+    86% 37%
+  );
+}
+:global(body):has(.frame) :global(.sound-toggle__button[aria-pressed="false"]) span {
+  height: 3px;
+  clip-path: none;
+}
+@media (max-width: 1050px) {
+  .frame {
+    --gutter: 4.8vw;
+    --nav: 80px;
+  }
+  .links {
+    gap: 22px;
+  }
+  .links a {
+    font-size: 14px;
+  }
+  .contact {
+    padding: 0 14px;
+  }
+  .navRight {
+    gap: 12px;
+  }
+  .logo .sun {
+    width: 30px;
+  }
+  .logo {
+    font-size: 25px;
+    gap: 7px;
+  }
+  .signature {
+    width: 69px;
+    height: 42px;
+  }
+  .header .wrap {
+    grid-template-columns: auto 1fr auto;
+  }
+  .links {
+    justify-content: center;
+  }
+}
+@media (max-width: 767px) {
+  .frame {
+    --gutter: clamp(19px, 6vw, 34px);
+    --chapter-space: clamp(46px, 12vw, 76px);
+    --chapter-title: clamp(32px, 8.8vw, 48px);
+    --nav: calc(68px + env(safe-area-inset-top));
+  }
+  .frame .header,
+  .menuTop {
+    padding-top: env(safe-area-inset-top);
+  }
+  .header .wrap {
+    display: flex;
+    justify-content: space-between;
+  }
+  .links,
+  .navRight .contact {
+    display: none;
+  }
+  .navRight {
+    gap: clamp(4px, 2vw, 12px);
+  }
+  .hamburger {
+    display: flex;
+  }
+  .lang button {
+    min-width: 36px;
+  }
+  .eyebrow {
+    font-size: 11px;
+  }
+  .pageTitle {
+    font-size: clamp(40px, 11vw, 56px);
+  }
+  .textLink,
+  .pill {
+    font-size: 14px;
+    gap: 11px;
+  }
+  .pill {
+    padding: 0 21px;
+    min-height: 50px;
+  }
+  /* The eight-pixel anchor allowance belongs to the arriving chapter. */
+  .frame [data-mobile-chapter="profile"]::before,
+  .frame [data-mobile-chapter="projects"]::before {
+    content: "";
+    position: absolute;
+    inset: -9px 0 auto;
+    height: 10px;
+    background: var(--paper);
+    pointer-events: none;
+  }
+  .closing .signature {
+    position: absolute;
+    right: 0;
+    top: 8%;
+    width: clamp(60px, 18vw, 100px);
+  }
+  .closing {
+    position: relative;
+    padding: 58px 0 54px;
+  }
+  .footerLinks {
+    flex-wrap: wrap;
+    gap: 15px 22px;
+    font-size: 13px;
+    padding-bottom: 44px;
+  }
+  .footerLinks span {
+    order: 1;
+    width: 100%;
+  }
+  .footerLinks button {
+    margin-left: auto;
+  }
+}
+/* The header stays still. Turn between neighbouring projects, or follow a
+   photograph when both pages have the same artwork in view. */
+@keyframes departPage {
+  to {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+@keyframes enterPage {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes returnPage {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nextPage {
+  from {
+    opacity: 0;
+    transform: translateX(4%);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@keyframes previousPage {
+  from {
+    opacity: 0;
+    transform: translateX(-4%);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@keyframes dim {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame .header {
+    view-transition-name: leo-navigation;
+  }
+  .links .marker {
+    view-transition-name: leo-marker;
+  }
+  :global(html):has(.frame)::view-transition {
+    pointer-events: none;
+    background: #101417;
+    --turn-ease: cubic-bezier(0.28, 0.72, 0.18, 1);
+    --turn-time: 0.32s;
+  }
+  :global(html[data-turn="art"]):has(.frame)::view-transition {
+    --turn-time: 0.44s;
+  }
+  :global(html[data-turn="back"]):has(.frame)::view-transition-new(root) {
+    animation-name: returnPage;
+  }
+  :global(html[data-turn="back"]):has(.frame)::view-transition-old(root),
+  :global(html[data-turn="previous"]):has(.frame)::view-transition-old(root),
+  :global(html[data-turn="next"]):has(.frame)::view-transition-old(root) {
+    animation-name: dim;
+  }
+  :global(html):has(.frame)::view-transition-old(root) {
+    animation: departPage var(--turn-time) var(--turn-ease) both;
+    mix-blend-mode: normal;
+  }
+  :global(html):has(.frame)::view-transition-new(root) {
+    animation: enterPage var(--turn-time) var(--turn-ease) both;
+    mix-blend-mode: normal;
+  }
+  :global(html[data-turn="next"]):has(.frame)::view-transition-new(root) {
+    animation-name: nextPage;
+  }
+  :global(html[data-turn="previous"]):has(.frame)::view-transition-new(root) {
+    animation-name: previousPage;
+  }
+  :global(html[data-turn="art"]):has(.frame)::view-transition-old(root) {
+    animation: dim 0.2s ease-out both;
+  }
+  :global(html[data-turn="art"]):has(.frame)::view-transition-new(root) {
+    animation: develop 0.3s ease-out 0.07s both;
+  }
+  :global(html):has(.frame)::view-transition-group(leo-art),
+  :global(html):has(.frame)::view-transition-group(leo-marker) {
+    animation-duration: var(--turn-time);
+    animation-timing-function: var(--turn-ease);
+    z-index: 1;
+  }
+  :global(html):has(.frame)::view-transition-image-pair(leo-art) {
+    overflow: clip;
+  }
+  :global(html):has(.frame)::view-transition-old(leo-art),
+  :global(html):has(.frame)::view-transition-new(leo-art) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  /* One exposure throughout the move, even when the two crops differ. */
+  :global(html[data-turn="art"]):has(.frame)::view-transition-old(leo-art) {
+    opacity: 0;
+  }
+  :global(html):has(.frame)::view-transition-old(leo-art):only-child {
+    animation: dim 0.18s ease-out both;
+  }
+  :global(html):has(.frame)::view-transition-group(leo-navigation) {
+    z-index: 2;
+    animation-duration: 0.36s;
+  }
+  :global(html[data-turn="page"]):has(.frame)::view-transition-old(leo-navigation) {
+    animation: dim 0.13s ease 0.09s both;
+  }
+  :global(html[data-turn="page"]):has(.frame)::view-transition-new(leo-navigation) {
+    animation: develop 0.13s ease 0.09s both;
+  }
+  :global(html):has(.frame)::view-transition-group(leo-marker) {
+    z-index: 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.frame) {
+    scroll-behavior: auto;
+  }
+  .frame *,
+  .frame *::before,
+  .frame *::after,
+  .frame details::details-content {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A native pointer stays visible over dialogs in the browser’s top layer. */
+@media (hover: hover) and (pointer: fine) {
+  :global(html.has-sun-cursor):has(.frame),
+  :global(html.has-sun-cursor):has(.frame) :global(body) {
+    cursor: auto !important;
+  }
+  :global(html.has-sun-cursor) .frame :is(a, button, summary),
+  :global(html.has-sun-cursor):has(.frame) :global(.sound-toggle button) {
+    cursor: pointer !important;
+  }
+  :global(html.has-sun-cursor):has(.frame) :global(.sun-cursor) {
+    display: none;
+  }
+}

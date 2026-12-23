@@ -1,0 +1,104 @@
+.strip {
+  display: flex;
+  align-items: center;
+}
+.strip {
+  position: relative;
+  width: fit-content;
+  margin-top: clamp(14px, 2.5svh, 32px);
+  color: #fffefaed;
+  font-size: 13px;
+  text-shadow: 0 1px 8px #04101caa;
+  animation: appear 0.78s var(--ease) 0.34s backwards;
+}
+.strip > span:first-child {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.strip > span:first-child::after {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: #ffffff70;
+}
+.strip button {
+  width: clamp(32px, 2.5vw, 42px);
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.strip button:focus-visible {
+  outline-offset: -2px;
+}
+.strip img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 21%;
+  filter: grayscale(1) brightness(1.65) contrast(0.72);
+  opacity: 0.82;
+  transition: translate 0.32s var(--ease), filter 0.28s, opacity 0.28s;
+}
+.strip button:is([data-active="true"], :focus-visible) img {
+  translate: 0 -3px;
+  filter: none;
+  opacity: 1;
+}
+.caption {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  pointer-events: none;
+}
+.caption span {
+  display: block;
+  font-size: 12px;
+  color: white;
+  padding: 5px 10px;
+  background: #0b121be6;
+  border-radius: 3px;
+  animation: appear .24s var(--ease);
+}
+@media (max-width: 767px) {
+  .strip {
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  .strip > span:first-child {
+    gap: 7px;
+    margin-right: 4px;
+  }
+  .strip > span:first-child::after {
+    width: 12px;
+  }
+  .strip button {
+    width: clamp(28px, 8.7vw, 38px);
+  }
+  .strip img {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-height: 615px) {
+  .strip {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+  .strip button {
+    height: 34px;
+    width: 28px;
+  }
+  .strip img {
+    width: 18px;
+    height: 18px;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}

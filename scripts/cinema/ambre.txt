@@ -1,0 +1,10 @@
+Didot|7|AMBRE
+Baskerville|16|N° 07
+AvenirNext-Medium|26|EAU DE PARFUM
+Baskerville-Italic|4|Sillage
+AvenirNext-Medium|13|50 ml     /     1.7 FL.OZ.
+AvenirNext-Medium|33|SILLAGE   /   N° 07
+PingFangSC-Regular|23|余 香 入 暮
+Baskerville|12|A
+Didot-Italic|6|Lumière
+AvenirNext-Medium|8|07

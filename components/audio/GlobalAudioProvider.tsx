@@ -39,7 +39,7 @@ function useAudioModel(){
  const source=usingVinyl?vinylTrack.src:audioTracks[currentTrack].src;
  const sourceKey=usingVinyl?vinylId:currentTrack;
  // Keep the mobile reading journey silent until the visitor enters Room.
- const shouldPlay=ready&&isEnabled&&!(mobileViewport&&pathname==='/')&&(!usingVinyl||vinylWantsPlay);
+ const shouldPlay=ready&&isEnabled&&!pathname.startsWith('/projects/articles/')&&!(mobileViewport&&pathname==='/')&&(!usingVinyl||vinylWantsPlay);
  const [retry,setRetry]=useState(0);
  useEffect(()=>{engine.current?.configure(sourceKey,source,shouldPlay,audioTracks[currentTrack].baseVolume*volume,!usingVinyl);},[sourceKey,source,shouldPlay,currentTrack,volume,usingVinyl,retry]);
  useEffect(()=>{

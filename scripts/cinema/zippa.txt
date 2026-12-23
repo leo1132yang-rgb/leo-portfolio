@@ -1,0 +1,13 @@
+HelveticaNeue-CondensedBlack|0|ZIPPA
+AvenirNext-Heavy|12|CITRUS  SODA
+AvenirNext-Bold|10|SPARKLING
+HelveticaNeue-Bold|9|330 mL
+AvenirNext-Heavy|15|MANDARIN
+AvenirNext-Heavy|15|LIME
+AvenirNext-Heavy|15|PINK GRAPEFRUIT
+HelveticaNeue-CondensedBlack|0|POP!
+HelveticaNeue-CondensedBlack|1|FIZZ.
+PingFangSC-Semibold|10|柑 橘 气 泡 饮
+AvenirNext-Heavy|20|CITRUS   /   SODA
+HelveticaNeue-CondensedBlack|0|ZING!
+PingFangSC-Semibold|12|开 罐  有  气

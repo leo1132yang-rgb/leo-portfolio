@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 960" width="1440" height="960" fill="#231f19" font-family="Helvetica,Arial,sans-serif"><title>FOLD 9 — Six-panel accordion proof</title>
+<defs>
+<filter id="shadow" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="5" dy="15" stdDeviation="13" flood-color="#211c16" flood-opacity=".22"/></filter>
+<linearGradient id="valley"><stop stop-color="#3e210b" stop-opacity="0"/><stop offset="1" stop-color="#3e210b" stop-opacity=".22"/></linearGradient><linearGradient id="mountain"><stop stop-color="#3e210b" stop-opacity=".11"/><stop offset="1" stop-color="#3e210b" stop-opacity="0"/></linearGradient>
+</defs>
+<path fill="#ded9cb" d="M0 0h1440v960H0z"/>
+<g font-family="monospace" font-size="20" letter-spacing="2"><text x="70" y="75">FOLD 9</text><text x="1370" y="75" text-anchor="end">ACCORDION / 6 PANELS</text></g>
+<g transform="translate(120 225)">
+<rect filter="url(#shadow)" width="1200" height="510" fill="#f8ebcd"/>
+<g transform="translate(0)">
+<text x="20" y="54" font-family="monospace" font-size="18">F9 / 01</text>
+<g transform="translate(20 85)"><path fill="#e63217" d="M0 0h160v92a80 80 0 0 1-160 0Z"/><path d="M0 180a160 160 0 0 1 160 160H0Z"/></g>
+<text x="20" y="486" font-family="monospace" font-size="16" letter-spacing="1">HINGE</text>
+<path d="M0 0h200v510H0Z" fill="url(#mountain)"/>
+</g>
+<g transform="translate(200)">
+<text x="20" y="54" font-family="monospace" font-size="18">F9 / 02</text>
+<g transform="translate(20 85)"><path fill="#e63217" d="M0 208H160V340H0z"/><path d="M0 170l40-170v170l-40 170z"/><path d="M40 170l40-170v170l-40 170z"/><path d="M80 170l40-170v170l-40 170z"/><path d="M120 170l40-170v170l-40 170z"/></g>
+<text x="20" y="486" font-family="monospace" font-size="16" letter-spacing="1">FREQUENCY</text>
+<path d="M0 0h200v510H0Z" fill="url(#valley)"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" d="M0-42v28M0 524v28"/><path fill="none" stroke="#231f19" opacity=".5" stroke-dasharray="4 6" d="M0 0v510"/></g>
+<g transform="translate(400)">
+<text x="20" y="54" font-family="monospace" font-size="18">F9 / 03</text>
+<g transform="translate(20 85)"><circle fill="#e63217" cx="80" cy="110" r="80"/><circle cx="80" cy="230" r="80" opacity=".92"/></g>
+<text x="20" y="486" font-family="monospace" font-size="16" letter-spacing="1">ECLIPSE</text>
+<path d="M0 0h200v510H0Z" fill="url(#mountain)"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" d="M0-42v28M0 524v28"/><path fill="none" stroke="#231f19" opacity=".5" stroke-dasharray="4 6" d="M0 0v510"/></g>
+<g transform="translate(600)">
+<text x="20" y="54" font-family="monospace" font-size="18">F9 / 04</text>
+<g transform="translate(20 85)"><path fill="#e63217" d="M0 340v-150H160V340z"/><path d="M0 268v-110h40v-42h40v-42h40V32h40v110h-40v42H80v42H40v42Z"/></g>
+<text x="20" y="486" font-family="monospace" font-size="16" letter-spacing="1">RISING</text>
+<path d="M0 0h200v510H0Z" fill="url(#valley)"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" d="M0-42v28M0 524v28"/><path fill="none" stroke="#231f19" opacity=".5" stroke-dasharray="4 6" d="M0 0v510"/></g>
+<g transform="translate(800)">
+<text x="20" y="54" font-family="monospace" font-size="18">F9 / 05</text>
+<g transform="translate(20 85)"><path fill="#e63217" d="M0 340V132Q0 57 160 0v80Z"/><path d="M0 340Q42 147 160 95V340z"/></g>
+<text x="20" y="486" font-family="monospace" font-size="16" letter-spacing="1">TURN</text>
+<path d="M0 0h200v510H0Z" fill="url(#mountain)"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" d="M0-42v28M0 524v28"/><path fill="none" stroke="#231f19" opacity=".5" stroke-dasharray="4 6" d="M0 0v510"/></g>
+<g transform="translate(1000)">
+<text x="20" y="54" font-family="monospace" font-size="18">F9 / 06</text>
+<g transform="translate(20 85)"><path fill="#e63217" d="M0 0h160L0 170zm160 340H0l160-170Z"/><path d="M0 188 160 18v130L0 318Z"/></g>
+<text x="20" y="486" font-family="monospace" font-size="16" letter-spacing="1">SHIFT</text>
+<path d="M0 0h200v510H0Z" fill="url(#valley)"/>
+<path fill="none" stroke="currentColor" stroke-width="1.5" d="M0-42v28M0 524v28"/><path fill="none" stroke="#231f19" opacity=".5" stroke-dasharray="4 6" d="M0 0v510"/></g>
+</g>
+<path d="M70 880h84v22H70Z"/><path d="M154 880h84v22h-84Z" fill="#e63217"/><text font-family="monospace" x="1370" y="899" text-anchor="end" letter-spacing="2" font-size="19">TWO INKS / OFFSET FOLDS</text>
+</svg>

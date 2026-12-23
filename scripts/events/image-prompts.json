@@ -1,0 +1,93 @@
+{
+  "mode": "Built-in image generation",
+  "images": [
+    {
+      "file": "public/portfolio/events/slope.jpg",
+      "reference": null,
+      "prompt": "Landscape editorial photograph, wide 16:9, one frame filling the entire image. The architectural hero photo for the brand identity of \"SLOPE 07\", a tiny imaginary independent Hong Kong coffee roaster's morning tasting pop-up at the harbour. A striking precisely designed freestanding low long COBALT BLUE coffee kiosk with a slanted brushed aluminium roof, striped blue and ivory canvas awning, a SINGLE crisp white oversized condensed grotesk wordmark \"SLOPE 07\" painted on the upper cobalt fascia, and a brushed stainless counter with real grinders, simple stainless coffee drippers and a neat group of paper cups, a few small ivory tabouret stools. Sunlit mint harbour water and softly hazy high rise hillside skyline far beyond, early sunlight from the right, shadows of nearby trees on rough concrete, rich blue, buttery ivory, subtle analogue grain. Eye level wide architectural photograph with straight verticals, three quarter view 35mm lens, beautiful real-life material imperfections and understated contemporary Japanese graphic design influence. Show the full kiosk as a sculptural subject slightly right of center, include enough environment left and right for a panoramic crop. Empty of people, no captions, no overlays, no watermarks, no montage, no additional legible text."
+    },
+    {
+      "file": "public/portfolio/events/fold.jpg",
+      "reference": null,
+      "prompt": "A single landscape 16:9 contemporary architectural editorial photograph of a daring graphic design installation for a fictional independent small press named \"FOLD 9\". Site is inside a raw Hong Kong former print factory with tall gridded windows on the left, late afternoon amber light. A bright vermilion RED zig-zag accordion folded perforated steel display wall, huge very crisp bold condensed black typography \"FOLD 9\" on one broad front panel, cream risograph posters with red & black abstract geometric prints hanging in a row on slim clips. In front a long red lattice display table neatly filled with art zines of varied formats and small stacks of warm ivory booklets with bold red black diagonal shapes. Unpainted industrial walls behind. A spatially coherent art book fair stand. Three-quarter wide view, a single striking central subject with clear negative space, straight architectural lines, magazine quality, refined type, tactile paper and steel, natural color, soft film grain, warmly lit with dramatic long shadows. Installation mostly in middle horizontal band. No people. No added captions, no multi-panel collage, no watermarks, no other legible words."
+    },
+    {
+      "file": "public/portfolio/events/moss.jpg",
+      "reference": null,
+      "prompt": "Create a landscape 16:9 single editorial architectural photograph of an intimate temporary botanical fragrance atelier. Imaginary niche brand \"MOSS HOUR\" hosts a scent walk inside a dim contemporary gallery. A large softly backlit translucent sage-green gauze curtain has the tiny elegant deep olive high-contrast serif wordmark \"MOSS HOUR\" on the front, subtly billowing. A cluster of THREE long rectangular monolithic pale travertine stone plinths with samples of amber brown apothecary perfume bottles and ceramic blotter trays. One spectacular slender sculptural branching tree with ferns, fresh forest moss and rough natural rocks emerging from an installation on the floor. Beautiful real muted dark forest greens and bone, long atmospheric shafts of sunlight from unseen high windows crossing the moss, elegant botanical shadows on drapes, cool concrete gallery. Architectural Digest installation photography with measured asymmetry and natural imperfections, 35 mm straight lines. Main plinths and materials visible in full near center across the middle horizontal band of the photo, enough space for panoramic crops. No people, no captions, no fake paragraph text, no graphics over photo, no collage, no watermark."
+    },
+    {
+      "file": "public/portfolio/events/okx.jpg",
+      "reference": "public/projects/visual-materials/OKX/01_visual.png",
+      "prompt": "Produce one large landscape 16:9 cinematic architectural image for a design portfolio. The attached OKX exhibition proposal board is a design reference only. Visualize a SINGLE photoreal wide interior shot as if standing at the entrance of this proposed future finance exhibition, inspired by the three small exhibition photos at the bottom of the board. Reproduce the precise white square tile OKX logotype from the reference in perspective on a monumental dark graphite monolith wall at left, one instance only. On the right, huge curved LED wall with a stunning cobalt blue globe made of thousands of minute luminous particles, reflecting in the polished dark floor, minimalist stage steps and dark exhibition space. A thin acid lime strip inlaid in the floor turns at a right angle, leading visitors toward the digital exhibit. Beautiful precise architectural lighting, specular textures, clear scale, high contrast midnight blues and blacks, cinematic wide straight verticals, empty of people, editorial architectural photography. Keep logo and globe within the middle height of the image. Only readable lettering is that one small OKX logotype. No titles, no layout, no diagrams, no text overlays, no floating graphics or collage, edge-to-edge photo."
+    },
+    {
+      "file": "public/portfolio/events/futu.jpg",
+      "reference": "public/projects/visual-materials/FUTU/01_visual.png",
+      "prompt": "One landscape 16:9 architectural hero rendering for a confidential-style portfolio study. The attached planning board is only a visual design reference. Expand the small CENTRAL orange pavilion illustration into a gorgeous single full-bleed architectural photograph of this temporary Futu event in a Hong Kong city plaza at blue hour. Show the full freestanding pearly off-white pavilion with smooth sweeping tangerine canopy and glowing warm white rim lighting as in the reference. Faithfully include the reference orange bull icon and black Chinese wordmark \"富途\" together once on the fascia. Include the curved information counter, freestanding display terminals, small orange cartoon bull sculpture at the right of the pavilion. A few distant anonymous pedestrians for scale. Blue hour towers and warm evening shop lights, subtle reflections on stone, balanced elegant premium exhibition architectural photography with physical realism and measured highlights. Wide three-quarter view, straight verticals, structure clearly silhouetted against its surroundings. Position the main structure in the central band with breathing room above and pavement below for a panoramic crop. No other readable text, no floating captions, no page design or collage."
+    },
+    {
+      "file": "public/portfolio/events/slope-kit.jpg",
+      "reference": ".tools/event-masters/slope.png",
+      "prompt": "A single beautiful editorial still life, horizontal 3:2. The companion close-up image for this exact SLOPE 07 identity. Match the extremely condensed bold grotesk logo \"SLOPE 07\" from the reference. Look down at a slight angle at the sunlit brushed steel counter. One cobalt blue foil coffee bean pouch with large ivory SLOPE 07 wordmark, two small warm white open paper tasting cups (one with a blue stripe, the other with two), filled with black filter coffee. A beautiful cream tasting card printed with a vivid cobalt sloping diagonal and two neat round blue dots, no other writing. Dappled early morning sunlight and strong shadows from a blue and white striped awning, vintage Hong Kong texture. Refined art direction, tactile and photographic. Fill frame with objects. No people, no montage, no watermark or overlay."
+    },
+    {
+      "file": "public/portfolio/events/fold-kit.jpg",
+      "reference": ".tools/event-masters/fold.png",
+      "prompt": "A single editorial detail photo of printed ephemera for FOLD 9 art book fair, same visual identity, condensed black FOLD 9 wordmark and posters as reference. One tactile cream accordion-folded mini book stands half unfurled across a light grey rough paper-covered tabletop, carefully printed with beautiful overlapping red and black circles, black steps and red stripes like the prints in the reference. Next to it a closed red zine with oversized narrow black \"FOLD 9\" logotype, a single small black binder clip, and edges of sheets of risograph proofs. Strong angled sunlight from factory window, geometric shadows, paper grain, real ink and slight misregistration. High-end editorial catalogue, elegant 3/4 top-down angle, 3:2 landscape photo. No other lettering, no overlays, no people, no watermarks."
+    },
+    {
+      "file": "public/portfolio/events/moss-kit.jpg",
+      "reference": ".tools/event-masters/moss.png",
+      "prompt": "Create a single luxury perfume still life photograph for the same MOSS HOUR exhibition as the image. Highlight the identity in a close up view, 3:2 horizontal. A beautiful translucent amber glass perfume bottle with black cylindrical cap, textured cream paper label with the spaced high contrast serif wordmark \"MOSS HOUR\", on a monolithic creamy travertine surface. Two slender ivory paper scent blotters with tiny dark green tip marks are placed beside an elegant moss green folded paper folio printed with a single fern silhouette. A fern branch casts delicate shadows. Small mound of living deep green moss in the background. Backlit amber glass glowing in slanted late afternoon sunlight. Cinematic olive undertones and soft green drapery blur. Tactile imperfections and details of letterpress, realistic still life for a design magazine, balanced asymmetrical styling, no other words, no watermarks or people."
+    },
+    {
+      "file": "public/portfolio/events/slope-visit.jpg",
+      "reference": [
+        "public/portfolio/events/slope.jpg",
+        "public/portfolio/events/slope-kit.jpg"
+      ],
+      "prompt": "Vertical 4:5 documentary still, for this exact independent Hong Kong SLOPE 07 harbour coffee pop-up. At close range, over a visitor's shoulder. The central focus is on a barista's hand sliding a brushed steel tray with two small ivory cups of BLACK coffee toward us, one paper cup marked with ONE cobalt blue stripe, the other TWO stripes as in reference, a small cream card with slash of cobalt. Blue-striped awning reflections, gleaming morning light, sparkling harbour and hazy hills far beyond. Adult barista partially in frame, ivory shirt, navy apron. Restrained editorial analog realism, cinematic, shallow depth of field, authentic motion. Single shot, no readable text, no overlay. Do not show any full faces."
+    },
+    {
+      "file": "public/portfolio/events/fold-visit.jpg",
+      "reference": [
+        "public/portfolio/events/fold.jpg",
+        "public/portfolio/events/fold-kit.jpg"
+      ],
+      "prompt": "Vertical 4:5 photograph inside the same warm sunlit former print factory as the FOLD 9 brand references. Close up from over an adult visitor's shoulder: two natural hands in faded blue work shirt sleeves pressing a crease into an unbound cream paper accordion foldout at a shared worktable. The 6 geometric red and black printed panels, overlapping circles, slashes and staircase match the references precisely. Metal ruler and bone folder lying on wood, vermilion red perforated wall and abstract prints softly visible in background. Crisp tactile texture of ink dots on rough uncoated stock in amber sidelight, slightly grainy contemporary editorial documentary portrait. Focus on the act of paper folding, real objects, no faces, no captions or additional text."
+    },
+    {
+      "file": "public/portfolio/events/moss-visit.jpg",
+      "reference": [
+        "public/portfolio/events/moss.jpg",
+        "public/portfolio/events/moss-kit.jpg"
+      ],
+      "prompt": "Vertical 4:5 naturalistic editorial detail photograph for this exact MOSS HOUR botanical perfumery. An adult female visitor in a loose unbleached linen blouse in profile is lifting one slender ivory blotter strip tipped in olive near her nose, eyes gently closed. Crop exactly so we only see her lower cheek in side view, hand and shoulder at upper right; amber glass botanical scent bottle, speckled travertine plinth and a small patch of green moss at lower left in foreground. Soft green silk curtain behind. Strong yet delicate filtered leaf shadows, golden rim light brushing her hand, rich muted green tones, unposed sensory study on 50mm film. Focus on the paper strip. One photo, no lettering, no montage."
+    },
+    {
+      "file": "public/portfolio/events/slope-pack.jpg",
+      "reference": [
+        "public/portfolio/events/slope.jpg",
+        "public/portfolio/events/slope-kit.jpg"
+      ],
+      "prompt": "A new campaign image for the exact SLOPE 07 Hong Kong pop-up brand referenced. Horizontal editorial brand photography 3:2, extreme detail of a generous cream canvas tote on the weathered timber seat of a ferry pier bench. Oversized exact condensed wordmark \"SLOPE 07\" in cobalt blue, a bold sloping blue triangle rising from bottom right of the tote. A blue foil bag of beans tucked inside. A folded navy cotton apron with cream stripes to one side. Striped morning shadows, glints of water and a soft turquoise harbour behind. Entire bag legible, tactile folds, beautifully styled contemporary coffee roaster identity. No people or other lettering, single editorial shot."
+    },
+    {
+      "file": "public/portfolio/events/fold-pack.jpg",
+      "reference": [
+        "public/portfolio/events/fold.jpg",
+        "public/portfolio/events/fold-kit.jpg"
+      ],
+      "prompt": "An atmospheric editorial photograph for this exact FOLD 9 book fair brand. Horizontal 3:2 photograph of one dramatic street poster in a vintage industrial Hong Kong corridor, on a raw grey concrete wall beside red iron window frames. Cream paper poster with giant tightly condensed black typography \"FOLD 9\" at the top, one bold red disc over black geometric steps below, same ink as reference. Repeat the poster in vermilion colourway once next to it. Angle of view close to frontal. Warm oblique sunlight. A single blurred anonymous adult attendee carrying a red canvas tote with matching black step motif walks away in the left margin, for scale. Premium poster design campaign documentation, tactile paper, real perspective. No other words or layout, one image."
+    },
+    {
+      "file": "public/portfolio/events/moss-pack.jpg",
+      "reference": [
+        "public/portfolio/events/moss.jpg",
+        "public/portfolio/events/moss-kit.jpg"
+      ],
+      "prompt": "Horizontal 3:2 editorial campaign photograph of a MOSS HOUR botanical scent walk invitation. A beautiful horizontal warm ivory cotton envelope, opened, half-exposing an olive green letterpress invitation card with one delicate botanical fern in pale cream and the lone accurate wordmark \"MOSS HOUR\" in finely spaced high contrast ivory serif. A tiny flat sample bottle of amber glass with a brass screw cap rests beside it, and a narrow length of botanical green silk ribbon. A natural living fern reaches in from top edge casting delicate afternoon shadows. Materials placed artfully on an ivory travertine tabletop beside moss. Nearly overhead, soft film texture, sophisticated tactile design for the same niche brand as reference. No additional text, no watermark, no people. Single shot."
+    }
+  ]
+}

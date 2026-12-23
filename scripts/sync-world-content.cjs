@@ -6,11 +6,11 @@ const {experiences,careerStates}=readTS('data/profileSystem.ts');
 const {capabilities,brandLanguage}=readTS('data/content.ts');
 const {childhoodStories}=readTS('data/childhoodStories.ts');
 const {travelWorldPlaces}=readTS('data/travelWorld.ts');
-const source=fs.readFileSync(path.join(root,'components/ProjectsIndex.tsx'),'utf8');
-const titles=[...source.matchAll(/title: copy\("([^"]+)"/g)].map(m=>m[1]);
-const images=[...source.matchAll(/image: "([^"]+)"/g)].map(m=>m[1]);
-const hrefs=[...source.matchAll(/href: "([^"]+)"/g)].map(m=>m[1]);
-const projects=titles.map((title,i)=>({title,titleSmall:[title],url:hrefs[i],attributes:{role:['策划','创作','执行']},distinctions:[],images:[images[i]]}));
+const {projects:catalogue}=readTS('data/portfolioProjects.ts');
+const projects=catalogue.map(({id,title,worldCover})=>({
+  title:title.cn, titleSmall:[title.cn], url:'/projects/'+id,
+  attributes:{role:['策划','创作','执行']}, distinctions:[], images:[worldCover]
+}));
 const out=path.join(root,'games/leo-world/sources/data');
 fs.writeFileSync(path.join(out,'projects.js'),'export default '+JSON.stringify(projects,null,2)+';\n');
 fs.writeFileSync(path.join(out,'lab.js'),'export default '+JSON.stringify(photoWallImages.slice(0,12).map(p=>({title:p.title,url:'/projects/photography',image:p.previewSrc||p.src,imageMini:p.thumbnailSrc||p.src})),null,2)+';\n');

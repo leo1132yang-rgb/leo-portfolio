@@ -1,0 +1,112 @@
+[
+  {
+    "at": 0,
+    "slug": "harbour",
+    "title": {
+      "cn": "香港印象",
+      "en": "Hong Kong impressions"
+    },
+    "credit": {
+      "cn": "个人影像 · 拍摄与剪辑",
+      "en": "Personal film · Camera & edit"
+    },
+    "text": {
+      "cn": "从东龙洲回到市区，我用扶梯、站台的钟和街上的车流，给香港打拍子。",
+      "en": "From the coast of Tung Lung Chau back to the city, an escalator, a station clock and passing taxis set the rhythm."
+    },
+    "href": "/projects/videos#film-hong-kong",
+    "link": {
+      "cn": "观看《香港印象》",
+      "en": "Watch the Hong Kong film"
+    },
+    "image": "/portfolio/showreel/hong-kong.webp"
+  },
+  {
+    "at": 8,
+    "slug": "silk",
+    "title": {
+      "cn": "丝路汉风拂岭南",
+      "en": "Silk Road at the museum"
+    },
+    "credit": {
+      "cn": "深圳博物馆 · 编剧与文学策划",
+      "en": "Shenzhen Museum · Script & story"
+    },
+    "text": {
+      "cn": "以冬至为线索，我写下三个人物的故事。另一份动线本，写的是观众何时停下、何时走向下一个展柜。",
+      "en": "I wrote three characters around the winter solstice. A second script mapped where the audience would pause and when to move to the next display."
+    },
+    "href": "/projects/videos#film-silk-road",
+    "link": {
+      "cn": "观看舞台实录",
+      "en": "Watch the performance"
+    },
+    "image": "/portfolio/work/02_commercial_shenzhen_event_promo_cover.webp"
+  },
+  {
+    "at": 16,
+    "slug": "dinner",
+    "title": {
+      "cn": "CHAMP MVP 年会",
+      "en": "CHAMP MVP annual dinner"
+    },
+    "credit": {
+      "cn": "品牌活动 · 视觉、执行与摄影",
+      "en": "Live event · Visuals, production & photography"
+    },
+    "text": {
+      "cn": "来宾从手机邀请函认出现场的黑金布景。轮到我拿起相机，台下的人和台上的表演同样重要。",
+      "en": "The black and gold of the invitation carried into the ballroom. Behind the camera, I gave the audience as much attention as the stage."
+    },
+    "href": "/cases/annual-dinner",
+    "link": {
+      "cn": "查看年会案例",
+      "en": "Explore the event"
+    },
+    "image": "/portfolio/dinner.webp"
+  },
+  {
+    "at": 24,
+    "slug": "workspace",
+    "title": {
+      "cn": "网络运营平台",
+      "en": "Operations platform"
+    },
+    "credit": {
+      "cn": "企业微信 · 系统搭建与运营",
+      "en": "WeCom · Platform design & operations"
+    },
+    "text": {
+      "cn": "每个光点代表一位同事。我把日常办公、线上课堂和 AI 知识库放进同一个工作台，供约 500 人使用。",
+      "en": "Each light stands for a colleague. I brought daily tools, training and an AI knowledge base together in one workspace for about 500 people."
+    },
+    "href": "/projects/platform",
+    "link": {
+      "cn": "查看搭建过程",
+      "en": "Explore the platform"
+    },
+    "image": "/portfolio/platform.webp"
+  },
+  {
+    "at": 32,
+    "slug": "studio",
+    "title": {
+      "cn": "商业概念片",
+      "en": "Concept films"
+    },
+    "credit": {
+      "cn": "独立创作 · AI 辅助三维动画",
+      "en": "Independent studies · AI-assisted 3D"
+    },
+    "text": {
+      "cn": "齿轮的咬合、拉环打开的一瞬、玻璃的折射。我为三个虚构品牌做了三支关于结构、节奏和光的短片。",
+      "en": "Gears mesh, a ring pull snaps, light bends through glass. I made these studies in structure, rhythm and light for three fictional brands."
+    },
+    "href": "/projects/videos/commercial",
+    "link": {
+      "cn": "查看概念片系列",
+      "en": "Explore the series"
+    },
+    "image": "/portfolio/cinema/sector.webp"
+  }
+]

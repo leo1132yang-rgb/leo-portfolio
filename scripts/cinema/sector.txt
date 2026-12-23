@@ -1,0 +1,22 @@
+AvenirNext-DemiBold|27|SEKTOR
+AvenirNext-Medium|19|AUTOMATIC
+AvenirNext-DemiBold|6|18
+AvenirNext-Medium|18|S — 01
+AvenirNext-Medium|25|MECHANICAL    SERIES
+AvenirNext-Medium|27|S—01   /   AUTOMATIC
+PingFangSC-Regular|28|分 秒 有 迹
+AvenirNext-Medium|3|60
+AvenirNext-Medium|3|05
+AvenirNext-Medium|3|10
+AvenirNext-Medium|3|15
+AvenirNext-Medium|3|20
+AvenirNext-Medium|3|25
+AvenirNext-Medium|3|30
+AvenirNext-Medium|3|35
+AvenirNext-Medium|3|40
+AvenirNext-Medium|3|45
+AvenirNext-Medium|3|50
+AvenirNext-Medium|3|55
+AvenirNext-Medium|15|PRECISION
+AvenirNext-Bold|0|S
+Baskerville-Italic|5|Nº 01

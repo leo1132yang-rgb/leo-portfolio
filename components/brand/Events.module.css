@@ -1,0 +1,162 @@
+.collection {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: clamp(42px, 5vw, 90px);
+}
+.card {
+  grid-column: span 2;
+  display: block;
+  min-width: 0;
+}
+.card[data-type="study"] {
+  grid-column: span 3;
+}
+.card figure {
+  overflow: hidden;
+  aspect-ratio: 1.53;
+  background: var(--surface);
+}
+.card[data-type="study"] figure {
+  aspect-ratio: 1.84;
+}
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.95s var(--ease);
+}
+.card:is(:hover, :focus-visible) img {
+  transform: scale(1.04);
+}
+.card > div {
+  position: relative;
+  padding: 22px 44px 0 0;
+}
+.card small {
+  color: var(--sub);
+  font: 12px/1.5 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.card h2 {
+  font:
+    500 clamp(26px, 2.65vw, 50px) / 1.15 Geist,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+  padding: 10px 0;
+}
+.card p {
+  font-size: clamp(15px, 1.21vw, 20px);
+  color: var(--sub);
+  line-height: 1.55;
+}
+.card svg {
+  position: absolute;
+  right: 0;
+  top: 22px;
+  transition:
+    translate 0.38s var(--ease),
+    color 0.35s;
+}
+.card:is(:hover, :focus-visible) svg {
+  translate: 3px -3px;
+  color: var(--gold);
+}
+.card[data-type="live"] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  grid-column: 1/-1;
+  min-height: clamp(325px, 34vw, 556px);
+  padding: clamp(28px, 4vw, 74px);
+}
+.card[data-type="live"] figure {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  z-index: -1;
+}
+.card[data-type="live"] figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(25deg, #060707e0, transparent 74%), linear-gradient(90deg, #070b0f56, transparent);
+}
+.card[data-type="live"] > div {
+  width: 100%;
+  padding: 0 65px 0 0;
+}
+.card[data-type="live"] :is(small, p) {
+  color: #fff;
+}
+.card[data-type="live"] h2 {
+  font: 400 clamp(46px, 5vw, 92px) / 1.07 var(--serif);
+  letter-spacing: -0.03em;
+  padding: 18px 0 12px;
+}
+.card[data-type="live"] svg {
+  top: auto;
+  bottom: 0;
+  width: 57px;
+  height: 57px;
+  border: 1px solid #ffffff8c;
+  border-radius: 50%;
+  padding: 14px;
+}
+@media (max-width: 920px) {
+  .card h2 {
+    font-size: 24px;
+  }
+  .card > div {
+    padding-right: 20px;
+  }
+  .card svg {
+    width: 19px;
+  }
+}
+@media (max-width: 760px) {
+  .collection {
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+  }
+  .card > div {
+    padding-top: 16px;
+  }
+  .card h2 {
+    font-size: 27px;
+    padding: 6px 0;
+  }
+  .card svg {
+    top: 16px;
+    width: 22px;
+  }
+  .card figure,
+  .card[data-type="study"] figure {
+    aspect-ratio: 1.63;
+  }
+  .card[data-type="live"] {
+    min-height: 295px;
+    padding: 22px;
+  }
+  .card[data-type="live"] svg {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+  }
+  .card[data-type="live"] h2 {
+    font-size: clamp(30px, 8vw, 44px);
+    padding: 12px 0 7px;
+    white-space: nowrap;
+  }
+  .card[data-type="live"] > div {
+    padding: 0;
+  }
+  .card[data-type="live"] figure::after {
+    background: linear-gradient(0deg, #090704e0, transparent);
+  }
+}

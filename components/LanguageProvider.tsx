@@ -17,7 +17,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("cn");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("language");
+    let saved: string | null;
+    try {
+      saved = window.localStorage.getItem("language");
+    } catch {
+      // A privacy-restricted browser can deny access to the storage object itself.
+      return;
+    }
     if (saved === "cn" || saved === "en") {
       setLanguageState(saved);
       document.documentElement.lang = saved === "cn" ? "zh-CN" : "en";
@@ -26,8 +32,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (nextLanguage: Language) => {
     setLanguageState(nextLanguage);
-    window.localStorage.setItem("language", nextLanguage);
     document.documentElement.lang = nextLanguage === "cn" ? "zh-CN" : "en";
+    try {
+      window.localStorage.setItem("language", nextLanguage);
+    } catch {
+      // Keep the selected language in this session.
+    }
   };
 
   return (

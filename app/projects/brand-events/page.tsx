@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
-import { BrandEventsProjects } from "@/components/BrandEventsProjects";
-import { ProjectPageShell } from "@/components/ProjectPage";
+import { portfolioMetadata } from "@/lib/portfolioMetadata";
 
-export const metadata: Metadata = { title: "品牌活动策划｜李阳 Leo" };
+import { BrandEventsProjects } from "@/components/BrandEventsProjects";
+
+export const metadata = portfolioMetadata(
+  "品牌活动策划｜李阳 Leo Li",
+  "CHAMP MVP 公司年会现场记录，以及 OKX 香港未来金融体验活动和富途线下开户体验活动两份概念提案，以及咖啡、独立出版与香氛三个虚构品牌的快闪空间设计。",
+  "/portfolio/dinner.webp",
+);
 
 export default function Page() {
-  return (
-    <ProjectPageShell number="02" title={{cn:"品牌活动策划",en:"Brand Event Planning"}} description={{cn:"这里整理我参与和完成过的品牌活动策划、线下活动、年会晚宴、展位活动和团队活动项目。",en:"Brand event planning, offline activations, annual dinners, booth experiences and internal team events."}}>
-      <BrandEventsProjects />
-    </ProjectPageShell>
-  );
+  return <BrandEventsProjects />;
 }

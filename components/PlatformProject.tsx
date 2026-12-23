@@ -1,18 +1,37 @@
 "use client";
-
-import Link from "next/link";
-import { useLanguage } from "@/components/LanguageProvider";
-import { SiteNavbar } from "@/components/layout/SiteNavbar";
-import { ProjectBackButton } from "@/components/ProjectBackButton";
-
+import { useWorkEntry } from "@/hooks/useFeatured";
+import Link from "@/components/brand/BrandLink";
+import { useLanguage } from "./LanguageProvider";
+import { Arrow } from "./brand/Brand";
+import { Artwork, Section, WorkPage, useGallery, number } from "./brand/Work";
+import b from "./brand/Brand.module.css";
+import a from "./brand/Work.module.css";
+import s from "./brand/Cases.module.css";
+import coffee from "./practice/Coffee.module.css";
+import { PrivatePreview } from "./brand/PrivatePreview";
 type Copy = { cn: string; en: string };
 
 const stages: Array<{ title: Copy; body: Copy }> = [
-  { title: { cn: "需求梳理", en: "Discovery" }, body: { cn: "组织结构与使用场景整理", en: "Organisation and use-case mapping" } },
-  { title: { cn: "架构设计", en: "Architecture" }, body: { cn: "企业微信后台与学习体系规划", en: "WeCom and learning-system planning" } },
-  { title: { cn: "系统搭建", en: "Implementation" }, body: { cn: "权限、内容、知识库与功能配置", en: "Permissions, content and feature setup" } },
-  { title: { cn: "上线运营", en: "Operations" }, body: { cn: "日常管理、IT 支持与问题处理", en: "Daily management and IT support" } },
-  { title: { cn: "持续迭代", en: "Iteration" }, body: { cn: "内容协作、AI 工作流与系统优化", en: "Content, AI workflows and optimisation" } },
+  {
+    title: { cn: "需求梳理", en: "Discovery" },
+    body: { cn: "组织结构与使用场景整理", en: "Organisation and use-case mapping" },
+  },
+  {
+    title: { cn: "架构设计", en: "Architecture" },
+    body: { cn: "企业微信后台与学习体系规划", en: "WeCom and learning-system planning" },
+  },
+  {
+    title: { cn: "系统搭建", en: "Implementation" },
+    body: { cn: "权限、内容、知识库与功能配置", en: "Permissions, content and feature setup" },
+  },
+  {
+    title: { cn: "上线运营", en: "Operations" },
+    body: { cn: "日常管理、IT 支持与问题处理", en: "Daily management and IT support" },
+  },
+  {
+    title: { cn: "持续迭代", en: "Iteration" },
+    body: { cn: "内容协作、AI 工作流与系统优化", en: "Content, AI workflows and optimisation" },
+  },
 ];
 
 const responsibilities: Copy[] = [
@@ -34,77 +53,124 @@ const deliveries: Copy[] = [
 ];
 
 const selectedProjects = [
-  { number: "01", title: { cn: "企业微信后台架构搭建", en: "WeCom Architecture" }, body: { cn: "从 0 到 1 搭建约 500 人组织架构，负责权限、通讯录、后台管理与日常维护。", en: "Built an organisation of about 500 people from scratch, including permissions, contacts and daily administration." }, image: "/cases/wechat-system/01_selected-images/01_terminal-office-system.png" },
-  { number: "02", title: { cn: "线上学习系统", en: "Online Learning System" }, body: { cn: "为 500+ 前线同事提供课程、学习与知识获取入口，降低培训与信息传递成本。", en: "Created a learning and knowledge entry point for 500+ frontline colleagues." }, image: "/cases/wechat-system/01_selected-images/03_online-classroom.png" },
-  { number: "03", title: { cn: "AI 知识库与运营支持", en: "AI Knowledge & Support" }, body: { cn: "整理 AI 知识内容，协调视频、文章、公告及日常 IT 支持。", en: "Curated AI knowledge and coordinated content publishing and daily IT support." }, image: "/cases/wechat-system/01_selected-images/02_ai-knowledge-base.png" },
-];
+  {
+    layout: "workspace",
+    title: { cn: "企业微信后台架构搭建", en: "WeCom Architecture" },
+    body: {
+      cn: "按岗位整理常用的办公入口，让同事打开工作台就能找到手头要办的事。",
+      en: "Grouped everyday tools by role so colleagues could find the right service for each task.",
+    },
+  },
+  {
+    layout: "classroom",
+    title: { cn: "线上学习系统", en: "Online Learning System" },
+    body: {
+      cn: "把入职课程和日常培训分开，方便新人从第一课开始，也方便老同事回来复习。",
+      en: "Separated onboarding from ongoing training so new starters could get going and colleagues could revisit a lesson.",
+    },
+  },
+  {
+    layout: "knowledge",
+    title: { cn: "AI 知识库与运营支持", en: "AI Knowledge & Support" },
+    body: {
+      cn: "从日常支持里收集同事常问的问题，把分散在文件和公告里的答案整理成可检索的条目。",
+      en: "Collected recurring support questions and indexed the answers scattered across documents and notices.",
+    },
+  },
+] as const;
 
 const platformOverviewImage = "/projects/network-platform/enterprise-operation-hub-overview.png";
 
-function LineIcon({ type }: { type: "structure" | "learning" | "knowledge" | "support" | "content" | "workflow" }) {
-  const paths = {
-    structure: <><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></>,
-    learning: <><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M6 9v6c3 3 9 3 12 0V9M21 7v6"/></>,
-    knowledge: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5Z"/></>,
-    support: <><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M4.5 4.5 7 7M19.5 4.5 17 7"/></>,
-    content: <><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/></>,
-    workflow: <><circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 6h4a4 4 0 0 1 4 4M8 18h4a4 4 0 0 0 4-4"/></>,
-  };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[type]}</svg>;
-}
-
 export function PlatformProject() {
-  const { language } = useLanguage();
-  const cn = language === "cn";
-  const text = (value: Copy) => value[language];
-
+  const { language } = useLanguage(),
+    cn = language === "cn";
+  const modules = selectedProjects.map((p) => ({
+    layout: p.layout,
+    title: p.title[language],
+    body: p.body[language],
+  }));
+  const overview = {
+    src: platformOverviewImage,
+    preview: "/portfolio/platform.webp",
+    title: cn ? "企业运营中台架构" : "Operations architecture",
+  };
+  const { suffix } = useWorkEntry();
+  const gallery = useGallery([overview]);
   return (
-    <main className="platform-case">
-      <SiteNavbar />
-      <ProjectBackButton fallbackHref="/projects" />
-      <div className="platform-case__shell">
-        <header className="platform-case__topline">
-          <Link href="/projects">← <span>{cn ? "项目作品" : "Projects"}</span></Link>
-          <p>{cn ? "网络运营平台搭建" : "Network Platform Building"}</p>
-          <b>02 <i>/ 07</i></b>
-        </header>
-
-        <div className="platform-case__columns">
-          <section className="platform-case__visual" aria-label={cn ? "系统整体概览" : "System overview"}>
-            <img
-              className="platform-case__visual-image"
-              src={platformOverviewImage}
-              alt={cn ? "企业运营中台系统概览" : "Enterprise operation hub system overview"}
-            />
-          </section>
-
-          <section className="platform-case__story">
-            <header className="platform-case__intro"><p>PLATFORM BUILDING</p><h2>{cn ? "网络运营平台搭建" : "Network Platform Building"}</h2><span>{cn ? "围绕约 500 人企业微信后台架构，搭建线上学习系统、AI 知识库与日常运营支持体系，让内容、平台与团队协作能够稳定运转。" : "A WeCom architecture for about 500 people, connecting online learning, AI knowledge and daily operational support into one stable working system."}</span></header>
-            <dl className="platform-case__meta">
-              <div><dt>ROLE</dt><dd>{cn ? "网络运营部主管" : "Network Operations Lead"}<small>Platform &amp; Operations</small></dd></div>
-              <div><dt>YEAR</dt><dd>2025 — NOW</dd></div>
-              <div><dt>SCALE</dt><dd>500+ USERS</dd></div>
-            </dl>
-            <div className="platform-case__tags">{[cn ? "企业微信后台" : "WeCom Backend", cn ? "学习系统" : "Learning System", cn ? "AI 知识库" : "AI Knowledge", cn ? "IT 支持" : "IT Support"].map((tag) => <span key={tag}>{tag}</span>)}</div>
-            <section className="platform-case__selected">
-              <header><p>{cn ? "精选项目" : "SELECTED SYSTEMS"}</p><span>03 / SYSTEM MODULES</span></header>
-              <div>{selectedProjects.map((project) => <article key={project.number}><div className="platform-case__project-image"><img src={project.image} alt="" /></div><span>{project.number}</span><h3>{text(project.title)}</h3><p>{text(project.body)}</p></article>)}</div>
-            </section>
-          </section>
-
-          <aside className="platform-case__details">
-            <section className="platform-case__timeline"><h2>{cn ? "项目详情" : "PROJECT STAGES"}</h2><ol>{stages.map((stage, index) => <li key={stage.title.en} className={index === 0 ? "is-current" : ""}><i /><div><b>{text(stage.title)}</b><span>{text(stage.body)}</span></div></li>)}</ol></section>
-            <section className="platform-case__list"><h2>{cn ? "我的职责" : "MY ROLE"}</h2><ul>{responsibilities.map((item, index) => <li key={item.cn}><LineIcon type={(["structure","learning","knowledge","content","support","workflow"] as const)[index]} /><span>{text(item)}</span></li>)}</ul></section>
-            <section className="platform-case__list platform-case__list--delivery"><h2>{cn ? "交付成果" : "DELIVERABLES"}</h2><ul>{deliveries.map((item) => <li key={item.cn}><i>✓</i><span>{text(item)}</span></li>)}</ul></section>
-          </aside>
+    <WorkPage
+      id="platform"
+      intro={
+        cn
+          ? "我从零搭建企业微信后台，把线上课堂、AI 知识库和日常办公放在一起，服务约 500 名同事。"
+          : "I built a WeCom workspace from scratch, bringing courses, an AI knowledge base and daily tools together for around 500 colleagues."
+      }
+    >
+      <section className={s.platform}>
+        <Artwork item={overview} open={() => gallery.open(0)} priority />
+        <div>
+          <p className={b.eyebrow}>WeCom　/　2025 — {cn ? "至今" : "Now"}</p>
+          <h2>{cn ? "一处入口，连接团队" : "One place for the whole team"}</h2>
+          <p>
+            {cn
+              ? "新同事从哪里开始？前线团队怎样查资料、找课程？我以这些日常问题为起点，梳理部门、权限和内容，把常用服务放进同一个工作台。"
+              : "Where does a new hire start? How does a field team find the right course? I mapped departments, permissions and content around these everyday questions."}
+          </p>
+          <Link className={b.pill} href={"/cases/wechat-system" + suffix}>
+            {cn ? "查看工作台案例" : "Explore the workspace"}
+            <Arrow angle={-45} />
+          </Link>
         </div>
-
-        <footer className="platform-case__pager">
-          <Link href="/projects">← <span>{cn ? "上一页" : "Previous"}</span></Link>
-          <div><b>02</b><i /><i className="is-current" /><i /><i /><i /><i /><small>/ 07</small></div>
-          <Link href="/projects/brand-events"><span>{cn ? "下一页" : "Next"}</span> →</Link>
-        </footer>
+      </section>
+      <Section label="Selected systems" title={cn ? "三个核心模块" : "Core systems"} />
+      <div className={s.modules}>
+        {modules.map((item) => (
+          <article key={item.layout} className={a.rise}>
+            <PrivatePreview layout={item.layout} title={item.title} />
+            <h3 className={a.title}>{item.title}</h3>
+            <p className={a.body}>{item.body}</p>
+          </article>
+        ))}
       </div>
-    </main>
+      <Link href={"/projects/user-operations" + suffix} className={coffee.extension} id="rewards">
+        <img src="/portfolio/mvp-coffee.webp" alt="" loading="lazy" data-art="/portfolio/mvp-coffee.webp" />
+        <div>
+          <small>{cn ? "内部用户运营　/　自研小程序" : "Staff rewards　/　In-house mini program"}</small>
+          <h2>{cn ? "内部积分与 MVP Coffee" : "Points and MVP Coffee"}</h2>
+          <p>
+            {cn
+              ? "我在平台内搭建积分系统，用额外奖励鼓励 Agent 交流业务经验，并自研 MVP Coffee 小程序，支持前线兑换与后台核销。"
+              : "I built the internal points system and developed MVP Coffee for frontline redemption and staff verification."}
+          </p>
+        </div>
+        <Arrow angle={-45} size={23} />
+      </Link>
+      <Section label="Process" title={cn ? "搭建与运营" : "From planning to operations"}>
+        <p>{cn ? "我的角色　/　网络运营部主管" : "Role　/　Network Operations Lead"}</p>
+      </Section>
+      <ol className={s.stages}>
+        {stages.map((stage, i) => (
+          <li key={stage.title.en}>
+            <small>{number(i + 1)}</small>
+            <h3>{stage.title[language]}</h3>
+            <p>{stage.body[language]}</p>
+          </li>
+        ))}
+      </ol>
+      <div className={s.details}>
+        {[responsibilities, deliveries].map((group, i) => (
+          <details key={i}>
+            <summary>
+              {i === 0 ? (cn ? "我的职责" : "My responsibilities") : cn ? "交付成果" : "Deliverables"}
+            </summary>
+            <ul>
+              {group.map((item) => (
+                <li key={item.en}>{item[language]}</li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+      {gallery.viewer}
+    </WorkPage>
   );
 }

@@ -58,7 +58,7 @@ export function getProfileArchive(language: Language) {
       date: entry.date.replace("–", " — ").replace("NOW", profileArchiveCopy[language].now),
       location: language === "cn" ? entry.location.cn : places[index],
       institution: language === "cn" ? (index === 4 ? "独立创作与采风" : entry.institution) : institutions[index],
-      title: entry.title[language], summary: entry.summary[language],
+      title: entry.title[language], summary: entry.id === "2023" ? (language === "cn" ? "在吾往国风首饰，我负责「鸾凤和鸣」系列策略，策划品牌短片、撰写剧本并参与拍摄创作。" : "At Wuwang, I developed the strategy for Luan Feng He Ming, planned and wrote its brand film and worked on the shoot.") : entry.summary[language],
       keywords: entry.keywords.map(term), items: entry.items.map(item => item[language]),
     })),
     focus: currentFocus.map(item => ({ label: item.label[language], category: term(item.category) })),

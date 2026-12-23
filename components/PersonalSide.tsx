@@ -1,11 +1,182 @@
 "use client";
-import Image from "next/image";
-import { useLanguage } from "@/components/LanguageProvider";
-import { FadeSlideUp } from "@/components/motion/FadeSlideUp";
-type View="all"|"method"|"system"|"personal";
-const pick=(cn:boolean,a:string,b:string)=>cn?a:b;
-export function PersonalSide({view="all"}:{view?:View}) { const {language}=useLanguage(); const cn=language==="cn";
- if(view==="method") return <section className="method-cinema"><FadeSlideUp><p className="eyebrow">03 / METHOD</p><h1>{cn?"我的工作方式":"How I Work"}</h1><p className="method-cinema__intro">{cn?"从理解场景开始，把创意推进到真正可发生的结果。":"Start with the setting, then carry an idea through to a result that can happen."}</p></FadeSlideUp><div className="method-cinema__statements">{[["01","先理解，再动手。","Understand before making."],["02","好的创意，必须能够落地。","Good ideas have to land."],["03","完成任务，不等于解决问题。","Finishing a task is not solving a problem."],["04","让系统承担重复，让人处理判断。","Let systems carry repetition, so people can use judgment."]].map(([n,c,e])=><FadeSlideUp key={n}><article><span>{n}</span><h2>{cn?c:e}</h2></article></FadeSlideUp>)}</div></section>;
- if(view==="system") return <section className="os-cinema"><FadeSlideUp><p className="eyebrow">04 / SYSTEM</p><h1>LEO OS</h1><p>{cn?"把零散的内容、工具、经验与人，整理成可以继续运行的结构。":"A working structure for connecting scattered content, tools, experience and people."}</p></FadeSlideUp><div className="os-cinema__flow">{[["INPUT",cn?"内容输入":"Content Input"],["PROCESS",cn?"团队协同 · AI 工作流 · 企业微信 · 知识库 · 学习体系":"Team Collaboration · AI Workflow · WeCom · Knowledge Base · Learning System"],["OUTPUT",cn?"活动、内容、平台与方法":"Events, Content, Platform & Method"],["ARCHIVE",cn?"可复用的经验与结构":"Reusable Experience & Structure"]].map(([key,desc],i)=><FadeSlideUp delay={i*90} key={key}><article><span>0{i+1}</span><h2>{key}</h2><p>{desc}</p></article></FadeSlideUp>)}</div></section>;
- return <section className="pocket-cinema"><FadeSlideUp><header><p className="eyebrow">05 / PERSONAL</p><h1>Leo Pocket</h1><p>{cn?"工作之外，同样构成我的兴趣、状态与好奇心。":"Beyond work: the interests, states and curiosities that make me who I am."}</p></header></FadeSlideUp><div className="pocket-cinema__portrait"><Image src="/images/leo-profile.jpg" alt="Leo Li" fill sizes="(max-width: 760px) 100vw, 65vw" priority={false}/><p>LEO / PERSONAL ARCHIVE</p></div><div className="pocket-cinema__content"><FadeSlideUp><p className="eyebrow">CURRENTLY</p><ul>{(cn?["最近在学游泳","下一步想考潜水证","想买一台哈苏胶片机","正在继续打磨个人网站","正在整理自己的项目系统"]:["Learning to swim","Planning a diving certificate","A Hasselblad film camera","Refining this personal website","Organising my project system"]).map((x,i)=><li key={x}><span>0{i+1}</span>{x}</li>)}</ul></FadeSlideUp><FadeSlideUp delay={100}><p className="eyebrow">OFF THE CLOCK</p><div className="pocket-cinema__interests">{(cn?["游泳","散步","摄影","看展","胶片相机","旅行"]:["Swimming","Walking","Photography","Exhibitions","Film Camera","Travel"]).map(x=><span key={x}>{x}</span>)}</div><blockquote>{cn?"我喜欢把零散的经验，整理成可持续使用的方法。":"I like turning scattered experience into methods that can keep being used."}</blockquote></FadeSlideUp></div></section>;
+
+import Link from "@/components/brand/BrandLink";
+import { photoWallImages } from "@/data/photoWall";
+import { useLanguage } from "./LanguageProvider";
+import { Arrow } from "./brand/Brand";
+import { Artwork, useGallery } from "./brand/Work";
+import b from "./brand/Brand.module.css";
+import a from "./brand/Work.module.css";
+import s from "./brand/Chapters.module.css";
+
+type View = "all" | "method" | "system" | "personal";
+
+const method = [
+  {
+    cn: "先了解，再动手",
+    en: "Understand before making",
+    text: "新同事加入团队，第一天要找谁、上哪门课？搭工作台时，我先从这些小问题开始。",
+    translation:
+      "Who does a new colleague need to meet? Which course comes first? Those questions shaped the workspace.",
+    image: "/portfolio/platform.webp",
+    href: "/projects/platform",
+  },
+  {
+    cn: "把想法带到现场",
+    en: "Bring the idea into the room",
+    text: "在手机上看邀请函和站在会场里看水牌，距离很不一样。年会的黑金色调贯穿两处，文字的大小和顺序则跟着场景变。",
+    translation:
+      "An invitation on a phone and a sign across a ballroom need different scales. Black and gold carried the same idea between them.",
+    image: "/portfolio/dinner.webp",
+    href: "/cases/annual-dinner",
+  },
+  {
+    cn: "看成品，也看它怎么用",
+    en: "Design for the reader",
+    text: "一张课程长图，读者从上往下滑。课程讲什么、适合谁、如何报名，阅读顺序和画面一样重要。",
+    translation:
+      "As someone scrolls through a course poster, they want to know what they will learn, who it suits and how to sign up. That order guides the design.",
+    image: "/portfolio/work/course-09.webp",
+    href: "/projects/poster-design/course-posters",
+  },
+  {
+    cn: "把重复的工作交给系统",
+    en: "Make room for judgement",
+    text: "把常见问题和课程资料整理进知识库，让同事可以自己查找，遇到特殊情况再一起判断。",
+    translation:
+      "A shared knowledge base makes common questions easier to answer and leaves time to work through exceptions together.",
+    image: "/profile/stage-07-network-operations.webp",
+    href: "/cases/wechat-system",
+  },
+];
+const system = [
+  {
+    cn: "收集",
+    en: "Input",
+    text: "同事常问的问题、活动拍回来的照片、培训用的课件，都是工作资料的起点。",
+    translation:
+      "Questions from colleagues, photographs from events and training materials all become source material.",
+    image: "/portfolio/work/dinner-5.webp",
+    href: "/cases/annual-dinner",
+  },
+  {
+    cn: "协作",
+    en: "Process",
+    text: "按照部门和角色设置企业微信权限。课程放进线上课堂，常用资料整理进 AI 知识库。",
+    translation:
+      "Departments and roles guide WeCom permissions. Courses go in the online classroom, reference material in the AI knowledge base.",
+    image: "/portfolio/platform.webp",
+    href: "/projects/platform",
+  },
+  {
+    cn: "发布",
+    en: "Output",
+    text: "同一场活动的素材，用在预告、会场物料和回顾短片里，分别承担不同的任务。",
+    translation:
+      "A campaign preview, signage and a highlights film draw on the same event but tell different parts of its story.",
+    image: "/portfolio/work/01_event_highlight_annual_meeting_cover.webp",
+    href: "/projects/videos",
+  },
+  {
+    cn: "归档",
+    en: "Archive",
+    text: "散场后，按演出、人像和合影整理照片。下次写文章、做回顾时，团队可以直接找到要用的镜头。",
+    translation:
+      "I organise photographs by performance, portrait and group shot so the team can find them for future articles and recaps.",
+    image: "/portfolio/work/dinner-10.webp",
+    href: "/cases/annual-dinner",
+  },
+];
+
+export function PersonalSide({ view = "all" }: { view?: View }) {
+  const { language } = useLanguage();
+  const cn = language === "cn",
+    os = view === "system";
+  if (view === "personal" || view === "all") return <Pocket />;
+  return (
+    <>
+      <header className={a.mast + " " + b.reveal}>
+        <div>
+          <p className={b.eyebrow}>{os ? "Systems" : "Practice"}</p>
+          <h1>{os ? "Leo OS" : cn ? "我的工作方式" : "How I work"}</h1>
+        </div>
+        <p>
+          {os
+            ? cn
+              ? "从一张照片到一个共享资料库，我这样整理团队日常需要的内容和工具。"
+              : "How I organise everyday material for the team, from a single photograph to a shared library."
+            : cn
+              ? "在工作台、会场和设计稿之间，有四个问题我会反复想。"
+              : "Four ideas I return to when working on a platform, preparing an event or laying out a poster."}
+        </p>
+      </header>
+      {(os ? system : method).map((item, i) => (
+        <Link href={item.href} prefetch={false} key={item.cn} className={s.entry + " " + a.rise}>
+          <small>0{i + 1}</small>
+          <figure>
+            <img src={item.image} alt="" loading={i < 2 ? "eager" : "lazy"} />
+          </figure>
+          <div>
+            <h2 className={a.title}>{item[language]}</h2>
+            <p className={a.body}>{cn ? item.text : item.translation}</p>
+          </div>
+          <Arrow angle={-45} size={26} />
+        </Link>
+      ))}
+    </>
+  );
+}
+
+function Pocket() {
+  const cn = useLanguage().language === "cn";
+  const frames = [
+    { id: 28, place: "Maldives" },
+    { id: 26, place: "Tiger Leaping Gorge" },
+    { id: 9, place: "Macao" },
+  ].map(({ id, place }) => {
+    const image = photoWallImages[id - 1];
+    return { src: image.src, preview: image.thumbnailSrc, title: cn ? image.location : place, meta: image.date };
+  });
+  const gallery = useGallery(frames);
+  return (
+    <>
+      <header className={a.mast + " " + b.reveal}>
+        <div>
+          <p className={b.eyebrow}>Off the clock</p>
+          <h1>Leo Pocket</h1>
+        </div>
+        <p>
+          {cn
+            ? "游泳、散步、看展，出门总想带一台相机。这里收着几张路上的照片，也记下一些想做的小事。"
+            : "Swimming, walks and exhibitions, usually with a camera nearby. A few photographs from the road and things on my mind."}
+        </p>
+      </header>
+      <div className={s.pocket}>
+        {frames.map((frame, i) => (
+          <figure key={frame.src}>
+            <Artwork item={frame} open={() => gallery.open(i)} priority={i === 0} />
+            <figcaption>
+              {frame.title}　/　{frame.meta}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <section className={s.notes + " " + a.rise}>
+        <p className={b.eyebrow}>{cn ? "我的清单" : "On my list"}</p>
+        <ul>
+          {(cn
+            ? ["学游泳，接着考潜水证", "想买一台哈苏胶片机", "继续打磨个人网站，整理项目档案"]
+            : [
+                "Learn to swim, then get certified to dive",
+                "Pick up a Hasselblad film camera",
+                "Keep refining this site and organising the project archive",
+              ]
+          ).map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
+      {gallery.viewer}
+    </>
+  );
 }

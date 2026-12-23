@@ -1,105 +1,239 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { useLanguage } from "@/components/LanguageProvider";
-import { SiteNavbar } from "@/components/layout/SiteNavbar";
+import Link from "@/components/brand/BrandLink";
+import { useEffect, useState } from "react";
+import { useLanguage } from "./LanguageProvider";
+import dynamic from "next/dynamic";
+import { ToolStrip } from "./brand/HomeStudio";
+import { Showreel } from "./brand/Showreel";
+import { Arrow } from "./brand/Brand";
+import { coverPhotos as photographs } from "@/data/photoJournal";
+import { usePhotoDrag } from "./brand/usePhotoDrag";
+import { useGallery } from "./brand/Work";
+import b from "./brand/Brand.module.css";
+import s from "./brand/Home.module.css";
 
-type IconName = "arrow" | "menu" | "close";
-function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
-  const props = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, className, "aria-hidden": true };
-  if (name === "menu") return <svg {...props}><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
-  if (name === "close") return <svg {...props}><path d="M6 6l12 12M18 6 6 18" /></svg>;
-  return <svg {...props}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+// Outlined lettering keeps the name and the horizon in the i aligned on every device.
+function Wordmark() {
+  return (
+    <svg viewBox="0 0 609 182" fill="currentColor" aria-hidden="true" focusable="false">
+      <g className={s.givenName}>
+        <path d="M1 7H88V10C64 11 59 14 59 29V151C59 163 62 166 78 166H82C105 166 114 152 125 118H129L122 170H1V167C21 166 25 163 25 150V28C25 14 21 11 1 10Z" />
+        <path
+          transform="translate(6)"
+          fillRule="evenodd"
+          d="M232 137C223 159 208 173 184 173C154 173 131 152 131 117C131 84 153 58 185 58C217 58 233 79 233 108H162V112C162 147 175 161 196 161C210 161 220 152 229 136ZM162 104H204C204 72 197 62 184 62C170 62 162 75 162 104Z"
+        />
+        <path
+          transform="translate(10)"
+          fillRule="evenodd"
+          d="M295 58C328 58 353 82 353 115C353 148 328 173 295 173C262 173 237 149 237 116C237 83 262 58 295 58ZM293 62C276 62 269 81 269 111C269 146 277 169 297 169C314 169 321 151 321 120C321 86 313 62 293 62Z"
+        />
+      </g>
+      <g className={s.surname} transform="translate(20)">
+        <path d="M425 7H510L509 10C487 11 482 14 477 31L442 150C438 164 441 166 459 166H463C491 166 504 145 516 123H520L502 170H376L377 167C395 166 400 163 405 147L440 29C444 15 442 11 424 10Z" />
+        <path
+          transform="translate(4)"
+          d="M518 93C529 70 542 58 559 58C573 58 580 68 574 85L551 149C546 162 554 166 562 158C568 152 574 143 578 136L581 138C569 162 556 173 540 173C523 173 518 162 525 143L548 80C552 69 546 65 539 71C533 76 526 86 521 94Z"
+        />
+      </g>
+      <g className={s.sunrise} transform="translate(574 4) scale(.84)">
+        <path d="M1 21a19 19 0 1 1 38 0zM1.4 24H38.6l-1.35 4H2.75zM4.7 31H35.3L32 34H8zM12 36.5H28Q20 40 12 36.5" />
+      </g>
+    </svg>
+  );
 }
 
-const tools = [
-  { name: "Photoshop", icon: "/icons/tools/photoshop.png" }, { name: "Premiere", icon: "/icons/tools/premiere.png" },
-  { name: "Illustrator", icon: "/icons/tools/illustrator.png" }, { name: "Lightroom", icon: "/icons/tools/lightroom.png" },
-  { name: "DaVinci Resolve", icon: "/icons/tools/davinci-resolve.png" }, { name: "剪映", icon: "/icons/tools/jianying.png" }, { name: "Codex", icon: "/icons/tools/codex.png" },
-];
+const ConceptReel = dynamic(() => import("./VideoProjectsPage").then((m) => m.ConceptReel));
 
-const HERO_DESKTOP_VIDEO_SRC = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4";
-const HERO_MOBILE_VIDEO_SRC = "/videos/hero-mobile.mp4";
-
-export function LeoHero({ embedded = false }: { embedded?: boolean } = {}) {
-  const { language } = useLanguage(); const cn = language === "cn";
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
-  const [isMobileHero, setIsMobileHero] = useState(true);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-
+export function LeoHero({ embedded = false }: { embedded?: boolean }) {
+  const { language } = useLanguage(),
+    cn = language === "cn";
+  const [index, choose] = useState(0);
+  const current = photographs[index];
+  const album = useGallery(
+    photographs.map((p) => ({
+      photo: true,
+      src: p.src,
+      preview: "/portfolio/" + p.image + ".webp",
+      meta: (cn ? p.location : p.en.place) + "　/　" + p.date,
+      title: cn ? p.title : p.en.title,
+      body: cn ? p.caption : p.en.caption,
+    })),
+    choose,
+  );
+  const [playing, setPlaying] = useState<"reel" | "concept" | null>(null);
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 767px)");
-    const mobile = mediaQuery.matches;
-    setIsMobileHero(mobile);
-    setVideoReady(false);
-    setVideoFailed(false);
-
-    if (!mobile) {
-      setShouldLoadVideo(true);
-      return;
-    }
-
-    setShouldLoadVideo(true);
+    const sync = () => setPlaying(location.hash === "#showreel" ? "reel" : null);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, []);
-
-  const videoSrc = isMobileHero ? HERO_MOBILE_VIDEO_SRC : HERO_DESKTOP_VIDEO_SRC;
-
-  useEffect(() => {
-    if (!shouldLoadVideo || !videoRef.current) return;
-    let disposed = false;
-    let cleanupRetry = () => undefined;
-    const video = videoRef.current;
-    const visible = () => { const box = video.getBoundingClientRect(); return !document.hidden && (!embedded || (box.bottom > 0 && box.top < innerHeight)); };
-    const retry = () => {
-      cleanupRetry();
-      if (visible()) void video.play().catch(() => undefined);
-    };
-    cleanupRetry = () => {
-      window.removeEventListener("pointerdown", retry);
-      window.removeEventListener("keydown", retry);
-    };
-    if (visible()) void video.play().catch(() => {
-      if (disposed || !visible()) return;
-      window.addEventListener("pointerdown", retry, { once: true });
-      window.addEventListener("keydown", retry, { once: true });
-    });
-    return () => {
-      disposed = true;
-      cleanupRetry();
-    };
-  }, [shouldLoadVideo, videoSrc, embedded]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!embedded || !video) return;
-    let intersecting = false;
-    const sync = () => { if (intersecting && !document.hidden) void video.play().catch(() => undefined); else video.pause(); };
-    const observer = new IntersectionObserver(([entry]) => { intersecting = entry.isIntersecting; sync(); }, { threshold: .02 });
-    observer.observe(video);
-    document.addEventListener('visibilitychange', sync);
-    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', sync); };
-  }, [embedded, shouldLoadVideo]);
-  const Root = embedded ? 'section' : 'main';
-  return <Root id="home" data-mobile-chapter={embedded ? 'home' : undefined} className="leo-hero relative h-screen w-full overflow-hidden bg-black font-geist">
-    {shouldLoadVideo && <video ref={videoRef} autoPlay={!embedded} muted loop playsInline preload={isMobileHero ? "auto" : "metadata"} onCanPlay={() => setVideoReady(true)} onPlaying={() => setVideoReady(true)} onError={() => setVideoFailed(true)} className={`leo-hero__video pointer-events-none absolute h-full w-full object-cover object-[70%_center]${videoReady && !videoFailed ? " is-ready" : ""}`} src={videoSrc} />}
-    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/[.16] via-black/[.08] to-black/[.38]" aria-hidden="true" /><div className="leo-hero__readability" aria-hidden="true" />
-    {!embedded && <SiteNavbar variant="hero" />}
-    <section className="leo-hero__content" aria-label={cn ? "李阳个人介绍" : "Leo personal introduction"}>
-      <div className="leo-hero__identity">
-        <div className="leo-hero__portrait leo-hero__portrait--illustration animate-[portraitReveal_0.8s_cubic-bezier(0.16,1,0.3,1)_0.3s_both]"><img src="/images/leo-portal-portrait.png" alt={cn ? "李阳 Leo 的深海舷窗头像" : "Leo Li ocean porthole portrait"} /></div>
-        <div className="leo-hero__identity-text animate-[fadeSlideUp_0.8s_ease_0.4s_both]">
-          <p className="leo-hero__label animate-[fadeSlideUp_0.8s_ease_0.15s_both]"><i />{cn ? "品牌思维 × 视觉表达 × AI 工作流" : "Brand Thinking × Visual Expression × AI Workflow"}</p>
-          <h1>{cn ? <>李阳 <span>/</span> Leo</> : "Leo Li"}</h1>
-          <p>{cn ? "品牌运营 / 视觉设计 / AI 工作流搭建" : "Brand Operations / Visual Design / AI Workflow"}</p>
-          <small className="leo-hero__identity-meta">{cn ? "摄影摄像 · 跨境身份 · 境外留学" : "Photography & Video · Cross-Border Background · Overseas Study"}</small>
+  function close() {
+    if (location.hash === "#showreel")
+      history.replaceState(history.state, "", location.pathname + location.search);
+    setPlaying(null);
+  }
+  const cycle = (delta: number) => choose((i) => (i + delta + photographs.length) % photographs.length);
+  const drag = usePhotoDrag(cycle);
+  return (
+    <>
+      <section
+        id="home"
+        data-mobile-chapter={embedded ? "home" : undefined}
+        className={s.hero + " leo-hero"}
+        data-scene={current.image}
+        aria-labelledby="leo-title"
+        {...drag}
+      >
+        <div className={s.photos} aria-hidden>
+          {photographs.map(({ image }, i) => (
+            <div key={image} className={s.photo} data-photo={image} data-active={index === i}>
+              <picture data-photo={image}>
+                <img
+                  alt=""
+                  src={"/portfolio/" + image + ".webp"}
+                  fetchPriority={i === 0 ? "high" : "low"}
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          ))}
         </div>
-      </div>
-      <div className="leo-hero__copy"><h2 className="animate-[fadeSlideUp_0.8s_ease_0.68s_both]">{cn ? "我从摄影、内容与活动现场出发，逐步走向品牌运营与系统搭建，擅长把创意、内容与执行整合成可持续运转的工作方式。" : "I began with photography, content and live events, and moved toward brand operations and systems—integrating ideas, content and delivery into ways of working that last."}</h2><p className="leo-hero__bio leo-hero__bio--support animate-[fadeSlideUp_0.8s_ease_0.8s_both]">{cn ? "擅长品牌内容、活动执行、视觉设计、系统搭建与 AI 协作。" : "Working across brand content, event execution, visual design, systems and AI collaboration."}</p>
-        <div className="leo-hero__tools animate-[fadeSlideUp_0.8s_ease_0.92s_both]"><p>{cn ? "常用工具" : "TOOLS I USE"}</p><div>{tools.map((tool) => <span key={tool.name}><img src={tool.icon} alt="" /><b>{tool.name}</b></span>)}</div></div><div className="leo-hero__actions animate-[fadeSlideUp_0.8s_ease_1s_both]"><Link href={embedded ? "#projects" : "/projects"} className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-medium text-black transition-transform duration-300 hover:scale-[1.035] sm:px-6 sm:py-3">{cn ? "查看项目作品" : "Explore Work"}<Icon name="arrow" size={16} /></Link><a href="mailto:leoyang1132@outlook.com">{cn ? "联系我" : "Contact"} <span>→</span></a></div></div>
-    </section>
-    {embedded && <p className="mobile-journey-scroll" aria-hidden="true">{cn ? '继续下滑 · 个人履历' : 'Scroll to the timeline'} ↓</p>}
-  </Root>;
+        <div className={s.shade} aria-hidden="true" />
+        <div className={b.wrap + " " + s.cover}>
+          <div className={s.intro}>
+            <p className={s.byline}>
+              <span>李阳</span> Hong Kong
+            </p>
+            <h1 id="leo-title" className={s.name}>
+              <span className="sr-only">Leo Li</span>
+              <Wordmark />
+            </h1>
+            <p className={s.role}>
+              {cn ? "品牌运营" : "Brand Operations"}
+              <i />
+              {cn ? "视觉设计" : "Visual Design"}
+              <i />
+              {cn ? "AI 工作流" : "AI Workflows"}
+            </p>
+            <p className={s.bio}>
+              {cn ? (
+                <>
+                  我为深圳博物馆的夜场演出写过剧本，
+                  <br />
+                  也为约 500 名同事搭建了线上学习平台。
+                </>
+              ) : (
+                "I wrote a play for Shenzhen Museum and built a learning platform for around 500 colleagues."
+              )}
+            </p>
+            <div className={s.actions}>
+              <Link href={embedded ? "#projects" : "/projects"}>
+                {cn ? "浏览作品" : "Explore work"}
+                <Arrow angle={-45} size={19} />
+              </Link>
+              <button
+                className={s.reel}
+                onClick={() => setPlaying("reel")}
+                aria-haspopup="dialog"
+                aria-label={cn ? "播放个人作品短片 · 48 秒" : "Play showreel · 48 seconds"}
+              >
+                <i>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                    <path d="M4 1 15 8 4 15Z" />
+                  </svg>
+                </i>
+                {cn ? "作品短片" : "Showreel"}
+                <small>00:48</small>
+              </button>
+            </div>
+            <ToolStrip />
+          </div>
+          <div
+            className={s.rail}
+            aria-label={cn ? "旅途相册" : "Travel photographs"}
+            role="group"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                cycle(e.key === "ArrowLeft" ? -1 : 1);
+              }
+            }}
+          >
+            <button
+              className={s.caption}
+              aria-label={
+                (cn ? "看原片 · " : "View photograph · ") + (cn ? current.location : current.en.place)
+              }
+              aria-haspopup="dialog"
+              onClick={() => album.open(index)}
+            >
+              <b aria-hidden>{String(index + 1).padStart(2, "0")}</b>
+              <span aria-live="polite" aria-atomic="true">
+                <span key={index}>{cn ? current.location : current.en.place}</span>
+                <time>{current.date}</time>
+              </span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden
+              >
+                <path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5" />
+                <circle cx="10" cy="10" r="2" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
+            <a
+              className={s.scroll}
+              aria-label={cn ? "向下探索" : "Scroll down"}
+              href={embedded ? "#featured" : "#projects"}
+            >
+              <Arrow angle={90} size={23} />
+            </a>
+            <div className={s.album}>
+              <button aria-label={cn ? "上一张" : "Previous photo"} onClick={() => cycle(-1)}>
+                <Arrow angle={180} size={19} />
+              </button>
+              <span aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+              <div className={s.track}>
+                {photographs.map(({ id, location, en, image }, i) => (
+                  <button
+                    key={id}
+                    aria-pressed={i === index}
+                    onKeyDown={(e) => {
+                      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const next =
+                        (i + (e.key === "ArrowRight" ? 1 : -1) + photographs.length) % photographs.length;
+                      choose(next);
+                      e.currentTarget.parentElement
+                        ?.querySelectorAll("button")
+                        [next].focus({ preventScroll: true });
+                    }}
+                    aria-label={(cn ? "查看照片 · " : "Show photo · ") + (cn ? location : en.place)}
+                    onClick={() => choose(i)}
+                  >
+                    <i aria-hidden style={{ backgroundImage: "url(/portfolio/" + image + ".webp)" }} />
+                    <span aria-hidden>{cn ? location : en.place}</span>
+                  </button>
+                ))}
+              </div>
+              <span aria-hidden>{String(photographs.length).padStart(2, "0")}</span>
+              <button aria-label={cn ? "下一张" : "Next photo"} onClick={() => cycle(1)}>
+                <Arrow size={19} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      {album.viewer}
+      {playing === "reel" && <Showreel close={close} series={() => setPlaying("concept")} />}
+      {playing === "concept" && <ConceptReel close={close} />}
+    </>
+  );
 }

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 960" width="1440" height="960" fill="#343f2c" font-family="Helvetica,Arial,sans-serif"><title>MOSS HOUR — Blotter folio dieline and paired scent strips</title>
+<defs>
+<filter id="shadow" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="5" dy="15" stdDeviation="13" flood-color="#211c16" flood-opacity=".22"/></filter>
+<path id="leaf" d="M0 0Q17-19 37-24l-5 4 18-7-4 5Q81-40 103-63 94-42 72-29l8-2-18 11 8-1Q39-9 0 0"/>
+</defs>
+<path fill="#e3dccd" d="M0 0h1440v960H0z"/>
+<g font-family="Georgia,serif" font-size="26" letter-spacing="8"><text x="75" y="82">MOSS HOUR</text><text font-size="19" x="1364" y="82" text-anchor="end" letter-spacing="4">SCENT FOLIO</text></g>
+<g transform="translate(168 159)">
+<path d="M0 0H835V504h-18l-24 143H440l-22-50-22 50H42L18 504H0z" fill="#919b74" filter="url(#shadow)"/>
+<g transform="translate(617 431) rotate(16)" fill="#38462a">
+<path d="M-2 18 -1-302 3 18Z"/><use xlink:href="#leaf" transform="translate(0 6) rotate(-6) scale(-0.65 0.48)"/><use xlink:href="#leaf" transform="translate(0 0) rotate(6) scale(0.65 0.48)"/>
+<use xlink:href="#leaf" transform="translate(0 -10) rotate(-5.25) scale(-0.77 0.57)"/><use xlink:href="#leaf" transform="translate(0 -16) rotate(5.25) scale(0.77 0.57)"/>
+<use xlink:href="#leaf" transform="translate(0 -26) rotate(-4.5) scale(-0.87 0.64)"/><use xlink:href="#leaf" transform="translate(0 -32) rotate(4.5) scale(0.87 0.64)"/>
+<use xlink:href="#leaf" transform="translate(0 -42) rotate(-3.75) scale(-0.94 0.69)"/><use xlink:href="#leaf" transform="translate(0 -48) rotate(3.75) scale(0.94 0.69)"/>
+<use xlink:href="#leaf" transform="translate(0 -58) rotate(-3) scale(-0.99 0.74)"/><use xlink:href="#leaf" transform="translate(0 -64) rotate(3) scale(0.99 0.74)"/>
+<use xlink:href="#leaf" transform="translate(0 -74) rotate(-2.25) scale(-1.03 0.76)"/><use xlink:href="#leaf" transform="translate(0 -80) rotate(2.25) scale(1.03 0.76)"/>
+<use xlink:href="#leaf" transform="translate(0 -90) rotate(-1.5) scale(-1.05 0.78)"/><use xlink:href="#leaf" transform="translate(0 -96) rotate(1.5) scale(1.05 0.78)"/>
+<use xlink:href="#leaf" transform="translate(0 -106) rotate(-0.75) scale(-1.06 0.78)"/><use xlink:href="#leaf" transform="translate(0 -112) rotate(0.75) scale(1.06 0.78)"/>
+<use xlink:href="#leaf" transform="translate(0 -122) rotate(0) scale(-1.05 0.77)"/><use xlink:href="#leaf" transform="translate(0 -128) rotate(0) scale(1.05 0.77)"/>
+<use xlink:href="#leaf" transform="translate(0 -138) rotate(0.75) scale(-1.02 0.76)"/><use xlink:href="#leaf" transform="translate(0 -144) rotate(-0.75) scale(1.02 0.76)"/>
+<use xlink:href="#leaf" transform="translate(0 -154) rotate(1.5) scale(-0.98 0.73)"/><use xlink:href="#leaf" transform="translate(0 -160) rotate(-1.5) scale(0.98 0.73)"/>
+<use xlink:href="#leaf" transform="translate(0 -170) rotate(2.25) scale(-0.93 0.69)"/><use xlink:href="#leaf" transform="translate(0 -176) rotate(-2.25) scale(0.93 0.69)"/>
+<use xlink:href="#leaf" transform="translate(0 -186) rotate(3) scale(-0.87 0.64)"/><use xlink:href="#leaf" transform="translate(0 -192) rotate(-3) scale(0.87 0.64)"/>
+<use xlink:href="#leaf" transform="translate(0 -202) rotate(3.75) scale(-0.79 0.58)"/><use xlink:href="#leaf" transform="translate(0 -208) rotate(-3.75) scale(0.79 0.58)"/>
+<use xlink:href="#leaf" transform="translate(0 -218) rotate(4.5) scale(-0.70 0.52)"/><use xlink:href="#leaf" transform="translate(0 -224) rotate(-4.5) scale(0.70 0.52)"/>
+<use xlink:href="#leaf" transform="translate(0 -234) rotate(5.25) scale(-0.61 0.45)"/><use xlink:href="#leaf" transform="translate(0 -240) rotate(-5.25) scale(0.61 0.45)"/>
+<use xlink:href="#leaf" transform="translate(0 -250) rotate(6) scale(-0.50 0.37)"/><use xlink:href="#leaf" transform="translate(0 -256) rotate(-6) scale(0.50 0.37)"/>
+<use xlink:href="#leaf" transform="translate(0 -266) rotate(6.75) scale(-0.37 0.28)"/><use xlink:href="#leaf" transform="translate(0 -272) rotate(-6.75) scale(0.37 0.28)"/>
+<use xlink:href="#leaf" transform="translate(0 -282) rotate(7.5) scale(-0.23 0.17)"/><use xlink:href="#leaf" transform="translate(0 -288) rotate(-7.5) scale(0.23 0.17)"/></g>
+<g stroke="#3f4e32" stroke-width="1.5" fill="none" stroke-dasharray="8 6"><path d="M418 0V597M18 504H817"/></g>
+<g font-family="Georgia,serif" text-anchor="middle">
+<text x="209" y="242" font-size="28" letter-spacing="7">MOSS HOUR</text><text x="209" y="290" font-size="17" font-style="italic" letter-spacing="2">The botanical walk</text>
+<text x="209" y="598" font-size="21" letter-spacing="4">I</text><text x="626" y="598" font-size="21" letter-spacing="4">II</text></g></g>
+<g transform="translate(1124 159)"><path d="M0 0h58v648H0z" fill="#fff9e9" filter="url(#shadow)"/><path d="M0 576h58v72H0z" fill="#485335"/><text transform="translate(23 552) rotate(-90)" letter-spacing="4" font-family="Georgia,serif" font-size="15">I   GREEN LEAVES</text></g><g transform="translate(1224 159)"><path d="M0 0h58v648H0z" fill="#fff9e9" filter="url(#shadow)"/><path d="M0 576h58v72H0z" fill="#885131"/><text transform="translate(23 552) rotate(-90)" letter-spacing="4" font-family="Georgia,serif" font-size="15">II   DRY WOODS</text></g>
+<text x="75" y="899" font-family="monospace" font-size="17" letter-spacing="2">CUT</text><path d="M127 893h85" stroke="#343f2c"/><text x="255" y="899" font-family="monospace" font-size="17" letter-spacing="2">FOLD</text><path d="M326 893h85" stroke="#343f2c" stroke-dasharray="7 7"/>
+</svg>

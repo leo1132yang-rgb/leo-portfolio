@@ -116,9 +116,9 @@
 .signoff i { font: normal 9px "Courier New", monospace; color: var(--muted); margin-left: 15px; }
 .signoff p { font: 9px "Courier New", monospace; color: var(--muted); letter-spacing: .08em; }
 .signoff a { padding: 12px 0; }
-.atmosphere { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+.atmosphere { position: sticky; top: 0; height: 100dvh; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
 .atmosphere::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 70% 39%, #10140d26, transparent 44%), radial-gradient(ellipse at 47% 79%, #10130e1a, transparent 43%); }
-.particleCloud { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: .62; }
+.particleCloud { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: .94; }
 .introBottom { position: relative; border-top-color: transparent; }
 .introBottom::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform-origin: left; }
 .entryContent { transition: transform .28s ease, border-color .28s ease, background-color .28s ease, box-shadow .28s ease; }
@@ -190,7 +190,7 @@
 @media (max-width: 767px) {
   .page::before { opacity: .025; }
   .page::after { opacity: .72; }
-  .particleCloud { opacity: .48; }
+  .particleCloud { opacity: .88; }
   .entry:hover h3 { transform: none; }
   .page .current .node::after { animation: none; }
   .page [data-reveal][data-entered="true"], .page .entry[data-entered="true"] .entryContent, .page .entry[data-entered="true"] .chapter, .page .entry[data-entered="true"] .date { animation-duration: .4s; animation-delay: 0s; }

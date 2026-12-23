@@ -1,0 +1,39 @@
+.link {
+  position: relative;
+  margin-left: auto;
+}
+.link button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--sub);
+}
+.link button:hover {
+  color: var(--gold);
+}
+.link input {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 1;
+  padding: 8px;
+  font-size: 16px;
+  width: min(66vw, 300px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+@media (max-width: 540px) {
+  .link button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 960" width="1440" height="960" fill="#102e68" font-family="Helvetica,Arial,sans-serif"><title>SLOPE 07 — Blind tasting card, front and back</title>
+<defs>
+<filter id="shadow" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="5" dy="15" stdDeviation="13" flood-color="#211c16" flood-opacity=".22"/></filter>
+
+</defs>
+<path fill="#c2c6c7" d="M0 0h1440v960H0z"/>
+<g font-size="19" letter-spacing="2.5" font-family="monospace">
+<text x="65" y="65">SLOPE 07</text><text x="1375" y="65" text-anchor="end">BLIND TASTING / HARBOUR SERIES</text>
+</g>
+<g transform="translate(246 127)">
+<g filter="url(#shadow)"><path fill="#fff3da" d="M0 0h948v310H0z"/><path d="M0 310 948 0v310z"/></g>
+<circle cx="53" cy="61" r="18"/><circle cx="53" cy="109" r="18"/>
+<text x="902" y="264" fill="#fff3da" font-weight="900" text-anchor="end" font-size="123" letter-spacing="-4" textLength="364" lengthAdjust="spacingAndGlyphs">SLOPE 07</text>
+</g>
+<g transform="translate(246 517)">
+<path filter="url(#shadow)" fill="#fff3da" d="M0 0h948v310H0z"/>
+<path d="M0 0h180v310H0z"/>
+<g fill="#fff3da" font-family="monospace" font-size="21" letter-spacing="2">
+<text x="28" y="46">FLIGHT</text><text x="24" y="178" font-family="Arial" font-size="108" font-weight="700">07</text><text x="28" y="275">A / B</text></g>
+<path stroke="#102e68" stroke-width="1.4" fill="none" d="M217 71H906M217 162H906M217 252H906"/>
+<g font-size="17" letter-spacing="1.5" font-family="monospace"><text x="219" y="49">CUP</text><text x="357" y="49">ORIGIN</text><text x="604" y="49">TASTING NOTES</text><text x="218" y="285">CIRCLE YOUR PICK</text><text x="906" y="285" text-anchor="end">MORNING ROAST</text></g>
+<path d="M219 112h80v11h-80zM219 193h80v11h-80zm0 20h80v11h-80z"/>
+<g font-size="32"><text x="356" y="128" font-weight="bold">Ethiopia</text><text x="602" y="128">Peach, jasmine</text><text x="356" y="219" font-weight="bold">Brazil</text><text x="602" y="219">Cocoa, almond</text></g>
+</g>
+<g font-family="monospace" font-size="17" letter-spacing="2"><text x="64" y="151">01 FRONT</text><text x="64" y="540">02 BACK</text></g>
+</svg>

@@ -19,7 +19,7 @@ export function SoundToggle() {
   const volumeLabel = cn ? "音量" : "Volume";
 
   // Keep the mobile journey unobstructed while its audio is paused.
-  if (mobile && pathname === '/') return null;
+  if ((mobile && pathname === "/") || pathname.startsWith("/projects/articles/")) return null;
 
   return (
     <aside

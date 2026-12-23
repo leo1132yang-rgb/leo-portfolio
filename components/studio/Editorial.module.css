@@ -1,0 +1,230 @@
+.sheet,
+.sequence,
+.brief,
+.week {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.sheet {
+  background: #efe7d7;
+  color: #43231f;
+  align-items: start;
+  grid-template-columns: 0.88fr 1.12fr;
+}
+.sheet > img {
+  position: sticky;
+  top: var(--nav);
+  height: calc(94svh - var(--nav));
+  min-height: 415px;
+  object-position: 63% center;
+}
+.sheet > div {
+  padding: clamp(34px, 5.5vw, 100px);
+}
+.sheet h2 {
+  margin: 28px 0 40px;
+}
+.sheet p {
+  font: 400 clamp(17px, 1.34vw, 23px) / 1.97 var(--serif);
+  margin-top: 1.15em;
+}
+.sheet p:nth-last-child(2) {
+  color: #8a271f;
+}
+.sheet aside {
+  padding-top: 20px;
+  margin-top: 38px;
+  border-top: 1px solid #43231f45;
+  line-height: 1.8;
+  font-size: 14px;
+}
+.sequence {
+  background: var(--surface);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+}
+.visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(430px, 43vw, 690px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8%;
+  touch-action: pan-y pinch-zoom;
+}
+.visual > img,
+.visual::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.visual::after {
+  content: "";
+  background: linear-gradient(0, #051f4df5, #091f4280 28%, transparent 60%, #07152270);
+}
+.visual h2 {
+  white-space: pre-line;
+  font: 600 clamp(32px, 3.5vw, 66px) / 1.26 var(--serif);
+}
+.visual p {
+  margin-top: 15px;
+  white-space: pre-line;
+  font-size: clamp(16px, 1.4vw, 22px);
+}
+.visual span {
+  color: white;
+}
+.desk {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(26px, 4.2vw, 80px);
+}
+.desk > span,
+.brief span,
+.week span {
+  color: var(--gold);
+}
+.desk h2 {
+  font-size: clamp(25px, 2.3vw, 40px);
+  margin: 18px 0 6px;
+}
+.desk p {
+  margin-top: 14px;
+}
+.sequence[data-film="true"] .visual::after {
+  background: linear-gradient(0, #121907cc, transparent 44%, transparent 70%, #12190766);
+}
+.sequence[data-film="true"] .visual h2 {
+  font-weight: 400;
+  font-size: clamp(22px, 1.85vw, 35px);
+  text-align: center;
+}
+.sequence[data-film="true"] .desk h2 {
+  font: 400 clamp(40px, 4vw, 80px) var(--serif);
+}
+.sequence[data-film="true"] .desk > span {
+  color: #c6d4a0;
+}
+.transport {
+  margin-top: 34px;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+.strip button {
+  aspect-ratio: 1.5;
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+.strip button[aria-current="true"],
+.strip button:hover {
+  opacity: 1;
+}
+.strip button[aria-current="true"] {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.transport progress {
+  accent-color: #c6d4a0;
+  height: 4px;
+  display: block;
+  margin-top: 12px;
+  width: 100%;
+}
+.brief,
+.week {
+  gap: 6%;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  grid-template-columns: 31% 1fr;
+}
+.week {
+  grid-template-columns: repeat(3, 1fr);
+}
+.week p {
+  margin-top: 14px;
+  color: var(--sub);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visual img,
+  .visual > div {
+    animation: print 0.5s var(--ease);
+  }
+  @keyframes print {
+    from {
+      opacity: 0.2;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (max-width: 860px) {
+  .sequence,
+  .week,
+  .brief,
+  .sheet {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .sheet > img {
+    position: static;
+    min-height: 0;
+    height: auto;
+  }
+  .sheet > div,
+  .desk {
+    padding: 28px 22px;
+  }
+  .brief,
+  .week {
+    gap: 18px;
+  }
+  .week p {
+    margin-top: 6px;
+  }
+  .visual {
+    min-height: 0;
+    aspect-ratio: 0.91;
+  }
+  .desk {
+    display: contents;
+  }
+  .sequence {
+    padding-bottom: 28px;
+  }
+  .desk > * {
+    margin-inline: 22px;
+  }
+  .visual {
+    order: -2;
+  }
+  .transport {
+    order: -1;
+    margin: 16px 22px 24px;
+  }
+  .strip {
+    margin-top: 12px;
+  }
+  .sequence[data-film="true"] .desk h2 {
+    font-size: 33px;
+    margin: 10px 22px 0;
+  }
+}
+
+.sequence[data-film="false"] .visual img {
+  object-position: 72% center;
+}
+.sequence[data-film="false"] .visual::after {
+  background: linear-gradient(0, #021b47fa, #091f4294 36%, transparent 60%, #07152288);
+}
+@media (max-width: 380px) {
+  .transport {
+    margin-inline: 15px;
+  }
+  .transport button {
+    padding-inline: 11px;
+  }
+}
