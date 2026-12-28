@@ -502,29 +502,6 @@
     gap: 5px;
   }
 }
-
-.index {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  background: #1b1c1e;
-  padding: 0 clamp(12px, 2vw, 36px);
-}
-.index a {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  min-height: clamp(56px, 5vw, 78px);
-  font-size: clamp(14px, 1.1vw, 18px);
-  color: #eee8e2;
-}
-.index svg {
-  color: var(--tint);
-  transition: translate 0.22s var(--ease);
-}
-.index a:hover svg {
-  translate: 0 3px;
-}
 .route {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -705,23 +682,8 @@
   .fieldbook {
     grid-template-columns: 0.9fr 1fr;
   }
-  .index {
-    grid-template-columns: repeat(3, 1fr);
-    padding-block: 4px;
-  }
-  .index a {
-    min-height: 46px;
-  }
 }
 @media (max-width: 767px) {
-  .index {
-    padding: 6px;
-  }
-  .index a {
-    min-height: 44px;
-    gap: 4px;
-    font-size: 13px;
-  }
   .route,
   .fieldbook,
   .review article {
@@ -758,21 +720,12 @@
     gap: 10px;
   }
 }
-@media (max-width: 365px) {
-  .index a {
-    font-size: 12px;
-  }
-  .index svg {
-    width: 12px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .duo :is(a, a svg, img, .bars span) {
     transition: none;
   }
   .assets a:hover,
-  .posters a:hover > img,
-  .index a:hover svg {
+.posters a:hover > img {
     translate: none;
   }
 }

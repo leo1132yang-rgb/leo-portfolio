@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "@/components/brand/BrandLink";
+import Link, { beforeRouteSnapshot } from "@/components/brand/BrandLink";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLanguage } from "../LanguageProvider";
 import { Arrow, BrandHeader, BrandFooter } from "../brand/Brand";
 import { getProfileArchive } from "@/data/profileArchiveCopy";
 import { readJourney } from "@/lib/mobileJourney";
+import { MethodNotes } from "../brand/MethodNotes";
 import { ParticlePortrait } from "./ParticlePortrait";
 import { TimelineAtmosphere, type PortraitRelease } from "./TimelineAtmosphere";
 import b from "../brand/Brand.module.css";
@@ -48,6 +49,7 @@ export function EvolvingProfile({ embedded = false }: { embedded?: boolean } = {
   }));
   const current = frames.at(-1)!;
   const Title = embedded ? "h2" : "h1";
+  const returning = useRef(false);
   const [oldestFirst, setOrder] = useState(() => embedded && readJourney()?.oldest === true);
 
   useLayoutEffect(() => {
@@ -56,7 +58,8 @@ export function EvolvingProfile({ embedded = false }: { embedded?: boolean } = {
       const saved = JSON.parse(sessionStorage.getItem("leo-profile-return") || "null");
       if (!saved || (location.hash !== "#" + saved.id && history.state?.leoRecord !== saved.id)) return;
       setOrder(saved.oldest);
-      const frame = requestAnimationFrame(() => {
+      returning.current = true;
+      const restore = () => {
         document.querySelectorAll<HTMLDetailsElement>("#timeline details, #current-focus").forEach((d) => {
           d.open = saved.open.includes(d.closest("[id]")?.id);
         });
@@ -64,7 +67,9 @@ export function EvolvingProfile({ embedded = false }: { embedded?: boolean } = {
         if (entry)
           window.scrollBy({ top: entry.getBoundingClientRect().top - saved.offset, behavior: "instant" });
         sessionStorage.removeItem("leo-profile-return");
-      });
+      };
+      if (beforeRouteSnapshot(restore)) return;
+      const frame = requestAnimationFrame(restore);
       return () => cancelAnimationFrame(frame);
     } catch {
       /* Direct links still open the relevant record. */
@@ -91,7 +96,7 @@ export function EvolvingProfile({ embedded = false }: { embedded?: boolean } = {
       const number = id.slice(-2);
       openRecord(number);
     }
-    followHash();
+    if (!returning.current) followHash();
     window.addEventListener("hashchange", followHash);
     return () => window.removeEventListener("hashchange", followHash);
   }, []);
@@ -258,12 +263,16 @@ export function EvolvingProfile({ embedded = false }: { embedded?: boolean } = {
               </div>
             ))}
           </details>
+          <section className={s.fieldNotes}>
+            <h2>{cn ? "我的工作方式" : "How I work"}</h2>
+            <MethodNotes page="profile" />
+          </section>
           <div className={s.more}>
             <Link className={b.pill} href={embedded ? "#projects" : "/projects"}>
               {cn ? "查看项目作品" : "Explore work"} <Arrow angle={embedded ? 90 : 0} />
             </Link>
             <Link className={b.textLink} href="/method">
-              {cn ? "我的工作方式" : "How I work"} <Arrow angle={-45} size={17} />
+              {cn ? "展开全部手记" : "Read all notes"} <Arrow angle={-45} size={17} />
             </Link>
           </div>
         </div>

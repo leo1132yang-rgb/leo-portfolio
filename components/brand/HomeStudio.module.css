@@ -96,6 +96,19 @@
     height: 18px;
   }
 }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .strip button {
+    height: 44px;
+    width: clamp(32px, (100vw - 108px) / 7, 44px);
+  }
+}
+@media (max-width: 359px) {
+  .strip > span:first-child::after { display: none; }
+  .strip > span:first-child { margin-right: 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .strip button { width: clamp(32px, 5vw, 44px); }
+}
 @keyframes appear {
   from {
     opacity: 0;

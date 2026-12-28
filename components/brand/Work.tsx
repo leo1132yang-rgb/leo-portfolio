@@ -9,12 +9,16 @@ import {
   type KeyboardEventHandler,
 } from "react";
 import { eventIndex, type EventSlug } from "@/data/eventIndex";
-import { useWorkEntry } from "@/hooks/useFeatured";
+import { relatedHref, relatedReturn, relatedWorks } from "@/data/readingPaths";
+import { selection } from "@/data/selectedWork";
+import { catalogue } from "@/data/workCatalogue";
+import { featuredHref, useWorkEntry } from "@/hooks/useFeatured";
 import { disciplines, portfolio as projects } from "@/data/portfolioProjects";
 import { useLanguage } from "../LanguageProvider";
 import { Arrow, BrandFooter, BrandHeader } from "./Brand";
 import b from "./Brand.module.css";
 import s from "./Work.module.css";
+import { CaseBrief } from "./CaseBrief";
 import { WorkFinder } from "./WorkFinder";
 
 export const number = (n: number) => String(n).padStart(2, "0");
@@ -36,10 +40,13 @@ type WorkProps = {
 export function WorkPage({ id, title, intro, section, eyebrow, event, series, children }: WorkProps) {
   const { language } = useLanguage(),
     cn = language === "cn";
+  const wuwangCase = id === "brand-strategy" && !!series;
   const project = projects.find((p) => p.id === id)!;
-  const { home, profile, suffix } = useWorkEntry();
+  const { home, profile, method, via, directory, slug, suffix, catalogueHref } = useWorkEntry();
+  const position = selection.findIndex((item) => item.slug === slug);
+  const following = position >= 0 ? selection[position + 1] : undefined;
   const nested = section && !series && !event;
-  const origin = nested ? "" : home || profile;
+  const origin = nested ? "" : home || method || profile;
   const items =
     series?.entries ??
     (event
@@ -52,7 +59,7 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
           .filter((item) => item.type === project.type)
           .map((item) => ({
             href: "/projects/" + item.id,
-            title: item.title,
+            title: catalogue[item.id].name,
             image:
               "image" in item
                 ? item.image
@@ -62,34 +69,33 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
   const index = items.findIndex((item) => item.href === target);
   const next = items[(index + 1) % items.length],
     previous = items[(index + items.length - 1) % items.length];
+  const caseKey = wuwangCase ? target.split("/").pop()! : event || id;
+  const scopeName = series || event || section ? project.title[language] : disciplines[project.type][language];
+  const source = relatedReturn(via);
+  const clip = via?.match(/^clip-(luanfeng|zhai-crown|champ-dinner|annual-dinner)$/)?.[1];
+  const related = nested ? [] : relatedWorks(target, wuwangCase || origin ? "" : next.href);
   const eventList = "/projects/brand-events#case-" + event;
-  const backHref =
-    origin ||
-    (series
-      ? "/projects/" + id + "#" + target.split("/").pop()
-      : event
-        ? eventList
-        : section
-          ? "/projects/" + id + suffix
-          : "/projects");
-  const back =
-    origin && profile
-      ? cn
-        ? "返回个人履历"
-        : "Back to profile"
-      : origin && home
-        ? cn
-          ? "返回首页精选"
-          : "Back to selected work"
-        : event
-          ? cn
-            ? "全部活动"
-            : "All events"
-          : section
-            ? (cn ? "返回" : "Back to ") + project.title[language]
-            : cn
-              ? "返回项目作品"
-              : "Back to Work";
+  let backHref = catalogueHref;
+  let back = cn ? "返回项目作品" : "Back to Work";
+  if (clip && (wuwangCase || event === "annual-dinner")) {
+    backHref = "/projects/videos" + suffix + "#still-" + clip;
+    back = cn ? "返回视频项目" : "Back to films";
+  } else if (source && !nested) {
+    backHref = source.href + suffix + (via === "dinner" && id === "videos" ? "#dinner-film" : "#related");
+    back = (cn ? "返回" : "Back to ") + source.title[language];
+  } else if (origin) {
+    backHref = origin;
+    if (method) back = cn ? "返回工作手记" : "Back to notes";
+    else if (profile) back = cn ? "返回个人履历" : "Back to profile";
+    else back = cn ? "返回首页精选" : "Back to selected work";
+  } else if (!directory && event) {
+    backHref = eventList;
+    back = cn ? "全部活动" : "All events";
+  } else if (!directory && (series || section)) {
+    backHref = "/projects/" + id + (series ? (wuwangCase ? "#case-" : "#") + target.split("/").pop() : suffix);
+    back = (cn ? "返回" : "Back to ") + (wuwangCase ? catalogue[id].name : project.title)[language];
+  }
+  const sibling = (href: string) => (directory ? href + "?from=directory" : href);
   return (
     <div className={b.frame + " " + s.spread}>
       <BrandHeader
@@ -102,7 +108,7 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
         }}
       />
       <main className={b.wrap + " " + s.work}>
-        <header className={s.heading}>
+        <header className={s.heading} data-feature={wuwangCase || undefined}>
           <div className={s.light} aria-hidden>
             <img alt="" fetchPriority="low" src={items[index].image} />
           </div>
@@ -112,7 +118,7 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
               {back}
             </Link>
             {origin ? (
-              <Link href={event ? eventList : series ? "/projects/" + id : "/projects"}>
+              <Link href={event ? eventList : series ? "/projects/" + id : catalogueHref}>
                 {event
                   ? cn
                     ? "全部活动"
@@ -129,8 +135,9 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
                 className={s.pager}
                 aria-label={event ? (cn ? "切换活动" : "Browse events") : cn ? "切换项目" : "Browse projects"}
               >
-                <Link
-                  href={previous.href}
+                <span className={s.scope}>{scopeName}</span>
+                {items.length > 2 && <Link
+                  href={sibling(previous.href)}
                   data-turn="previous"
                   prefetch={false}
                   aria-label={
@@ -148,17 +155,18 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
                     <img alt="" loading="lazy" src={previous.image} />
                     {previous.title[language]}
                   </span>
-                </Link>
+                </Link>}
                 <WorkFinder
                   scope={series ? "studio" : event ? "events" : "projects"}
                   current={items[index].href}
+                  directory={directory}
                 >
                   <span>
                     {number(index + 1)} / {number(items.length)}
                   </span>
                 </WorkFinder>
                 <Link
-                  href={next.href}
+                  href={sibling(next.href)}
                   data-turn="next"
                   prefetch={false}
                   aria-label={
@@ -180,7 +188,7 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
               </nav>
             )}
           </div>
-          {id !== "articles" && (
+          {!wuwangCase && id !== "articles" && (
             <div className={s.mast}>
               <div>
                 <p className={b.eyebrow}>{eyebrow ?? section ?? disciplines[project.type][language]}</p>
@@ -189,34 +197,54 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
               <p>{intro ?? project.text[language]}</p>
             </div>
           )}
+          {!wuwangCase && (!section || event === "annual-dinner") && <CaseBrief project={caseKey} />}
         </header>
         {children}
-        {origin ? (
-          <nav className={s.after}>
-            <Link href={origin} className={b.textLink}>
-              <Arrow angle={180} />
+        {!nested && <CaseBrief project={caseKey} review />}
+        {related.length > 0 && (
+          <nav className={s.related} id="related" aria-label={cn ? "延伸阅读" : "Related work"}>
+            <h2 className={b.eyebrow}>{cn ? "延伸阅读" : "Related work"}</h2>
+            <div>
+              {related.map(item => (
+                <Link key={item.href} prefetch={false}
+                  href={item.href === source?.href ? backHref : relatedHref(item.href, item.source, suffix)}>
+                  <div data-art={item.image}><img alt="" loading="lazy" src={item.image} /></div>
+                  <div>
+                    <h3>{item.title[language]}</h3>
+                    <p>{item.reason[language]}</p>
+                  </div>
+                  <Arrow size={21} angle={-45} />
+                </Link>
+              ))}
+            </div>
+          </nav>
+        )}
+        {(origin || id !== "articles") && (
+          <nav className={s.after} aria-label={cn ? "继续浏览" : "More work"}>
+            {following && home ? (
+              <Link href={featuredHref(following.href, following.slug)} prefetch={false}
+                className={s.nextFeature} data-turn="next">
+                <img src={following.image} alt="" loading="lazy" data-art={following.image} />
+                <div>
+                  <span>{cn ? "下一件精选" : "Next selection"}　{number(position + 2)} / {number(selection.length)}</span>
+                  <h2>{following.title[language]}</h2>
+                </div>
+                <Arrow angle={-45} size={28} />
+              </Link>
+            ) : !origin && !wuwangCase && (
+              <Link href={sibling(next.href)} className={s.next} data-turn="next" prefetch={false}>
+                <span>{event ? (cn ? "下一个活动" : "Next event")
+                  : series ? (cn ? "同组下一件" : "Next in series")
+                  : (cn ? "下一项" : "Next")}　{number((index + 1) % items.length + 1)} / {number(items.length)}</span>
+                <div>{next.title[language]}</div>
+                <Arrow size={22} />
+              </Link>
+            )}
+            <Link data-turn="back" data-return-art={items[index].image} className={b.textLink} href={backHref}>
+              <Arrow angle={180} size={17} />
               {back}
             </Link>
           </nav>
-        ) : (
-          id !== "articles" && (
-            <nav className={s.after + " " + b.approach} aria-label={cn ? "继续浏览" : "More work"}>
-              <Link href={next.href} className={s.next} data-turn="next">
-                <div>
-                  <span className={b.eyebrow}>
-                    {event ? (cn ? "下一个活动" : "Next event") : cn ? "下一个项目" : "Next project"}
-                  </span>
-                  {next.title[language]}
-                </div>
-                <img loading="lazy" alt="" data-art={next.image} src={next.image} />
-                <Arrow size={48} />
-              </Link>
-              <Link data-turn="back" className={b.textLink} href={backHref}>
-                <Arrow angle={180} size={17} />
-                {section || event ? back : cn ? "全部项目" : "All projects"}
-              </Link>
-            </nav>
-          )
         )}
       </main>
       <BrandFooter />
@@ -224,9 +252,9 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
   );
 }
 
-export function Section({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
+export function Section({ id, label, title, children }: { id?: string; label: string; title: string; children?: ReactNode }) {
   return (
-    <div className={s.section + " " + s.rise}>
+    <div id={id} className={s.section + " " + s.rise}>
       <div>
         <p className={b.eyebrow}>{label}</p>
         <h2>{title}</h2>
@@ -249,11 +277,13 @@ export function useFilmAudio() {
 }
 
 export function Screening({
+  restorePosition = false,
   label,
   onClose,
   onKeyDown,
   children,
 }: {
+  restorePosition?: boolean;
   label: string;
   onClose: () => void;
   onKeyDown?: KeyboardEventHandler<HTMLDialogElement>;
@@ -262,9 +292,17 @@ export function Screening({
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
+    const at = window.scrollY;
+    const path = location.pathname;
     dialog.showModal();
-    return () => dialog.close();
-  }, []);
+    return () => {
+      dialog.close();
+      // The immersive index and film library restore their own route or playlist.
+      if (restorePosition && location.pathname === path && window.scrollY !== at) {
+        window.scrollTo({ top: at, behavior: "instant" });
+      }
+    };
+  }, [restorePosition]);
   return (
     <dialog ref={ref} className={s.viewer} aria-label={label} onKeyDown={onKeyDown} onCancel={onClose}>
       {children}
@@ -414,6 +452,7 @@ function Lightbox({
   const zoomLabel = zoom ? (cn ? "适应屏幕" : "Fit screen") : cn ? "放大阅读" : "Zoom in";
   return (
     <Screening
+      restorePosition
       label={cn ? "图片浏览" : "Image viewer"}
       onClose={close}
       onKeyDown={(e) => {

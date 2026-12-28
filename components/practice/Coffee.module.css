@@ -56,7 +56,7 @@
 .case blockquote {
   margin: 0;
 }
-.case :is(.index a, .heading a, .controls a, .download span) {
+.case :is(.heading a, .controls a, .download span) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -113,28 +113,6 @@
 .case .cover small {
   color: #e1e4c4;
 }
-.index {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-bottom: 1px solid var(--line);
-}
-.case .index a {
-  justify-content: space-between;
-  min-height: 72px;
-  color: var(--ink);
-  font-size: var(--copy);
-  padding-inline: var(--gap);
-  position: relative;
-}
-.index a:not(:first-child):before {
-  content: "";
-  position: absolute;
-  left: 0;
-  height: 22px;
-  width: 1px;
-  background: var(--line);
-}
-.index svg,
 .work summary svg:first-child {
   color: var(--mist);
 }
@@ -670,10 +648,10 @@
   color: inherit;
 }
 @media (hover: hover) {
-  .case :is(.index a, .heading a, .controls a, summary, .metrics button, .flow ol button):hover {
+  .case :is(.heading a, .controls a, summary, .metrics button, .flow ol button):hover {
     color: var(--amber);
   }
-  .case :is(.index, .controls) a:hover svg,
+  .case :is(.controls) a:hover svg,
   .download:hover svg {
     translate: 0 3px;
   }
@@ -813,14 +791,6 @@
   }
   .case .cover small {
     font-size: 11px;
-  }
-  .case .index a {
-    min-height: 65px;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0;
-    gap: 4px;
-    font-size: 14px;
   }
   .chapter,
   .discussion,
@@ -994,7 +964,6 @@
   .tree {
     padding: 13px;
   }
-  .case .index a,
   .tree button {
     font-size: 13px;
   }

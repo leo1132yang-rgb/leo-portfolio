@@ -54,8 +54,8 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
       }
       if (phone) {
         const picks = p.locator("#featured");
-        await click(picks.getByRole("button", { name: "雾间", exact: true }));
-        await picks.locator('a[href*="featured=wujian"]').waitFor();
+        await click(picks.getByRole("button", { name: "网络运营平台", exact: true }));
+        await picks.locator('a[href*="featured=workspace"]').waitFor();
       }
       if (phone) {
         await click(p.locator('#featured a[href="#projects"]'));

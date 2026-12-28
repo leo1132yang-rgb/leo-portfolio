@@ -1,4 +1,5 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
 import { useState } from "react";
 import { useLanguage } from "../LanguageProvider";
@@ -169,7 +170,7 @@ function Retention() {
           ? "Compare how long each scent lasts before changing the measurement window."
           : "Keep the single reminder and compare repeat purchases by scent over the same observation window.";
   return (
-    <section>
+    <section id="retention">
       <Section label="03　/　Cohort model" title={cn ? "一千次初遇之后" : "After 1,000 first visits"}>
         <p>
           {cn
@@ -267,8 +268,13 @@ export function Moss() {
             </a>
           </div>
         </section>
+        <ChapterNav items={[
+          ["follow-up", "试香回访", "Follow-up"],
+          ["timing", "联系时机", "Timing"],
+          ["retention", "复购测算", "Retention"],
+        ]} />
         <FollowUp />
-        <Section
+        <Section id="timing"
           label="02　/　Customer lifecycle"
           title={cn ? "什么时候适合再联系？" : "When to get back in touch"}
         >

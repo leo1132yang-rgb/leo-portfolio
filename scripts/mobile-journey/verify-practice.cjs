@@ -78,7 +78,7 @@ async function verify(browser, width) {
     assert.equal(await p.locator(".projects-gallery__card").count(), 3);
     await hit(p.locator('.projects-gallery__card[href="/projects/brand-strategy"]'));
     const exhibit = main.locator("#crown");
-    await hit(main.locator('a[href="#crown"]').first());
+    await hit(main.locator('a[href="/projects/brand-strategy/zhai-crown"]:visible').first());
     await p.waitForTimeout(900);
     const angle = exhibit.getByRole("slider", { name: "拖动观冠" });
     await angle.press("End");
@@ -107,7 +107,7 @@ async function verify(browser, width) {
     await hit(exhibit.getByRole("button", { name: /看珠结片段/ }));
     await p.waitForFunction(() => document.querySelector("dialog video")?.currentTime >= 111);
     await hit(button("关闭视频"));
-    await hit(main.locator('a[href="#luanfeng"]').first());
+    await hit(main.locator('header a[href="/projects/brand-strategy/luanfeng"]:visible').first());
     await p.waitForTimeout(600);
     const series = main.locator("#luanfeng");
     for (const label of ["日常自戴", "新婚赠礼", "婚礼主角"]) {
@@ -182,6 +182,8 @@ async function verify(browser, width) {
     }
     await hit(series.locator("#launch button").filter({ hasText: "复盘" }));
     assert.match(await series.innerText(), /有效咨询率/);
+    await hit(back);
+    await main.locator("#case-luanfeng").waitFor();
     await hit(main.locator('header a[data-turn="next"]'));
     const story = main.locator("#storyboard");
     await story.waitFor();

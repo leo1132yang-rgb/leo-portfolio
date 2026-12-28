@@ -1,4 +1,6 @@
 "use client";
+import { CaseBrief } from "../brand/CaseBrief";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { archiveRoot, materials, pieces, plan, sceneNotes, plates, profiles, sources } from "@/data/luanfeng";
@@ -32,72 +34,14 @@ function Plate({ area, alt = "", eager = false }: { area: Window; alt?: string; 
   );
 }
 const chapters = [
+  ["series-film", "系列短片", "Film"],
+  ["jewellery", "首饰图鉴", "Jewellery"],
   ["market", "市场分析", "Market"],
   ["people", "用户画像", "Audiences"],
   ["position", "系列定位", "Positioning"],
-  ["jewellery", "首饰图鉴", "Jewellery"],
-  ["series-film", "系列短片", "Film"],
   ["press", "宣传物料", "Campaign"],
   ["launch", "推广节奏", "Rollout"],
 ];
-function Contents({ cn }: { cn: boolean }) {
-  const nav = useRef<HTMLElement>(null);
-  const [at, set] = useState(0);
-  useEffect(() => {
-    const targets = chapters.map(([key]) => document.getElementById(key)!);
-    function watch() {
-      if (!nav.current) return;
-      const edge = nav.current.getBoundingClientRect().bottom + 56;
-      let next = 0;
-      for (let i = 1; i < targets.length; i++) if (targets[i]?.getBoundingClientRect().top <= edge) next = i;
-      set(next);
-    }
-    watch();
-    window.addEventListener("scroll", watch, { passive: true });
-    window.addEventListener("resize", watch);
-    return () => {
-      window.removeEventListener("scroll", watch);
-      window.removeEventListener("resize", watch);
-    };
-  }, []);
-  const after = chapters[at + 1] ?? ["crown", "国博纪录片", "Crown film"];
-  return (
-    <nav ref={nav} className={s.toc} aria-label={cn ? "提案目录" : "Proposal contents"}>
-      <span>{cn ? "鸾凤和鸣" : "WUWANG"}</span>
-      <div>
-        {chapters.map(([id, zh, en], i) => (
-          <a href={"#" + id} key={id} aria-current={at === i ? "location" : undefined}>
-            {cn ? zh : en}
-          </a>
-        ))}
-        <i aria-hidden style={{ transform: "translateX(" + at * 100 + "%)" }} />
-      </div>
-      <label>
-        <span>{number(at + 1)} / 07</span> {chapters[at][cn ? 1 : 2]} <Arrow size={13} angle={90} />
-        <select
-          value={chapters[at][0]}
-          aria-label={cn ? "选择章节" : "Select chapter"}
-          onChange={(e) => {
-            location.hash = e.currentTarget.value;
-          }}
-        >
-          {chapters.map(([id, zh, en], i) => (
-            <option key={id} value={id}>
-              {number(i + 1)}　{cn ? zh : en}
-            </option>
-          ))}
-        </select>
-      </label>
-      <a className={s.advance} href={"#" + after[0]}>
-        {after[cn ? 1 : 2]}
-        <Arrow size={16} />
-      </a>
-      <a className={s.up} href="#luanfeng" aria-label={cn ? "回到系列封面" : "Back to collection cover"}>
-        <Arrow size={17} angle={-90} />
-      </a>
-    </nav>
-  );
-}
 function Chapter({ n, title, cn, children }: { n: number; cn: boolean; title: string; children: ReactNode }) {
   const [id, zh, en] = chapters[n - 1];
   return (
@@ -107,7 +51,7 @@ function Chapter({ n, title, cn, children }: { n: number; cn: boolean; title: st
           <span>{number(n)}</span>
           {cn ? zh : en}
         </small>
-        <h3>
+        <h2>
           {cn
             ? title.split("，").map((part, i, all) => (
                 <span key={part}>
@@ -116,7 +60,7 @@ function Chapter({ n, title, cn, children }: { n: number; cn: boolean; title: st
                 </span>
               ))
             : title}
-        </h3>
+        </h2>
       </div>
       {children}
     </section>
@@ -125,7 +69,7 @@ function Chapter({ n, title, cn, children }: { n: number; cn: boolean; title: st
 function Market({ cn }: { cn: boolean }) {
   return (
     <Chapter
-      n={1}
+      n={3}
       cn={cn}
       title={cn ? "一件婚嫁首饰，婚礼后还能戴多久？" : "What becomes of wedding jewellery after the day?"}
     >
@@ -200,7 +144,7 @@ function People({ cn, open }: Props) {
   const all = profiles.map((item) => (cn ? item.cn : item.en));
   const [, question, group, need, idea, metric] = all[index];
   return (
-    <Chapter n={2} cn={cn} title={cn ? "选首饰的人，会先问什么？" : "What matters when choosing a piece?"}>
+    <Chapter n={4} cn={cn} title={cn ? "选首饰的人，会先问什么？" : "What matters when choosing a piece?"}>
       <div className={s.people}>
         <button
           className={s.zoom}
@@ -248,7 +192,7 @@ type Props = { cn: boolean; open: (i: number) => void };
 function Position({ cn, open }: Props) {
   return (
     <Chapter
-      n={3}
+      n={5}
       cn={cn}
       title={cn ? "一个人，也可以是「和鸣」的开始。" : "Harmony can begin with one person."}
     >
@@ -439,7 +383,7 @@ function Jewellery({ cn, open }: Props) {
   const pick = (i: number) => choose((i + pieces.length) % pieces.length);
   const enlarge = (i: number) => (cn ? "放大查看 · " : "Enlarge · ") + name + " · " + angles[i];
   return (
-    <Chapter n={4} cn={cn} title={cn ? "从发间到领口，五种鸾凤。" : "Five ways to wear the phoenix."}>
+    <Chapter n={2} cn={cn} title={cn ? "从发间到领口，五种鸾凤。" : "Five ways to wear the phoenix."}>
       <div
         className={s.showcase}
         onKeyDown={(event) => {
@@ -720,7 +664,7 @@ export function Luanfeng() {
         </div>
         <div className={s.coverCopy}>
           <small>WU WANG</small>
-          <h2 lang="zh-CN">鸾凤和鸣</h2>
+          <h1 lang="zh-CN">鸾凤和鸣</h1>
           <div className={s.plume} aria-hidden>
             <svg
               width="102"
@@ -758,10 +702,10 @@ export function Luanfeng() {
           </div>
         </div>
       </div>
-      <Contents cn={cn} />
+
       <div className={s.context}>
         <div>
-          <small>{cn ? "系列策略制定　 /　 李阳" : "Collection strategy　 /　 Leo Li"}</small>
+          <small>{cn ? "系列策略、剧本与拍摄　 /　 李阳" : "Strategy, script & shoot　 /　 Leo Li"}</small>
           <Download cn={cn} />
         </div>
         <p>
@@ -770,11 +714,13 @@ export function Luanfeng() {
             : "In my second draft I described a collection rooted in Chinese art and culture. One gesture brought it into focus. She turns, and the pin she lost in another time is back in her hair."}
         </p>
       </div>
+      <CaseBrief project="luanfeng" />
+      <ChapterNav items={chapters} label={cn ? "系列章节" : "Collection chapters"} />
+      <FilmStory cn={cn} play={play} />
+      <Jewellery cn={cn} open={originals.open} />
       <Market cn={cn} />
       <People cn={cn} open={originals.open} />
       <Position cn={cn} open={originals.open} />
-      <Jewellery cn={cn} open={originals.open} />
-      <FilmStory cn={cn} play={play} />
       <Press cn={cn} />
       <Rollout cn={cn} />
       <footer className={s.credits}>
@@ -811,7 +757,7 @@ function FilmStory({ cn, play }: { cn: boolean; play: (v: number) => void }) {
     scene = sceneNotes[i];
   const time = number(Math.floor(shot.time / 60)) + ":" + number(shot.time % 60);
   return (
-    <Chapter n={5} cn={cn} title={cn ? "一支凤簪，串起两个时空。" : "One hairpin across two worlds."}>
+    <Chapter n={1} cn={cn} title={cn ? "一支凤簪，串起两个时空。" : "One hairpin across two worlds."}>
       <div className={s.screen}>
         <button aria-label={cn ? "完整播放鸾凤和鸣" : "Play full film"} onClick={() => play(0)}>
           <img src={film.cover} alt="" loading="lazy" />

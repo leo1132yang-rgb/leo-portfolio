@@ -120,7 +120,7 @@ const url = process.env.TEST_URL || "http://127.0.0.1:3000";
         } else {
           assert.equal(await p.locator("main > #projects ~ section img").count(), 0);
           await p.locator("#journal").focus();
-          await p.locator('#projects [data-art="/portfolio/writing/before-dinner.webp"]').waitFor();
+          await p.locator('#projects [data-print][data-art="/portfolio/writing/before-dinner.webp"]').waitFor();
         }
         await click(p.locator('#projects a#journal[href^="/projects/articles"]'));
         await p.waitForURL(phone ? "**/projects/articles" : "**/projects/articles?featured=journal");
@@ -193,11 +193,11 @@ const url = process.env.TEST_URL || "http://127.0.0.1:3000";
           assert.deepEqual(await p.evaluate(() => window.routeSnapshots), width === 320 ? [] : [[cover, cover]]);
           await p.waitForFunction(() => !document.querySelector('[style*="leo-art"]'));
         }
-        await click(p.locator('main a[href="/projects/videos#film-champ-dinner"]'));
+        await click(p.locator('main a[href="/projects/videos?via=dinner#film-champ-dinner"]'));
         await player.waitFor();
         assert.equal(await player.locator("video").getAttribute("aria-label"), "丽思卡尔顿晚宴");
         await p.keyboard.press("Escape");
-        assert.equal(new URL(p.url()).hash, "#event");
+        await p.waitForURL("**/cases/annual-dinner#dinner-film");
         for (const slug of ["okx", "futu"]) {
           await goto("/projects/brand-events#" + slug);
           await p.waitForURL("**/cases/" + slug);

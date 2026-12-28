@@ -124,7 +124,7 @@
   }
   .nav a {
     font-size: 13px;
-    min-height: 40px;
+    min-height: 44px;
   }
   .entry {
     display: grid;
@@ -168,3 +168,6 @@
     line-height: 1.75;
   }
 }
+
+.entry[id] { scroll-margin-top: calc(var(--nav) + 15px); }
+.entry div small { display: block; margin-bottom: 10px; }

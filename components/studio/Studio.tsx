@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useWorkEntry } from "@/hooks/useFeatured";
 import { useLanguage } from "@/components/LanguageProvider";
 import Link from "@/components/brand/BrandLink";
 import { Arrow } from "@/components/brand/Brand";
@@ -12,6 +13,7 @@ const brandNames = { wujian: "WUJIAN", slope: "SLOPE 07", moss: "MOSS HOUR" };
 const mast = { identity: "Identity studies", content: "The editorial desk", "ai-lab": "Creative computing" };
 
 export function StudioIndex({ collection }: { collection: Collection }) {
+  const { suffix } = useWorkEntry();
   const { language: l } = useLanguage(),
     cn = l === "cn";
   const lab = collection === "ai-lab",
@@ -33,7 +35,7 @@ export function StudioIndex({ collection }: { collection: Collection }) {
         </div>
         <div className={s.plates}>
           {studyList(collection).map((item, i) => (
-            <Link className={s.plate} id={item.slug} href={studyHref(item)} key={item.slug}>
+            <Link className={s.plate} id={item.slug} href={studyHref(item) + suffix} key={item.slug}>
               <div className={s.picture} data-art={item.image}>
                 <img src={item.image} alt="" fetchPriority={i === 0 ? "high" : "auto"} />
               </div>

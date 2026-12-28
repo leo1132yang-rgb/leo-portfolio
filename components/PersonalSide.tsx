@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/brand/BrandLink";
+import { methodHref, workMethods } from "@/data/workMethods";
 import { photoWallImages } from "@/data/photoWall";
 import { useLanguage } from "./LanguageProvider";
 import { Arrow } from "./brand/Brand";
@@ -11,44 +12,6 @@ import s from "./brand/Chapters.module.css";
 
 type View = "all" | "method" | "system" | "personal";
 
-const method = [
-  {
-    cn: "先了解，再动手",
-    en: "Understand before making",
-    text: "新同事加入团队，第一天要找谁、上哪门课？搭工作台时，我先从这些小问题开始。",
-    translation:
-      "Who does a new colleague need to meet? Which course comes first? Those questions shaped the workspace.",
-    image: "/portfolio/platform.webp",
-    href: "/projects/platform",
-  },
-  {
-    cn: "把想法带到现场",
-    en: "Bring the idea into the room",
-    text: "在手机上看邀请函和站在会场里看水牌，距离很不一样。年会的黑金色调贯穿两处，文字的大小和顺序则跟着场景变。",
-    translation:
-      "An invitation on a phone and a sign across a ballroom need different scales. Black and gold carried the same idea between them.",
-    image: "/portfolio/dinner.webp",
-    href: "/cases/annual-dinner",
-  },
-  {
-    cn: "看成品，也看它怎么用",
-    en: "Design for the reader",
-    text: "一张课程长图，读者从上往下滑。课程讲什么、适合谁、如何报名，阅读顺序和画面一样重要。",
-    translation:
-      "As someone scrolls through a course poster, they want to know what they will learn, who it suits and how to sign up. That order guides the design.",
-    image: "/portfolio/work/course-09.webp",
-    href: "/projects/poster-design/course-posters",
-  },
-  {
-    cn: "把重复的工作交给系统",
-    en: "Make room for judgement",
-    text: "把常见问题和课程资料整理进知识库，让同事可以自己查找，遇到特殊情况再一起判断。",
-    translation:
-      "A shared knowledge base makes common questions easier to answer and leaves time to work through exceptions together.",
-    image: "/profile/stage-07-network-operations.webp",
-    href: "/cases/wechat-system",
-  },
-];
 const system = [
   {
     cn: "收集",
@@ -93,6 +56,14 @@ export function PersonalSide({ view = "all" }: { view?: View }) {
   const cn = language === "cn",
     os = view === "system";
   if (view === "personal" || view === "all") return <Pocket />;
+  const entries = os
+    ? system.map((item) => ({ ...item, id: undefined, caption: "" }))
+    : workMethods.map((item) => ({
+        ...item,
+        id: "method-" + item.id,
+        caption: item.label[language] + "　 /　 " + item.project[language],
+        href: methodHref(item, "notes"),
+      }));
   return (
     <>
       <header className={a.mast + " " + b.reveal}>
@@ -106,17 +77,21 @@ export function PersonalSide({ view = "all" }: { view?: View }) {
               ? "从一张照片到一个共享资料库，我这样整理团队日常需要的内容和工具。"
               : "How I organise everyday material for the team, from a single photograph to a shared library."
             : cn
-              ? "在工作台、会场和设计稿之间，有四个问题我会反复想。"
-              : "Four ideas I return to when working on a platform, preparing an event or laying out a poster."}
+              ? "从会场的掌声到新同事的第一堂课，四次选择，写下我当时的考虑。"
+              : "Four decisions, from photographing a ballroom to helping a new colleague find their first lesson."}
         </p>
       </header>
-      {(os ? system : method).map((item, i) => (
-        <Link href={item.href} prefetch={false} key={item.cn} className={s.entry + " " + a.rise}>
+      {entries.map((item, i) => (
+        <Link
+          id={item.id}
+          href={item.href}
+          prefetch={false} key={item.cn} className={s.entry + " " + a.rise}>
           <small>0{i + 1}</small>
           <figure>
-            <img src={item.image} alt="" loading={i < 2 ? "eager" : "lazy"} />
+            <img data-art={item.image} src={item.image} alt="" loading={i < 2 ? "eager" : "lazy"} />
           </figure>
           <div>
+            {item.caption && <small>{item.caption}</small>}
             <h2 className={a.title}>{item[language]}</h2>
             <p className={a.body}>{cn ? item.text : item.translation}</p>
           </div>

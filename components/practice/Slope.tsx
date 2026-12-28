@@ -1,4 +1,5 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
 import { useState } from "react";
 import { useLanguage } from "../LanguageProvider";
@@ -97,7 +98,7 @@ function Budget() {
     : ["Content & media", "Site & staffing", "Coffee & print", "Contingency"];
   const money = (n: number) => n.toLocaleString("en-US");
   return (
-    <section>
+    <section id="investment">
       <Section label="02　/　Budget" title={cn ? "开业预算，怎样取舍？" : "Where would you spend it?"}>
         <p>
           {cn
@@ -213,6 +214,12 @@ export function Slope() {
             fetchPriority="high"
           />
         </section>
+        <ChapterNav items={[
+          ["brief", "开业策略", "Strategy"],
+          ["calendar", "推广排期", "Schedule"],
+          ["investment", "预算测算", "Budget"],
+        ]} />
+        <section id="brief">
         <Journal
           rows={
             cn
@@ -252,6 +259,7 @@ export function Slope() {
                 ]
           }
         />
+        </section>
         <section id="calendar">
           <Section label="01　/　Campaign calendar" title={cn ? "开业的九十天" : "The first 90 days"}>
             <p>

@@ -5,10 +5,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { CinemaButton, ProjectCinema, ThumbnailRail } from "./brand/ProjectCinema";
 import { Arrow, BrandHeader, BrandFooter } from "./brand/Brand";
-import { readJourney, rememberJourney, rememberProjectFilter } from "@/lib/mobileJourney";
+import { finishJourneyReturn, isJourneyViewport, readJourney, rememberJourney, rememberProjectFilter } from "@/lib/mobileJourney";
 import { featuredHref } from "@/hooks/useFeatured";
-import reelChapters from "@/data/showreel.json";
-import { featured, shelf } from "@/data/writing";
+import { useSelectionMotion } from "./brand/useSelectionMotion";
+import { catalogue } from "@/data/workCatalogue";
+import { selection } from "@/data/selectedWork";
 import { disciplines, portfolio as projects } from "@/data/portfolioProjects";
 import b from "./brand/Brand.module.css";
 import s from "./brand/Projects.module.css";
@@ -59,65 +60,115 @@ function WorkCover({ project }: { project: Project }) {
   );
 }
 
-function Cards({ items, list = false }: { items: readonly Project[]; list?: boolean }) {
-  const { language } = useLanguage();
+function toolbarBottom(anchor: HTMLElement) {
+  return anchor.closest("section[data-discipline]")?.parentElement
+    ?.querySelector("." + s.bar)?.getBoundingClientRect().bottom ?? 0;
+}
 
+function Cards({
+  items, list, expanded, toggle,
+}: {
+  items: readonly Project[];
+  list: boolean;
+  expanded: string[];
+  toggle: (id: string) => void;
+}) {
+  const { language } = useLanguage();
+  const cn = language === "cn";
   return (
     <div className={s.cards} data-layout={list ? "list" : "grid"} data-count={items.length}>
-      {items.map((p, i) => (
-        <Link
-          key={p.id}
-          id={p.id === "articles" ? "journal" : undefined}
-          href={"/projects/" + p.id}
-          prefetch={false}
-          className={s.card + " projects-gallery__card"}
-          aria-label={p.title[language]}
-          style={{ animationDelay: i * 45 + "ms" }}
-        >
-          <WorkCover project={p} />
-          <div className={s.info + " " + b.approach}>
-            <h3>{p.title[language]}</h3>
-            {"client" in p && <small className={s.client}>{p.client[language]}</small>}
-            <p>{p.text[language]}</p>
+      {items.map((p, i) => {
+        const { name, kind, contents } = catalogue[p.id];
+        const open = expanded.includes(p.id);
+        const panel = "contents-" + p.id;
+        return (
+          <div key={p.id} className={s.entry}>
+            <div className={s.pair}>
+              <Link
+                id={p.id === "articles" ? "journal" : undefined}
+                href={"/projects/" + p.id}
+                prefetch={false}
+                className={s.card + " projects-gallery__card"}
+                style={{ animationDelay: i * 40 + "ms" }}
+              >
+                <WorkCover project={p} />
+                <div className={s.info + " " + b.approach}>
+                  <small className={s.client}>{p.title[language]} <i>/</i> {kind[language]}</small>
+                  <h3>{name[language]}</h3>
+                  <p>{p.text[language]}</p>
+                </div>
+                <div className={s.go} aria-hidden><Arrow angle={-45} size={23} /></div>
+              </Link>
+              {contents && (
+                <button
+                  type="button"
+                  className={s.openIndex}
+                  aria-label={name[language] + (cn ? " · 目录" : " · Contents")}
+                  aria-controls={panel}
+                  aria-expanded={open}
+                  onClick={(e) => {
+                    // Animate only a deliberate toggle. Restoring a directory must not move its link.
+                    e.currentTarget.closest("[data-layout]")?.setAttribute("data-turned", "");
+                    toggle(p.id);
+                    if (!open) {
+                      const anchor = e.currentTarget;
+                      requestAnimationFrame(() => {
+                        const drawer = document.getElementById(panel);
+                        if (!drawer || drawer.getBoundingClientRect().bottom < innerHeight - 16) return;
+                        const space = anchor.getBoundingClientRect().top - (toolbarBottom(anchor) + 10);
+                        const distance = Math.min(space, drawer.getBoundingClientRect().bottom + 20 - innerHeight);
+                        if (distance <= 0) return;
+                        window.scrollBy({
+                          top: distance,
+                          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                        });
+                      });
+                    }
+                  }}
+                >
+                  <span>{open ? (cn ? "收起" : "Close") : (cn ? "目录" : "Index")}</span>
+                  <b>{contents.length}{cn ? " 项" : ""}</b>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" aria-hidden>
+                    <path d="m2 5 5 5 5-5" strokeWidth="1.5" />
+                  </svg>
+                </button>
+              )}
+            </div>
+            {contents && (
+              <div className={s.drawer} data-open={open} inert={!open}>
+                <div>
+                  <nav id={panel} className={s.contents} aria-label={name[language]}>
+                    <header>
+                      <span>{p.title[language]}</span>
+                      <span>{name[language]}</span>
+                    </header>
+                    {contents.map((entry, n) => {
+                      const [path, hash] = entry.href.split("#");
+                      return (
+                        <Link
+                          key={entry.href}
+                          href={path + "?from=directory" + (hash ? "#" + hash : "")}
+                          prefetch={false}
+                        >
+                          <small>0{n + 1}</small>
+                          {entry.title[language]}
+                          <Arrow angle={-45} size={16} />
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                </div>
+              </div>
+            )}
           </div>
-          <div className={s.go} aria-hidden>
-            <Arrow angle={-45} size={23} />
-          </div>
-        </Link>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-// Homepage features are independent of the timed chapters of the film.
-const selection = [
-  ...reelChapters.filter((chapter) => chapter.slug !== "studio"),
-  {
-    slug: "wujian",
-    title: copy("雾间", "Wujian"),
-    credit: copy("概念品牌 · 视觉系统与内容运营", "Fictional brand · Identity & editorial"),
-    text: copy(
-      "从一只江西茶罐，到一封夹在盒底的信。拆开礼盒之后，什么会被留下？",
-      "A tin of tea from Jiangxi, a letter at the bottom of the box. What stays after the gift is opened?",
-    ),
-    image: "/portfolio/studio/wujian.webp",
-    href: "/projects/identity/wujian",
-    link: copy("查看雾间的视觉系统", "Explore Wujian"),
-  },
-  {
-    slug: "journal",
-    title: copy(featured.title, featured.englishTitle),
-    credit: copy("文学写作 · " + featured.genre.cn, "Writing · " + featured.genre.en),
-    text: copy(featured.opening, featured.openingEn),
-    image: featured.cover,
-    href: shelf,
-    link: copy("阅读《" + featured.title + "》", "Read in Chinese"),
-  },
-];
-
 export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
   const anchor = mobile ? "featured" : "projects";
-  const touch = useRef<{ x: number; y: number } | null>(null);
   const { language } = useLanguage();
   const [active, setActive] = useState(0);
   useLayoutEffect(() => {
@@ -136,11 +187,26 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
   function remember(slug: string) {
     history.replaceState({ ...history.state, leoFeature: slug }, "", "/#" + anchor);
   }
+  const { prints, change, swipe } = useSelectionMotion(active, selection.length, setActive, mobile);
+  const photographs = (
+    <div className={s.prints} ref={prints}>
+      {selection.map((entry, i) => (
+        <img
+          key={entry.slug}
+          src={entry.image}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+          data-on={i === active}
+          data-side={i === (active + 1) % selection.length ? "next"
+            : (i + 1) % selection.length === active ? "previous" : undefined}
+        />
+      ))}
+    </div>
+  );
   if (mobile) {
     const cn = language === "cn";
-    function cycle(step: number) {
-      setActive((n) => (n + step + selection.length) % selection.length);
-    }
     return (
       <section id={anchor} className={b.wrap + " " + s.picks} aria-labelledby="featured-title">
         <p className={b.eyebrow}>Selected work</p>
@@ -152,24 +218,9 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
             {cn ? "全部项目" : "All work"} <Arrow angle={90} size={16} />
           </a>
         </div>
-        <div
-          onTouchStart={(e) => {
-            const point = e.touches[0];
-            touch.current = e.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
-          }}
-          onTouchCancel={() => {
-            touch.current = null;
-          }}
-          onTouchEnd={(e) => {
-            const from = touch.current;
-            touch.current = null;
-            if (!from) return;
-            const dx = e.changedTouches[0].clientX - from.x;
-            const dy = e.changedTouches[0].clientY - from.y;
-            if (Math.abs(dx) > Math.max(44, Math.abs(dy) * 1.4)) cycle(dx < 0 ? 1 : -1);
-          }}
-        >
+        <div {...swipe}>
           <Link
+            draggable={false}
             className={s.pick}
             prefetch={false}
             href={featuredHref(item.href, item.slug)}
@@ -180,23 +231,14 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
               <small className={s.counter}>
                 0{active + 1}　/　0{selection.length}
               </small>
-              {selection.map((entry, i) => (
-                <img
-                  key={entry.slug}
-                  src={entry.image}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  data-on={i === active}
-                />
-              ))}
+              {photographs}
             </div>
-            <div className={s.caption} aria-live="polite" aria-atomic="true">
+            <div key={item.slug} className={s.caption} aria-live="polite" aria-atomic="true">
               <h3>
                 {item.title[language]} <Arrow angle={-45} size={24} />
               </h3>
               <p>{item.credit[language]}</p>
-              <p className={s.note} key={active}>
+              <p className={s.note}>
                 {item.text[language]}
               </p>
             </div>
@@ -206,13 +248,13 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
           featured
           frames={selection.map((entry) => ({ image: entry.image, title: entry.title[language] }))}
           index={active}
-          select={setActive}
+          select={change}
         />
       </section>
     );
   }
   return (
-    <div className={s.selection}>
+    <div className={s.selection} data-selection="">
       <div className={s.index}>
         {selection.map((entry, i) => (
           <Link
@@ -229,14 +271,15 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
                 ?.querySelectorAll("a")
                 [(to + selection.length) % selection.length].focus();
             }}
-            onPointerEnter={(e) => {
-              if (e.pointerType === "mouse" && i !== active) setActive(i);
+            onPointerMove={(e) => {
+              // Scrolling the list under a resting pointer must not switch the selected work.
+              if (e.pointerType === "mouse" && i !== active) change(i);
             }}
-            onFocus={() => setActive(i)}
+            onFocus={() => change(i)}
             data-on={i === active}
           >
             <small>0{i + 1}</small>
-            <img className={s.thumb} loading="lazy" decoding="async" alt="" src={entry.image} />
+            <img className={s.thumb} data-art={entry.image} loading="lazy" decoding="async" alt="" src={entry.image} />
             <div>
               <h3>{entry.title[language]}</h3>
               <p>{entry.credit[language]}</p>
@@ -247,22 +290,14 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
       </div>
       <Link
         className={s.preview}
+        data-print=""
         data-art={item.image}
         prefetch={false}
         href={featuredHref(item.href, item.slug)}
         onClick={() => remember(item.slug)}
         aria-label={item.link[language]}
       >
-        {selection.map((entry, i) => (
-          <img
-            key={entry.slug}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            src={entry.image}
-            data-on={i === active}
-          />
-        ))}
+        {photographs}
         <small className={s.counter}>
           0{active + 1}　/　0{selection.length}
         </small>
@@ -289,6 +324,18 @@ export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {})
     return options.includes(last) ? last : "all";
   });
   const [list, setList] = useState(() => embedded && (readJourney()?.list ?? true));
+  const [expanded, setExpanded] = useState<string[]>(() => {
+    const state = embedded ? readJourney() : null;
+    return state?.chapter === "projects" && state.pending ? state.directories ?? [] : [];
+  });
+  function toggle(id: string) {
+    setExpanded((open) => {
+      if (open.includes(id)) return open.filter((key) => key !== id);
+      const type = projects.find((p) => p.id === id)?.type;
+      const peers = projects.filter((p) => p.type === type);
+      return [...open.filter((key) => !peers.some((p) => p.id === key)), id];
+    });
+  }
   const [cinema, setCinema] = useState<Project | null>(null);
   const section = useRef<HTMLElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
@@ -395,17 +442,23 @@ export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {})
         restoreCinema(saved.cinema, saved.filter as Filter);
       return;
     }
-    if (window.matchMedia("(max-width: 767px)").matches) setList(true);
+    // Browser Back from a direct phone visit returns to /projects, outside MobileJourney.
+    const phone = isJourneyViewport();
+    if (phone) setList(true);
     try {
-      const saved = JSON.parse(sessionStorage.getItem(desktopKey) || "null");
+      const previous = phone && history.state?.leoMobileJourneyReturn ? readJourney() : null;
+      const saved = phone ? previous : JSON.parse(sessionStorage.getItem(desktopKey) || "null");
+      if (phone && (!previous?.pending || previous.chapter !== "projects")) return;
       if (!saved || !options.includes(saved.filter)) return;
       select(saved.filter);
       setList(saved.list);
+      setExpanded(saved.directories ?? []);
       if (saved.cinema) restoreCinema(saved.cinema, saved.filter);
       let cancelled = false;
       queueMicrotask(() => {
         if (cancelled) return;
         window.scrollTo({ top: saved.y, behavior: "instant" });
+        if (previous) return finishJourneyReturn(previous);
         try {
           sessionStorage.removeItem(desktopKey);
         } catch {}
@@ -427,15 +480,18 @@ export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {})
       onClickCapture={(event) => {
         if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const href = (event.target as Element).closest("a")?.getAttribute("href");
-        if (!href?.startsWith("/projects/")) return;
-        if (embedded) rememberJourney("projects", filter, href, cinema?.id);
+        if (!href?.startsWith("/projects/") && !href?.startsWith("/cases/")) return;
+        if (embedded) rememberJourney("projects", filter, href, cinema?.id, expanded);
         else {
           // On phones the case back link opens the home chapter, even from a direct /projects visit.
-          if (window.matchMedia("(max-width: 767px)").matches) rememberProjectFilter(filter);
+          if (isJourneyViewport()) {
+            rememberJourney("projects", filter, href, cinema?.id, expanded);
+            return;
+          }
           try {
             sessionStorage.setItem(
               desktopKey,
-              JSON.stringify({ filter, list, y: scrollY, cinema: cinema?.id }),
+              JSON.stringify({ filter, list, y: scrollY, cinema: cinema?.id, directories: expanded }),
             );
           } catch {}
         }
@@ -513,7 +569,7 @@ export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {})
               <h2>{label[language]}</h2>
               {cn && <small>{label.en}</small>}
             </div>
-            <Cards items={group} list={list} />
+            <Cards items={group} list={list} expanded={expanded} toggle={toggle} />
           </section>
         );
       })}

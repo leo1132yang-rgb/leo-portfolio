@@ -1,9 +1,12 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 import Link from "@/components/brand/BrandLink";
 import { Arrow, BrandHeader, BrandFooter } from "./brand/Brand";
 import b from "./brand/Brand.module.css";
 import { eventIndex, eventTypes } from "@/data/eventIndex";
 import { useState } from "react";
+import { relatedHref } from "@/data/readingPaths";
+import { useWorkEntry } from "@/hooks/useFeatured";
 import { useLanguage } from "./LanguageProvider";
 
 import { Artwork, Section, WorkPage, useGallery, number } from "./brand/Work";
@@ -166,6 +169,7 @@ export function WechatCase() {
   );
 }
 export function DinnerCase() {
+  const { suffix } = useWorkEntry();
   const cn = useLanguage().language === "cn";
   const photo = (n: number, title: string) => ({
     src: "/cases/annual-dinner/04_selected-assets/photo (" + n + ").JPG",
@@ -205,7 +209,7 @@ export function DinnerCase() {
       id="brand-events"
       event="annual-dinner"
       section="Case study　/　CHAMP MVP"
-      title={cn ? "公司年会晚宴" : "Annual dinner"}
+      title={cn ? "CHAMP MVP 年会" : "CHAMP MVP dinner"}
       intro={
         cn
           ? "从第一张邀请函到散场前的合影，我参与了年会的视觉整理、流程协同、现场拍摄与后期素材归档。"
@@ -213,30 +217,37 @@ export function DinnerCase() {
       }
     >
       <Artwork item={items[0]} open={() => gallery.open(0)} className={s.hall} priority />
-      <Section label="01　/　Identity" title={cn ? "从邀请函到现场" : "From print to place"}>
-        <p>
-          {cn
-            ? "邀请函、水牌和合影背景用了同一组黑金色调。来宾在手机上收到的第一份视觉印象，延续到了晚宴现场。"
-            : "The invitation, signage and photo backdrop shared a black and gold palette, carrying the first impression on guests’ screens into the ballroom."}
-        </p>
-      </Section>
-      <div className={s.print}>{[1, 2, 3].map(asset)}</div>
-      <Section label="02　/　Photography" title={cn ? "晚宴当晚" : "The evening"}>
-        <p>
-          {cn
-            ? "跟着晚宴流程，我在舞台、打卡位和席间寻找镜头。活动结束后，再将演出、人像和团队合影分类整理，留作日后的传播素材。"
-            : "I followed the evening between the stage, portrait area and tables. Afterwards I organised the performances, portraits and group photographs for future use."}
-        </p>
-      </Section>
-      <div className={s.evening}>{[4, 5, 6].map(asset)}</div>
-      <Link href="/projects/videos#film-champ-dinner" className={s.dinnerFilm}>
-        <img src="/portfolio/chapters/champ-dinner-2.webp" alt="" loading="lazy" />
-        <div>
-          <small>CHAMP MVP　/　03:07</small>
-          {cn ? "观看晚宴现场短片" : "Watch the gala film"}
-        </div>
-        <Arrow angle={-45} size={23} />
-      </Link>
+      <div>
+        <ChapterNav items={[
+          ["dinner-print", "视觉物料", "Identity"],
+          ["dinner-photos", "活动摄影", "Photography"],
+          ["dinner-film", "年会影像", "Film"],
+        ]} />
+        <Section id="dinner-print" label="01　/　Identity" title={cn ? "从邀请函到现场" : "From print to place"}>
+          <p>
+            {cn
+              ? "邀请函、水牌和合影背景用了同一组黑金色调。来宾在手机上收到的第一份视觉印象，延续到了晚宴现场。"
+              : "The invitation, signage and photo backdrop shared a black and gold palette, carrying the first impression on guests’ screens into the ballroom."}
+          </p>
+        </Section>
+        <div className={s.print}>{[1, 2, 3].map(asset)}</div>
+        <Section id="dinner-photos" label="02　/　Photography" title={cn ? "晚宴当晚" : "The evening"}>
+          <p>
+            {cn
+              ? "跟着晚宴流程，我在舞台、打卡位和席间寻找镜头。活动结束后，再将演出、人像和团队合影分类整理，留作日后的传播素材。"
+              : "I followed the evening between the stage, portrait area and tables. Afterwards I organised the performances, portraits and group photographs for future use."}
+          </p>
+        </Section>
+        <div className={s.evening}>{[4, 5, 6].map(asset)}</div>
+        <Link href={relatedHref("/projects/videos#film-champ-dinner", "dinner", suffix)} className={s.dinnerFilm} id="dinner-film">
+          <img src="/portfolio/chapters/champ-dinner-2.webp" alt="" loading="lazy" />
+          <div>
+            <small>CHAMP MVP　/　03:07</small>
+            {cn ? "观看晚宴现场短片" : "Watch the gala film"}
+          </div>
+          <Arrow angle={-45} size={23} />
+        </Link>
+      </div>
       {gallery.viewer}
     </WorkPage>
   );

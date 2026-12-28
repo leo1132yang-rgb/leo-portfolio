@@ -1,4 +1,5 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
 import { useEffect, useState } from "react";
 import { channels, duoRoot, journey, phases, reference, shots, spend } from "@/data/duo";
@@ -619,21 +620,15 @@ export function Campaign() {
             alt={cn ? "橙色分体保护壳的前框与背壳示意" : "Front rim and back shell of the orange case"}
           />
         </section>
-        <nav className={s.index} aria-label={cn ? "上市方案目录" : "Launch plan contents"}>
-          {[
+        <ChapterNav label={cn ? "上市方案目录" : "Launch plan contents"} items={[
+            ["strategy", "上市策略", "Strategy"],
             ["storyboard", "15 秒分镜", "15s storyboard"],
             ["channels", "渠道简报", "Briefs"],
             ["store", "门店执行", "Retail"],
             ["calendar", "28 天排期", "Schedule"],
             ["investment", "预算测算", "Budget"],
             ["review", "成交复盘", "Review"],
-          ].map(([id, zh, en]) => (
-            <a key={id} href={"#" + id}>
-              {cn ? zh : en}
-              <Arrow angle={90} size={14} />
-            </a>
-          ))}
-        </nav>
+        ]} />
         <Strategy />
         <Storyboard />
         <Touchpoints />

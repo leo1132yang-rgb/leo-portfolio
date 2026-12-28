@@ -408,7 +408,7 @@
   isolation: isolate;
   overflow: hidden;
   transition:
-    padding 0.44s var(--ease),
+    padding-inline 0.44s var(--ease),
     background-color 0.44s;
 }
 .scene {
@@ -532,7 +532,7 @@
     font-size: 13px;
     gap: 7px;
     margin: 4px 0 0;
-    min-height: 40px;
+    min-height: 44px;
   }
   .headshot {
     flex: 0 0 42%;
@@ -683,4 +683,12 @@
 }
 .record[open] summary .meta span:first-child {
   color: var(--gold);
+}
+
+.fieldNotes {
+  margin-block: clamp(36px, 5vw, 74px) 20px;
+}
+.fieldNotes h2 {
+  font: 400 clamp(26px, 2.4vw, 44px) / 1.35 var(--serif);
+  margin-bottom: 15px;
 }

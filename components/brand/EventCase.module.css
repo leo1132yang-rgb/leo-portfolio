@@ -20,45 +20,6 @@
     scale: 1.042;
   }
 }
-.chapters {
-  position: sticky;
-  top: var(--nav);
-  z-index: 5;
-  height: var(--track);
-  display: flex;
-  gap: clamp(32px, 5vw, 90px);
-  align-items: stretch;
-  border-block: 1px solid var(--line);
-  background: var(--paper);
-}
-.chapters a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  color: var(--sub);
-  transition: color 0.3s;
-}
-.chapters a::after {
-  content: "";
-  position: absolute;
-  height: 2px;
-  inset: auto 0 -1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.36s var(--ease);
-}
-.chapters :is(a:hover, a[aria-current]) {
-  color: var(--hue);
-}
-.chapters [aria-current]::after {
-  transform: scaleX(1);
-}
-.chapters small {
-  font: 12px/1.2 var(--mono);
-}
 .case section[id] {
   scroll-margin-top: calc(var(--nav) + var(--track) + 24px);
 }
@@ -322,13 +283,8 @@
   background: color-mix(in srgb, var(--hue) 9%, var(--surface));
 }
 @media (max-width: 630px) {
-  .chapters[data-kit="true"] small {
-    display: none;
-  }
-  .chapters[data-kit="true"] a {
-    font-size: clamp(12px, 3.5vw, 15px);
-  }
   .samples button {
+    min-width: 44px;
     font-size: clamp(13px, 3.4vw, 15px);
   }
   .download {
@@ -526,14 +482,6 @@
   .case {
     --track: 52px;
   }
-  .chapters {
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .chapters a {
-    font-size: 14px;
-    gap: 6px;
-  }
   .case h2 {
     padding-top: 12px;
   }
@@ -558,7 +506,7 @@
   .plan button::after {
     content: "";
     position: absolute;
-    inset: -5px;
+    inset: -6px;
   }
   .step {
     min-height: 138px;
@@ -584,7 +532,7 @@
     font-size: 11px;
   }
   .move button {
-    width: 41px;
+    width: 44px;
   }
   .inks span {
     font-size: 11px;
@@ -593,13 +541,6 @@
 @media (max-width: 370px) {
   .plan button {
     width: 32px;
-  }
-  .chapters a {
-    gap: 3px;
-    font-size: 13px;
-  }
-  .chapters small {
-    font-size: 10px;
   }
   .move span {
     display: none;

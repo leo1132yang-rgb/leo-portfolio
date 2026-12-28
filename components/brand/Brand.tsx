@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { worldName } from "@/data/worldCopy";
 import s from "./Brand.module.css";
+import { useGlobalAudio } from "@/hooks/useGlobalAudio";
 import { WorkFinder } from "./WorkFinder";
 
 export const email = "leoyang1132@outlook.com";
@@ -121,6 +122,25 @@ const links = [
   { id: "projects", href: "/projects", cn: "项目作品", en: "Projects" },
   { id: "world", href: "/other-side", ...worldName },
 ];
+
+function MenuSound() {
+  const { isEnabled, toggleAudio, volume, setVolume } = useGlobalAudio();
+  const cn = useLanguage().language === "cn";
+  return (
+    <div className={s.menuSound}>
+      <button type="button" aria-pressed={isEnabled} onClick={toggleAudio}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M3 9h4l5-4v14l-5-4H3z" />
+          <path d={isEnabled ? "M16 8q3 4 0 8m3-11q5 7 0 14" : "M16 9l6 6m0-6-6 6"} />
+        </svg>
+        {cn ? "背景音乐" : "Music"}
+      </button>
+      <input type="range" aria-label={cn ? "背景音量" : "Music volume"} min="0" max="1" step="0.01"
+        value={volume} onChange={event => setVolume(event.currentTarget.valueAsNumber)} />
+    </div>
+  );
+}
 
 export function BrandHeader({
   page,
@@ -266,7 +286,10 @@ export function BrandHeader({
           </button>
         </div>
         {navigation(true)}
-        {contact}
+        <div className={s.menuActions}>
+          {contact}
+          {!continuous && <MenuSound />}
+        </div>
       </dialog>
       <dialog
         ref={card}
@@ -289,7 +312,7 @@ export function BrandHeader({
             <Signature />
           </div>
           <p>
-            {cn ? "品牌运营　/　视觉设计　/　AI 工作流" : "Brand operations · Visual design · AI workflows"}
+            {cn ? "品牌策划　/　网络运营　/　影像创作" : "Brand strategy · Operations · Film & photography"}
           </p>
           <Email />
           <div className={s.cardLinks}>

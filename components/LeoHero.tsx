@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "@/components/brand/BrandLink";
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import dynamic from "next/dynamic";
@@ -111,28 +110,28 @@ export function LeoHero({ embedded = false }: { embedded?: boolean }) {
               <Wordmark />
             </h1>
             <p className={s.role}>
-              {cn ? "品牌运营" : "Brand Operations"}
+              {cn ? "品牌策划" : "Brand Strategy"}
               <i />
-              {cn ? "视觉设计" : "Visual Design"}
+              {cn ? "网络运营" : "Operations"}
               <i />
-              {cn ? "AI 工作流" : "AI Workflows"}
+              {cn ? "影像创作" : "Film & Photography"}
             </p>
             <p className={s.bio}>
               {cn ? (
                 <>
-                  我为深圳博物馆的夜场演出写过剧本，
+                  从影像到文字，从品牌到运营。
                   <br />
-                  也为约 500 名同事搭建了线上学习平台。
+                  我关心谁会停下，谁愿意参与，谁还会回来。
                 </>
               ) : (
-                "I wrote a play for Shenzhen Museum and built a learning platform for around 500 colleagues."
+                "From a photograph to a campaign, I ask what makes people pause, take part and come back."
               )}
             </p>
             <div className={s.actions}>
-              <Link href={embedded ? "#projects" : "/projects"}>
-                {cn ? "浏览作品" : "Explore work"}
-                <Arrow angle={-45} size={19} />
-              </Link>
+              <a href={embedded ? "#featured" : "#projects"}>
+                {cn ? "浏览精选" : "Selected work"}
+                <Arrow angle={90} size={19} />
+              </a>
               <button
                 className={s.reel}
                 onClick={() => setPlaying("reel")}

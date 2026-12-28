@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/brand/BrandLink";
 import { eventIndex, eventTypes } from "@/data/eventIndex";
+import { useWorkEntry } from "@/hooks/useFeatured";
 import { useLanguage } from "./LanguageProvider";
 import { Arrow } from "./brand/Brand";
 import { WorkPage, number } from "./brand/Work";
@@ -10,6 +11,7 @@ import b from "./brand/Brand.module.css";
 import s from "./brand/Events.module.css";
 
 export function BrandEventsProjects() {
+  const { suffix } = useWorkEntry();
   const { language } = useLanguage(),
     cn = language === "cn";
   const router = useRouter();
@@ -36,7 +38,7 @@ export function BrandEventsProjects() {
           <Link
             key={item.slug}
             id={"case-" + item.slug}
-            href={"/cases/" + item.slug}
+            href={"/cases/" + item.slug + suffix}
             className={s.card + " " + b.approach}
             data-type={item.type}
           >

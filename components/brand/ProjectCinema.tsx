@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { catalogue } from "@/data/workCatalogue";
 import { disciplines, type portfolio } from "@/data/portfolioProjects";
 import { useLanguage } from "../LanguageProvider";
 import { Arrow } from "./Brand";
@@ -180,8 +181,8 @@ export function ProjectCinema({
         <div className={s.description}>
           <div aria-live="polite" aria-atomic="true">
             <div key={active.id}>
-              <small>{disciplines[active.type][language]}</small>
-              <h2>{active.title[language]}</h2>
+              <small>{disciplines[active.type][language]}　/　{active.title[language]}</small>
+              <h2>{catalogue[active.id].name[language]}</h2>
               <p>{active.text[language]}</p>
             </div>
           </div>

@@ -95,8 +95,10 @@ async function verify(browser, width, height) {
           const rail = p.locator("[data-poster-rail]");
           assert(await rail.evaluate((el) => el.getBoundingClientRect().right <= innerWidth));
           if (phone) {
+            if (await p.locator('[data-chapters] button[aria-expanded]').isVisible())
+              await click(p.locator('[data-chapters] button[aria-expanded]'));
             await click(p.locator("main nav a[href='#campaign']"));
-            await p.locator('a[href="#campaign"][aria-current="location"]').waitFor();
+            await p.locator('a[href="#campaign"][aria-current="location"]').waitFor({ state: 'attached' });
             for (let i = 1; i <= 2; i++) {
               await click(button("下一张海报"));
               await p.waitForFunction((n) => {
@@ -106,8 +108,10 @@ async function verify(browser, width, height) {
               }, i);
               await p.waitForTimeout(400);
             }
+            if (await p.locator('[data-chapters] button[aria-expanded]').isVisible())
+              await click(p.locator('[data-chapters] button[aria-expanded]'));
             await click(p.locator('main nav a[href="#marks"]'));
-            await p.locator('a[href="#marks"][aria-current="location"]').waitFor();
+            await p.locator('a[href="#marks"][aria-current="location"]').waitFor({ state: 'attached' });
           }
           await click(button("反白"));
           assert.equal(await button("反白").getAttribute("aria-pressed"), "true");

@@ -1,3 +1,4 @@
+import { wuwang } from "./wuwang";
 import { studies, studyHref } from "./studio";
 import { disciplines, portfolio as projects } from "./portfolioProjects";
 import { eventIndex, eventTypes } from "./eventIndex";
@@ -33,13 +34,18 @@ const entries: WorkEntry[] = [
     image: "image" in item ? item.image : covers + "event-ad-posters/19_event_ad_poster.jpg",
   })),
   {
-    group:"studio",
-    href:"/projects/brand-strategy#luanfeng",
-    title:copy("鸾凤和鸣","Luan Feng He Ming"),
+    ...wuwang[0],
+    group: "studio",
     label:copy("吾往国风首饰 · 系列策略","Wuwang · Collection strategy"),
     description:copy("五款首饰的市场分析、用户画像、系列定位与宣传物料。","Positioning, original product plates and campaign proposals for five pieces."),
-    image:"/portfolio/strategy/luanfeng/12.jpg",
     keywords:"鸞鳳和鳴 有凤来仪 含嫣 瑶台信 入云端 凤栖花 凤穿牡丹 发簪 耳饰 项链 佩戴 赠礼",
+  },
+  {
+    ...wuwang[1],
+    group: "studio",
+    label: copy("吾往国风首饰 · 纪录片", "Wuwang · Documentary"),
+    description: copy("从人物画像到明代命妇翟冠的复原，分镜导览与工艺档案。", "Explore the documentary, details and reconstruction archive."),
+    keywords: "岐阳世泽 国家博物馆 纪录片 剧本 影像 策划 粗剪 明朝",
   },
   {
     group: "studio",

@@ -1,0 +1,74 @@
+.notes[id] {
+  scroll-margin-top: calc(var(--nav) + 90px);
+  margin-block: 0 10px;
+  min-width: 0;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.choices button {
+  display: flex;
+  gap: 0.6em;
+  justify-content: center;
+  align-items: baseline;
+  min-height: 52px;
+  padding: 12px 0;
+  font-size: clamp(15px, 1.2vw, 19px);
+  color: var(--sub);
+  transition: color 180ms;
+}
+.choices small {
+  font: 11px var(--mono);
+}
+.choices button[aria-pressed=true] {
+  color: var(--ink);
+}
+.choices button[aria-pressed=true] small, .choices button:hover {
+  color: var(--gold);
+}
+.choices i {
+  width: 25%;
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+.note {
+  padding-top: clamp(22px, 2vw, 35px);
+}
+.note h3 {
+  font: 400 clamp(22px, 2.05vw, 36px) / 1.42 var(--serif);
+  text-wrap: balance;
+}
+.note p {
+  margin-top: 12px;
+  font-size: clamp(15px, 1.12vw, 19px);
+  line-height: 1.92;
+  color: var(--sub);
+  text-wrap: pretty;
+}
+.note a {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--gold);
+}
+@media (max-width: 760px) {
+  .choices button:lang(en) { font-size: 14px; }
+  .choices small { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choices i { transition: transform 245ms var(--ease); }
+  .note { animation: readNote 210ms var(--ease); }
+  .note a svg { transition: translate 180ms var(--ease); }
+  .note a:hover svg { translate: 2px -2px; }
+}
+@keyframes readNote {
+  from { opacity: 0.35; translate: 0 5px; }
+}

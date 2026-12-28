@@ -138,7 +138,7 @@
   appearance: none;
   min-width: 0;
   width: min(55%, 228px);
-  height: 36px;
+  height: 44px;
   background: linear-gradient(#ffffff50,#ffffff50) center / 100% 2px no-repeat;
   accent-color: #da7946;
 }

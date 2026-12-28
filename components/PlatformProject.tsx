@@ -1,4 +1,5 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 import { useWorkEntry } from "@/hooks/useFeatured";
 import Link from "@/components/brand/BrandLink";
 import { useLanguage } from "./LanguageProvider";
@@ -101,8 +102,8 @@ export function PlatformProject() {
       id="platform"
       intro={
         cn
-          ? "我从零搭建企业微信后台，把线上课堂、AI 知识库和日常办公放在一起，服务约 500 名同事。"
-          : "I built a WeCom workspace from scratch, bringing courses, an AI knowledge base and daily tools together for around 500 colleagues."
+          ? "我在 CHAMP MVP 从零搭建企业微信后台，负责知识库和日常运营。线上学习体系服务 500 多位前线同事。"
+          : "At CHAMP MVP I built the WeCom workspace and manage its knowledge base. The learning system serves over 500 frontline colleagues."
       }
     >
       <section className={s.platform}>
@@ -121,54 +122,62 @@ export function PlatformProject() {
           </Link>
         </div>
       </section>
-      <Section label="Selected systems" title={cn ? "三个核心模块" : "Core systems"} />
-      <div className={s.modules}>
-        {modules.map((item) => (
-          <article key={item.layout} className={a.rise}>
-            <PrivatePreview layout={item.layout} title={item.title} />
-            <h3 className={a.title}>{item.title}</h3>
-            <p className={a.body}>{item.body}</p>
-          </article>
-        ))}
-      </div>
-      <Link href={"/projects/user-operations" + suffix} className={coffee.extension} id="rewards">
-        <img src="/portfolio/mvp-coffee.webp" alt="" loading="lazy" data-art="/portfolio/mvp-coffee.webp" />
-        <div>
-          <small>{cn ? "内部用户运营　/　自研小程序" : "Staff rewards　/　In-house mini program"}</small>
-          <h2>{cn ? "内部积分与 MVP Coffee" : "Points and MVP Coffee"}</h2>
-          <p>
-            {cn
-              ? "我在平台内搭建积分系统，用额外奖励鼓励 Agent 交流业务经验，并自研 MVP Coffee 小程序，支持前线兑换与后台核销。"
-              : "I built the internal points system and developed MVP Coffee for frontline redemption and staff verification."}
-          </p>
+      <div>
+        <ChapterNav items={[
+          ["modules", "核心模块", "Systems"],
+          ["rewards", "积分兑换", "Rewards"],
+          ["implementation", "搭建与运营", "Process"],
+          ["deliverables", "职责与交付", "Deliverables"],
+        ]} />
+        <Section id="modules" label="Selected systems" title={cn ? "三个核心模块" : "Core systems"} />
+        <div className={s.modules}>
+          {modules.map((item) => (
+            <article key={item.layout} className={a.rise}>
+              <PrivatePreview layout={item.layout} title={item.title} />
+              <h3 className={a.title}>{item.title}</h3>
+              <p className={a.body}>{item.body}</p>
+            </article>
+          ))}
         </div>
-        <Arrow angle={-45} size={23} />
-      </Link>
-      <Section label="Process" title={cn ? "搭建与运营" : "From planning to operations"}>
-        <p>{cn ? "我的角色　/　网络运营部主管" : "Role　/　Network Operations Lead"}</p>
-      </Section>
-      <ol className={s.stages}>
-        {stages.map((stage, i) => (
-          <li key={stage.title.en}>
-            <small>{number(i + 1)}</small>
-            <h3>{stage.title[language]}</h3>
-            <p>{stage.body[language]}</p>
-          </li>
-        ))}
-      </ol>
-      <div className={s.details}>
-        {[responsibilities, deliveries].map((group, i) => (
-          <details key={i}>
-            <summary>
-              {i === 0 ? (cn ? "我的职责" : "My responsibilities") : cn ? "交付成果" : "Deliverables"}
-            </summary>
-            <ul>
-              {group.map((item) => (
-                <li key={item.en}>{item[language]}</li>
-              ))}
-            </ul>
-          </details>
-        ))}
+        <Link href={"/projects/user-operations" + suffix} className={coffee.extension} id="rewards">
+          <img src="/portfolio/mvp-coffee.webp" alt="" loading="lazy" data-art="/portfolio/mvp-coffee.webp" />
+          <div>
+            <small>{cn ? "内部用户运营　/　自研小程序" : "Staff rewards　/　In-house mini program"}</small>
+            <h2>{cn ? "内部积分与 MVP Coffee" : "Points and MVP Coffee"}</h2>
+            <p>
+              {cn
+                ? "我在平台内搭建积分系统，用额外奖励鼓励 Agent 交流业务经验，并自研 MVP Coffee 小程序，支持前线兑换与后台核销。"
+                : "I built the internal points system and developed MVP Coffee for frontline redemption and staff verification."}
+            </p>
+          </div>
+          <Arrow angle={-45} size={23} />
+        </Link>
+        <Section id="implementation" label="Process" title={cn ? "搭建与运营" : "From planning to operations"}>
+          <p>{cn ? "我的角色　/　网络运营部主管" : "Role　/　Network Operations Lead"}</p>
+        </Section>
+        <ol className={s.stages}>
+          {stages.map((stage, i) => (
+            <li key={stage.title.en}>
+              <small>{number(i + 1)}</small>
+              <h3>{stage.title[language]}</h3>
+              <p>{stage.body[language]}</p>
+            </li>
+          ))}
+        </ol>
+        <div id="deliverables" className={s.details}>
+          {[responsibilities, deliveries].map((group, i) => (
+            <details key={i}>
+              <summary>
+                {i === 0 ? (cn ? "我的职责" : "My responsibilities") : cn ? "交付成果" : "Deliverables"}
+              </summary>
+              <ul>
+                {group.map((item) => (
+                  <li key={item.en}>{item[language]}</li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
       </div>
       {gallery.viewer}
     </WorkPage>

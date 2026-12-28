@@ -2,6 +2,7 @@
 import Link from "@/components/brand/BrandLink";
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { useRouter } from "next/navigation";
+import { relatedHref, relatedReturn } from "@/data/readingPaths";
 import { useWorkEntry } from "@/hooks/useFeatured";
 import { films, conceptFilms, groups, type FilmGroup, type Film } from "@/data/films";
 import { useLanguage } from "./LanguageProvider";
@@ -66,11 +67,19 @@ export function VideoProjectsPage() {
 const order = Object.keys(groups) as FilmGroup[];
 type Filter = FilmGroup | "all";
 const filters: Filter[] = ["all", ...order];
+const shortFilmNames: Record<Filter, { cn: string; en: string }> = {
+  all: { cn: "全部", en: "All" },
+  commercial: { cn: "品牌", en: "Brand" },
+  concept: { cn: "广告", en: "Ads" },
+  event: { cn: "庆典", en: "Events" },
+  team: { cn: "团队", en: "Team" },
+  personal: { cn: "旅行", en: "Travel" },
+};
 const clock = (seconds: number) => number(Math.floor(seconds / 60)) + ":" + number(seconds % 60);
 function FilmLibrary({ standalone = false }: { standalone?: boolean }) {
   const { language } = useLanguage(),
     cn = language === "cn";
-  const { home, suffix } = useWorkEntry();
+  const { home, method, via, suffix } = useWorkEntry();
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>(standalone ? "concept" : "all");
   const [playing, play] = useState<{ group: FilmGroup; index: number; sequence: boolean } | null>(null);
@@ -125,8 +134,13 @@ function FilmLibrary({ standalone = false }: { standalone?: boolean }) {
     return () => window.removeEventListener("hashchange", sync);
   }, [standalone]);
   function dismiss() {
-    if (home && location.hash.startsWith("#film-")) {
-      router.replace(home);
+    const source = relatedReturn(via);
+    if (source && location.hash.startsWith("#film-")) {
+      router.replace(source.href + suffix + (via === "dinner" ? "#dinner-film" : "#related"));
+      return;
+    }
+    if ((home || method) && location.hash.startsWith("#film-")) {
+      router.replace(home || method);
       return;
     }
     if (playing && location.hash.startsWith("#film-")) {
@@ -164,7 +178,8 @@ function FilmLibrary({ standalone = false }: { standalone?: boolean }) {
             const label = key === "all" ? (cn ? "全部" : "All") : groups[key][language];
             return (
               <button key={key} aria-pressed={key === filter} aria-label={label} onClick={() => choose(key)}>
-                {label}
+                <span className={s.longName}>{label}</span>
+                <span className={s.shortName}>{shortFilmNames[key][language]}</span>
                 <sup>{key === "all" ? collection.length : playlist(key).length}</sup>
               </button>
             );
@@ -217,6 +232,7 @@ function FilmLibrary({ standalone = false }: { standalone?: boolean }) {
                     key={item.video}
                     className={s.film}
                     data-film={item.slug}
+                    id={"still-" + item.slug}
                     aria-label={(cn ? "播放 · " : "Play · ") + item.title}
                     onClick={() => open(i)}
                   >
@@ -325,6 +341,8 @@ function Player({
   const video = useRef<HTMLVideoElement>(null);
   const [playhead, setPlayhead] = useState(start);
   const crown = film.slug === "zhai-crown";
+  const { suffix, via } = useWorkEntry();
+  const caseLink = (href: string) => relatedHref(href, "clip-" + film.slug, suffix);
   const [ended, setEnded] = useState(false);
   function seek(time: number) {
     const el = video.current;
@@ -349,6 +367,7 @@ function Player({
   };
   return (
     <Screening
+      restorePosition={!select}
       label={cn ? "视频放映" : "Film player"}
       onClose={close}
       onKeyDown={(e) => {
@@ -490,13 +509,18 @@ function Player({
           )}
           <p>{film.summary}</p>
           {select && crown && (
-            <Link className={b.textLink} href="/projects/brand-strategy#crown">
+            <Link className={b.textLink} href={caseLink("/projects/brand-strategy/zhai-crown")}>
               {cn ? "进入翟冠复原数字展览" : "Explore the crown exhibition"} <Arrow size={16} />
             </Link>
           )}
           {select && film.slug === "luanfeng" && (
-            <Link className={b.textLink} href="/projects/brand-strategy#series-film">
+            <Link className={b.textLink} href={caseLink("/projects/brand-strategy/luanfeng#series-film")}>
               {cn ? "查看系列策略与剧本" : "Explore the strategy and script"} <Arrow size={16} />
+            </Link>
+          )}
+          {select && (film.slug === "champ-dinner" || film.slug === "annual-dinner") && (
+            <Link className={b.textLink} href={via === "dinner" ? "/cases/annual-dinner" + suffix + "#dinner-photos" : caseLink("/cases/annual-dinner")}>
+              {cn ? "查看年会物料与现场照片" : "View the event materials and photos"} <Arrow size={16} />
             </Link>
           )}
           {film.sections.map((section) => (

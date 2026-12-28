@@ -33,8 +33,9 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
       if (mobile) {
         assert.equal(new URL(p.url()).hash, "#featured");
         const pick = p.locator("#featured a[href*='featured=']");
+        assert.match(await pick.getAttribute("href"), /featured=luanfeng/);
         await choose(pick);
-        await choose(btn("关闭视频"));
+        await choose(p.locator("main header").getByRole("link", { name: "返回首页精选" }));
         await p.waitForURL((u) => u.pathname === "/" && u.hash === "#featured");
         await settle();
         const touch = await p.context().newCDPSession(p);
@@ -50,12 +51,12 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
         await swipe("touchEnd", null);
         await p.locator("#featured a[href*='featured=journal']").waitFor();
         await choose(btn("上一件精选"));
-        assert.match(await pick.getAttribute("href"), /featured=wujian/);
+        assert.match(await pick.getAttribute("href"), /featured=harbour/);
         await choose(pick);
-        await choose(p.locator("main header").getByRole("link", { name: "返回首页精选" }));
+        await choose(btn("关闭视频"));
         await p.waitForURL((u) => u.pathname === "/" && u.hash === "#featured");
         await settle();
-        assert.equal(await pick.locator("h3").innerText(), "雾间");
+        assert.equal(await pick.locator("h3").innerText(), "香港印象");
         assert(Math.abs((await p.locator("#featured").boundingBox()).y - 76) < 10);
       } else {
         const items = p.locator("#projects a[data-on]");

@@ -86,7 +86,7 @@ export const practice = [
     title: copy("品牌策略", "Brand strategy"),
     client: copy("吾往国风首饰", "Wuwang Jewellery"),
     text: copy(
-      "吾往国风首饰「鸾凤和鸣」全系列策略与国博翟冠复原纪录片。",
+      "「鸾凤和鸣」系列策略与短片创作，以及国博翟冠复原纪录片。",
       "Wuwang’s Luan Feng He Ming collection and a film on reconstructing a Ming ceremonial crown.",
     ),
     image: "/portfolio/strategy/luanfeng/13.jpg",
@@ -98,7 +98,7 @@ export const practice = [
     title: copy("整合营销", "Integrated marketing"),
     client: copy("iPhone Duo 手机壳上市", "iPhone Duo case launch"),
     text: copy(
-      "为 iPhone Duo 手机壳策划 28 天上市推广，用同一套试壳动作连接小红书、抖音、门店试装与电商下单。",
+      "用一次试壳串起小红书、抖音、门店和电商，规划 28 天上市推广。",
       "A 28-day launch for an iPhone Duo case, linking RedNote and Douyin to in-store fittings and online orders.",
     ),
     image: "/portfolio/duo/shell.webp",
@@ -110,7 +110,7 @@ export const practice = [
     title: copy("用户运营", "User engagement"),
     client: copy("前线 Agent 参与与激励", "Frontline engagement"),
     text: copy(
-      "为前线 Agent 运营线上学习与业务交流，搭建内部积分系统，自研 MVP Coffee 支持奖励兑换与核销。",
+      "用额外积分鼓励一线经验分享，自研小程序串起前线兑换和后台核销。",
       "Frontline learning, peer exchange and the points system I built, with rewards fulfilled through MVP Coffee.",
     ),
     image: "/portfolio/mvp-coffee.webp",
@@ -132,7 +132,14 @@ export const portfolio = [
   },
   { ...events, type: "design" },
   posters,
-  { ...platform, type: "digital" },
+  {
+    ...platform,
+    type: "digital",
+    text: copy(
+      "从零搭建企业微信后台、AI 知识库和服务 500 多名前线同事的线上课堂。",
+      "I built a WeCom workspace, an AI knowledge base and online training for 500+ frontline colleagues.",
+    ),
+  },
   {
     id: "content",
     type: "digital",

@@ -266,7 +266,7 @@ p.role {
   transition: translate 0.38s var(--ease);
 }
 .intro .actions a:hover svg {
-  translate: 3px -3px;
+  translate: 0 3px;
 }
 .reel i {
   position: relative;
@@ -484,7 +484,7 @@ p.role {
   border-top: 1px solid var(--line);
 }
 .about h2 {
-  margin-top: 14px;
+  margin: 14px 0 22px;
 }
 .letter {
   font-size: clamp(16px, 1.25vw, 21px);
@@ -497,12 +497,13 @@ p.role {
 }
 .letter > p:first-child {
   max-width: 25em;
-  font: 400 clamp(23px, 2vw, 36px) / 1.58 var(--serif);
+  font: 400 clamp(18px, 1.4vw, 25px) / 1.72 var(--serif);
   margin-bottom: 0.78em;
   color: var(--ink);
 }
 .letter .actions {
-  gap: clamp(28px, 3vw, 54px);
+  flex-wrap: wrap;
+  gap: 4px clamp(18px, 2vw, 36px);
   margin-top: 1.35em;
   color: var(--ink);
 }
@@ -856,7 +857,7 @@ p.role {
   }
   .intro .actions a,
   .reel {
-    min-height: 42px;
+    min-height: 44px;
     font-size: 13px;
   }
   .reel i {

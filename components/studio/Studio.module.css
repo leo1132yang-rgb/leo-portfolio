@@ -248,7 +248,9 @@
   opacity: 0.42;
   cursor: default;
 }
+.toolbar > a { display: inline-flex; align-items: center; min-height: 44px; }
 .chips button {
+  min-width: 44px;
   font: 13px/1.45 var(--mono);
   padding-inline: 15px;
 }

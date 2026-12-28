@@ -1,6 +1,7 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import Link from "@/components/brand/BrandLink";
 import { Artwork, useGallery } from "@/components/brand/Work";
@@ -79,58 +80,6 @@ function Lockup({ brand }: { brand: Brand }) {
   );
 }
 
-function Contents() {
-  const { language: l } = useLanguage(),
-    cn = l === "cn";
-  const [current, setCurrent] = useState(0);
-  const nav = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const elements = chapters.map(([id]) => document.getElementById(id)!);
-    let frame = 0;
-    function update() {
-      frame = 0;
-      const bounds = nav.current!.getBoundingClientRect();
-      const edge = bounds.bottom + Math.min(innerHeight * 0.22, 150);
-      setCurrent(Math.max(0, elements.filter((el) => el.getBoundingClientRect().top <= edge).length - 1));
-    }
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(update);
-    }
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, []);
-  return (
-    <nav className={v.contents} ref={nav} aria-label={cn ? "视觉手册章节" : "Manual chapters"}>
-      {chapters.map(([id, label], i) => (
-        <a
-          key={id}
-          href={"#" + id}
-          aria-current={current === i ? "location" : undefined}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-            e.preventDefault();
-            history.replaceState(history.state, "", "#" + id);
-            const target = document.getElementById(id)!;
-            target.focus({ preventScroll: true });
-            target.scrollIntoView({
-              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-            });
-          }}
-        >
-          <small>0{i + 1}</small>
-          {label[l]}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 export function Identity({ brand }: { brand: Brand }) {
   const { language: l } = useLanguage(),
     cn = l === "cn";
@@ -186,7 +135,7 @@ export function Identity({ brand }: { brand: Brand }) {
   }
   return (
     <>
-      <Contents />
+      <ChapterNav label={cn ? "视觉手册章节" : "Manual chapters"} items={chapters.map(([id, label]) => [id, label.cn, label.en])} />
       <section id="marks" tabIndex={-1} className={v.chapter}>
         <div className={v.diptych}>
           <Artwork className={v.product} item={items[0]} open={() => gallery.open(0)} priority />

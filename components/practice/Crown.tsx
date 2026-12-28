@@ -1,4 +1,6 @@
 "use client";
+import { CaseBrief } from "../brand/CaseBrief";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
 import { useEffect, useRef, useState } from "react";
 import { films } from "@/data/films";
@@ -249,7 +251,7 @@ function Heading({ title, label, id, n }: { title: string; label: string; id: st
       <small>
         {number(n)}　/　{label}
       </small>
-      <h3 id={id}>{title}</h3>
+      <h2 id={id}>{title}</h2>
     </header>
   );
 }
@@ -341,41 +343,6 @@ const stops = [
   ["crown-archive", "复原档案", "Archive"],
 ];
 
-function ExhibitGuide({ cn }: { cn: boolean }) {
-  const bar = useRef<HTMLElement>(null);
-  const [active, highlight] = useState(0);
-  useEffect(() => {
-    const targets = stops.map(([id]) => document.getElementById(id)!);
-    const sync = () => {
-      if (!bar.current) return;
-      const edge = bar.current.getBoundingClientRect().bottom + Math.max(44, innerHeight * 0.13);
-      let next = 0;
-      for (let i = 1; i < targets.length; i++) if (targets[i].getBoundingClientRect().top <= edge) next = i;
-      highlight(next);
-    };
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
-    return () => {
-      window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
-    };
-  }, []);
-  return (
-    <nav ref={bar} className={s.guide} aria-label={cn ? "展览导览" : "Exhibition guide"}>
-      <span>{cn ? "翟冠复原" : "Zhai Crown"}</span>
-      {stops.map(([id, zh, en], i) => (
-        <a key={id} href={"#" + id} aria-current={active === i ? "location" : undefined}>
-          {cn ? zh : en}
-        </a>
-      ))}
-      <a href="#crown" aria-label={cn ? "返回展览封面" : "Back to exhibition cover"}>
-        <Arrow size={16} angle={-90} />
-      </a>
-    </nav>
-  );
-}
-
 export function Crown() {
   const { language } = useLanguage();
   const cn = language === "cn";
@@ -415,20 +382,13 @@ export function Crown() {
 
   return (
     <section id="crown" className={s.exhibit} aria-labelledby="crown-title">
-      <div className={s.divider}>
-        <small>02　 /　 {cn ? "国博翟冠复原" : "Zhai crown documentary"}</small>
-        <a href="#luanfeng">
-          {cn ? "返回鸾凤和鸣" : "Back to collection"}
-          <Arrow angle={-90} size={15} />
-        </a>
-      </div>
-      <div className={s.hero}>
+      <div className={s.hero} data-art="/portfolio/strategy/crown/side.jpg">
         <div className={s.intro}>
           <small>{cn ? "中国国家博物馆　·　岐阳世泽" : "National Museum of China　·　Qiyang Shize"}</small>
-          <h2 id="crown-title">
+          <h1 id="crown-title">
             <span>{cn ? "明代命妇" : "Ming dynasty"}</span>
             {cn ? "翟冠复原" : "Zhai Crown"}
-          </h2>
+          </h1>
           <p>
             {cn
               ? "画里只见正面，冠的侧面如何复原？"
@@ -449,7 +409,12 @@ export function Crown() {
         </div>
         <CrownView cn={cn} />
       </div>
-      <ExhibitGuide cn={cn} />
+      <div className={s.curator}>
+        <small>{cn ? "纪录片策划、剧本与粗剪　 /　 李阳" : "Concept, script & rough cut　 /　 Leo Li"}</small>
+        <p>{cn ? "我把画像和成冠留在片子的两端。中间，从雕蜡、点翠到钉珠，跟着工匠的手，看平面的纹样怎样一点点立起来。" : "The film opens on the portrait and closes on the crown. In between, carving, feather work and beading give a flat motif its depth."}</p>
+      </div>
+      <CaseBrief project="zhai-crown" />
+      <ChapterNav items={stops} label={cn ? "展览导览" : "Exhibition guide"} />
       <section className={s.room} id="crown-film" aria-labelledby="crown-film-title">
         <Heading
           n={1}

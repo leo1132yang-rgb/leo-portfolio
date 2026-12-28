@@ -65,7 +65,7 @@
 .toolbar > div:first-of-type { justify-self: end; gap: 26px; }
 .toolbar button:last-child {
   font: 23px Georgia, serif;
-  min-width: 40px;
+  min-width: 44px;
   justify-content: center;
 }
 .progress {

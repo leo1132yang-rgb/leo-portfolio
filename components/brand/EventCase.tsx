@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
+import { ChapterNav } from "@/components/brand/ChapterNav";
+import { useState, type CSSProperties } from "react";
 import { eventTypes, type EventEntry } from "@/data/eventIndex";
 import type { Study } from "@/data/eventCases";
 import { useLanguage } from "../LanguageProvider";
@@ -91,45 +92,6 @@ function Proposal({
   );
 }
 
-function Chapters({ hasKit }: { hasKit: boolean }) {
-  const cn = useLanguage().language === "cn";
-  const [active, select] = useState(0);
-  useEffect(() => {
-    const sections = ["space", "journey", "proposal", "materials"].flatMap((id) => {
-      const el = document.getElementById(id);
-      return el ? [el] : [];
-    });
-    const update = () => {
-      const edge = Math.max(180, innerHeight * 0.32);
-      select(
-        sections.reduce((current, section, i) => (section.getBoundingClientRect().top <= edge ? i : current), 0),
-      );
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [hasKit]);
-  return (
-    <nav aria-label={cn ? "案例章节" : "Case chapters"} className={s.chapters} data-kit={hasKit}>
-      {[
-        ["space", cn ? "空间构想" : "Space"],
-        ["journey", cn ? "参观动线" : "Journey"],
-        [hasKit ? "proposal" : "materials", cn ? "完整提案" : "Boards"],
-        ...(hasKit ? [["materials", cn ? "品牌物料" : "Objects"]] : []),
-      ].map(([id, label], i) => (
-        <a key={id} href={"#" + id} aria-current={active === i ? "location" : undefined}>
-          <small>{number(i + 1)}</small>
-          {label}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 type CaseProps = { entry: Exclude<EventEntry, { type: "live" }>; study: Study };
 export function EventCase({ entry, study }: CaseProps) {
   const { language } = useLanguage(),
@@ -186,7 +148,7 @@ export function EventCase({ entry, study }: CaseProps) {
       intro={study.intro[language]}
     >
       <article className={s.case} style={{ "--hue": study.accent } as CSSProperties}>
-        <figure id="space" className={s.hero}>
+        <figure className={s.hero}>
           <Artwork priority item={cover} open={() => gallery.open(0)} />
           <figcaption>
             {entry.type === "study"
@@ -198,8 +160,13 @@ export function EventCase({ entry, study }: CaseProps) {
                 : "Fictional brand · AI-assisted space and object studies"}
           </figcaption>
         </figure>
-        <Chapters hasKit={hasKit} />
-        <section className={s.idea + " " + a.rise}>
+        <ChapterNav items={[
+          ["space", "空间构想", "Space"],
+          ["journey", "参观动线", "Journey"],
+          [hasKit ? "proposal" : "materials", "完整提案", "Boards"],
+          ...(hasKit ? [["materials", "品牌物料", "Objects"]] : []),
+        ]} />
+        <section id="space" className={s.idea + " " + a.rise}>
           <div>
             <p className={b.eyebrow}>01　/　Spatial concept</p>
             <h2>{study.idea[language]}</h2>

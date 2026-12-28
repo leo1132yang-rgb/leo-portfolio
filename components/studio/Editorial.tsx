@@ -1,4 +1,5 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -193,8 +194,13 @@ export function Editorial({ brand }: { brand: Brand }) {
   const plan = plans[brand];
   return (
     <>
-      {brand === "wujian" ? <Letter /> : <Sequence brand={brand} />}
-      <section className={s.block}>
+      <ChapterNav items={[
+        ["sample", "内容样稿", "Sample"],
+        ["week", "发布计划", "Schedule"],
+        ["review", "复盘设计", "Review"],
+      ]} />
+      <div id="sample">{brand === "wujian" ? <Letter /> : <Sequence brand={brand} />}</div>
+      <section id="week" className={s.block}>
         <div className={e.brief}>
           <h2>{cn ? "一周发布计划" : "One editorial week"}</h2>
           <p>{plan.brief[l]}</p>
@@ -207,7 +213,7 @@ export function Editorial({ brand }: { brand: Brand }) {
             </div>
           ))}
         </div>
-        <div className={e.brief}>
+        <div id="review" className={e.brief}>
           <span className={s.tag}>{cn ? "复盘设计 · 尚未投放" : "Measurement plan · Unpublished"}</span>
           <p>{plan.check[l]}</p>
         </div>

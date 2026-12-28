@@ -11,7 +11,7 @@ const assert = require("node:assert/strict");
     await p.goto(base);
     const selection = p.locator("#projects a[data-on]");
     assert.equal(await selection.count(), 6);
-    for (const slug of ["harbour", "silk", "dinner", "workspace", "journal", "wujian"]) {
+    for (const slug of ["workspace", "dinner", "silk", "harbour", "journal", "luanfeng"]) {
       const feature = p.locator('#projects a[data-on][href*="featured=' + slug + '"]');
       await feature.focus();
       await feature.click();
@@ -37,10 +37,10 @@ const assert = require("node:assert/strict");
       console.log("PASS featured", slug);
     }
     await p.locator("#projects a[data-art]").click();
-    await p.waitForURL("**/projects/identity/wujian?featured=wujian");
+    await p.waitForURL("**/projects/brand-strategy/luanfeng?featured=luanfeng");
     await p.goBack();
     await p.waitForTimeout(550);
-    assert.equal(await p.locator("#projects a[data-on=true] h3").innerText(), "雾间");
+    assert.equal(await p.locator("#projects a[data-on=true] h3").innerText(), "吾往 · 鸾凤和鸣");
     await p.goto(base + "/projects/identity/wujian");
     await p.locator('main header a[href="/projects/identity#wujian"]').waitFor();
     await p.goto(base + "/projects/videos#film-hong-kong");

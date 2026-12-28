@@ -4,13 +4,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from "react";
 
-type Pending = { path: string; commit: () => void };
+type Pending = { path: string; commit: () => void; restore?: () => void };
 let pending: Pending | undefined;
-let activeTransition: ViewTransition | undefined;
+let stopTransition: (() => void) | undefined;
 
-// Only pages that render the portfolio header participate. Hash links and the
-// mobile journey keep their native scroll and history handling.
+// In-page links and the full-screen film player handle their own movement.
 const brandPath = /^\/(?:profile|method|end|leo-os|leo-pocket|(?:projects|cases)(?:\/.*)?)?$/;
+
+// A native view transition pauses animation frames. Restore the list or timeline
+// in the commit task, before the browser captures the new page.
+export function beforeRouteSnapshot(restore: () => void) {
+  if (!pending || pending.path !== location.pathname) return false;
+  pending.restore = restore;
+  return true;
+}
 
 export function useRouteArrival() {
   const path = usePathname();
@@ -27,6 +34,12 @@ export function useRouteArrival() {
 function visible(node: HTMLElement) {
   const rect = node.getBoundingClientRect();
   return rect.width > 0 && rect.height > 0 && rect.top < innerHeight - 32 && rect.bottom > 90;
+}
+
+function findPrint(container: ParentNode, key: string) {
+  return Array.from(container.querySelectorAll<HTMLElement>("[data-art]"))
+    .filter((node) => node.dataset.art === key && !node.closest("[inert]") && visible(node))
+    .sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
 }
 
 export default function BrandLink({
@@ -48,9 +61,9 @@ export default function BrandLink({
         const routePath = typeof href === "string" ? href.split(/[?#]/)[0] : "";
         if (
           typeof href !== "string" ||
-          (href.includes("#") &&
-            (!anchor.current?.dataset.returnArt || !/^\/projects\/[\w-]+#[\w-]+$/.test(href))) ||
-          (href.includes("?") && !href.includes("?featured=") && !href.includes("?profile=")) ||
+          (href.includes("#") && anchor.current?.dataset.turn !== "back" && !href.includes("?from=directory") && href !== "/#projects") ||
+          href.includes("#film-") ||
+          (href.includes("?") && !/\?(featured|selected|profile|method|note|from|via)=/.test(href)) ||
           !brandPath.test(routePath) ||
           routePath === location.pathname ||
           !document.startViewTransition ||
@@ -58,41 +71,49 @@ export default function BrandLink({
         )
           return;
         e.preventDefault();
-        if (pending) pending.commit();
-        activeTransition?.skipTransition();
+        stopTransition?.();
         const link = anchor.current;
         const root = document.documentElement;
         // Within a series the two arrows turn in opposite directions. Index
         // and profile links open vertically, keeping the navigation in place.
         root.dataset.turn = link?.dataset.turn ?? "page";
         const returning = link?.dataset.returnArt;
+        const thumbnail = link?.matches("[data-art]") ? link : link?.querySelector<HTMLElement>("[data-art]");
+        // The selected row and the large print refer to the same photograph.
+        const preview = link?.closest("[data-selection]")?.querySelector<HTMLElement>("[data-print]");
         const source = returning
-          ? Array.from(document.querySelectorAll<HTMLElement>("main [data-art]")).find(
-              (node) => node.dataset.art === returning && visible(node),
-            )
-          : link?.matches("[data-art]")
-            ? link
-            : link?.querySelector<HTMLElement>("[data-art]");
+          ? findPrint(document, returning)
+          : preview && preview.dataset.art === thumbnail?.dataset.art && visible(preview)
+            ? preview
+            : thumbnail;
         const key = source && visible(source) ? source.dataset.art : undefined;
         if (source && key) source.style.viewTransitionName = "leo-art";
         let destination: HTMLElement | undefined;
         let timeout: number;
+        let cancelled = false;
         const transition = document.startViewTransition(
           () =>
             new Promise<void>((resolve) => {
+              if (cancelled) return resolve();
               const commit = () => {
                 if (pending?.commit !== commit) {
                   resolve();
                   return;
                 }
+                const restore = pending.restore;
                 pending = undefined;
                 clearTimeout(timeout);
                 const main = location.pathname === routePath ? document.querySelector("main") : null;
-                if (main && returning && location.hash) {
+                if (cancelled || !main) {
+                  transition.skipTransition();
+                  return resolve();
+                }
+                if (restore) restore();
+                else if (location.hash) {
                   document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
                 }
                 // Avoid a second entrance animation underneath the route transition.
-                main?.getAnimations({ subtree: true }).forEach((animation) => {
+                main.getAnimations({ subtree: true }).forEach((animation) => {
                   const effect = animation.effect;
                   if (!(effect instanceof KeyframeEffect) || effect.target?.closest("#world")) return;
                   if (
@@ -103,10 +124,8 @@ export default function BrandLink({
                   )
                     animation.finish();
                 });
-                if (key && main && !source?.isConnected) {
-                  destination = Array.from(main.querySelectorAll<HTMLElement>("[data-art]")).find(
-                    (node) => node.dataset.art === key && visible(node),
-                  );
+                if (key && !source?.isConnected) {
+                  destination = findPrint(main, key);
                   if (destination) {
                     destination.style.viewTransitionName = "leo-art";
                     root.dataset.turn = "art";
@@ -117,18 +136,27 @@ export default function BrandLink({
               pending = { path: routePath, commit };
               // Never hold a screenshot while waiting for a slow network response.
               timeout = window.setTimeout(commit, 220);
-              router[replace ? "replace" : "push"](href, { scroll });
+              // The mobile chapter itself restores the original link under the toolbar.
+              const chapter = href === "/#projects" || href === "/#profile";
+              router[replace ? "replace" : "push"](href, { scroll: chapter ? false : scroll });
             }),
         );
-        activeTransition = transition;
         const cleanup = () => {
-          if (activeTransition === transition) {
-            delete root.dataset.turn;
-            activeTransition = undefined;
-          }
+          if (stopTransition !== stop) return;
+          stopTransition = undefined;
+          delete root.dataset.turn;
           source?.style.removeProperty("view-transition-name");
           destination?.style.removeProperty("view-transition-name");
         };
+        const stop = () => {
+          cancelled = true;
+          pending?.commit();
+          transition.skipTransition();
+          cleanup();
+        };
+        stopTransition = stop;
+        // Skipping an interrupted transition rejects ready even when navigation succeeds.
+        transition.ready.catch(() => {});
         transition.finished.then(cleanup, cleanup);
       }}
     />

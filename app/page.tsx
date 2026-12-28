@@ -2,8 +2,8 @@ import { ResponsiveHome } from "@/components/mobile/ResponsiveHome";
 import { portfolioMetadata } from "@/lib/portfolioMetadata";
 
 export const metadata = portfolioMetadata(
-  "李阳 Leo Li｜品牌运营、视觉设计与 AI 工作流",
-  "李阳，现居香港，负责 CHAMP MVP 网络运营。从活动摄影、品牌策划到约 500 人的企业微信后台，浏览我的项目、履历和个人影像。",
+  "李阳 Leo Li｜品牌策划、网络运营与影像创作",
+  "李阳，现居香港，负责 CHAMP MVP 网络运营。从吾往首饰的系列策略与短片到服务 500 多位同事的线上学习体系，认识我的工作与创作。",
   "/portfolio/hualien.webp",
 );
 

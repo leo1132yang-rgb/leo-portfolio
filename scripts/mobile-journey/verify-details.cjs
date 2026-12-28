@@ -82,8 +82,10 @@ const routes = [
           }
           if (events.includes(name)) {
             const order = name === "okx" ? [1, 5, 6, 3, 2, 4] : name === "futu" ? [1, 2, 3, 4, 5, 6] : null;
+            if (await p.locator('[data-chapters] button[aria-expanded]').isVisible())
+              await click(p.locator('[data-chapters] button[aria-expanded]'));
             await click(p.locator('main a[href="#journey"]'));
-            await p.locator('main a[href="#journey"][aria-current]').waitFor();
+            await p.locator('main a[href="#journey"][aria-current="location"]').waitFor({ state: "attached" });
             const points = p.locator("#journey button[aria-pressed]");
             assert.equal(await points.count(), order ? 5 : 3);
             await click(points.last());
@@ -117,8 +119,10 @@ const routes = [
                 await boards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("src"))),
                 order.map((n) => "/portfolio/work/" + name + "-" + n + ".webp"),
               );
+              if (await p.locator('[data-chapters] button[aria-expanded]').isVisible())
+                await click(p.locator('[data-chapters] button[aria-expanded]'));
               await click(p.locator('main a[href="#materials"]'));
-              await p.locator('main a[href="#materials"][aria-current]').waitFor();
+              await p.locator('main a[href="#materials"][aria-current="location"]').waitFor({ state: "attached" });
               await shot(name + "-index");
               await click(p.locator("#materials ol button").nth(1));
               await dialog.waitFor();
@@ -140,8 +144,10 @@ const routes = [
               assert.equal(await picture.getAttribute("src"), basePath + "04.jpg");
               await p.keyboard.press("Escape");
               await modal.waitFor({ state: "hidden" });
+              if (await p.locator('[data-chapters] button[aria-expanded]').isVisible())
+                await click(p.locator('[data-chapters] button[aria-expanded]'));
               await click(p.locator('main a[href="#proposal"]'));
-              await p.locator('main a[href="#proposal"][aria-current]').waitFor();
+              await p.locator('main a[href="#proposal"][aria-current="location"]').waitFor({ state: "attached" });
               await shot(name + "-boards");
               const pdf = p.locator("#proposal a[download]");
               assert.equal(await pdf.getAttribute("href"), basePath + name + ".pdf");
@@ -175,8 +181,10 @@ const routes = [
               assert(await modal.locator('[data-zoom="true"]').evaluate((e) => e.scrollHeight > e.clientHeight));
               await p.keyboard.press("Escape");
               await modal.waitFor({ state: "hidden" });
+              if (await p.locator('[data-chapters] button[aria-expanded]').isVisible())
+                await click(p.locator('[data-chapters] button[aria-expanded]'));
               await click(p.locator('main a[href="#materials"]'));
-              await p.locator('main a[href="#materials"][aria-current]').waitFor();
+              await p.locator('main a[href="#materials"][aria-current="location"]').waitFor({ state: "attached" });
               for (const [label, t] of [
                 ["体验现场", "visit"],
                 ["延伸应用", "pack"],

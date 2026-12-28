@@ -348,3 +348,7 @@
 .dinnerFilm:hover {
   color: var(--gold);
 }
+
+.modules, .stages, .print, .evening, .dinnerFilm {
+  scroll-margin-top: calc(var(--nav) + 22px);
+}

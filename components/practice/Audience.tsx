@@ -1,4 +1,5 @@
 "use client";
+import { ChapterNav } from "@/components/brand/ChapterNav";
 
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 import Link from "../brand/BrandLink";
@@ -435,8 +436,8 @@ export function Audience() {
       title={cn ? "一线经验分享与激励" : "Frontline engagement"}
       intro={
         cn
-          ? "作为网络运营部主管，我为前线 Agent 搭建学习和积分体系，用额外奖励鼓励同事分享业务经验。"
-          : "As Network Operations Lead, I built learning and rewards systems to encourage agents to share field experience."
+          ? "我在 CHAMP MVP 为前线 Agent 搭建学习和积分体系，用额外奖励鼓励经验分享，并自研 MVP Coffee 小程序。"
+          : "I built a learning and rewards system at CHAMP MVP, introduced incentives for sharing field experience and developed MVP Coffee."
       }
     >
       <div className={s.case}>
@@ -469,19 +470,13 @@ export function Audience() {
             </h2>
           </div>
         </section>
-        <nav className={s.index} aria-label={cn ? "案例目录" : "Case sections"}>
-          {[
+        <ChapterNav label={cn ? "案例目录" : "Case sections"} items={[
             ["points", "项目实践", "Practice"],
+            ["discussion", "经验分享", "Exchange"],
             ["segments", "用户分层", "Groups"],
             ["relay", "运营流程", "Workflow"],
             ["review", "数据复盘", "Review"],
-          ].map(([id, zh, en]) => (
-            <a key={id} href={"#" + id}>
-              {cn ? zh : en}
-              <Arrow size={16} angle={90} />
-            </a>
-          ))}
-        </nav>
+        ]} />
         <PlatformWork />
         <section id="discussion" className={s.discussion}>
           <header className={s.invite}>

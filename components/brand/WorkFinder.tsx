@@ -40,7 +40,9 @@ export function WorkFinder({
   scope = "all",
   children,
   current,
+  directory = false,
 }: {
+  directory?: boolean;
   scope?: Scope;
   children?: ReactNode;
   current?: string;
@@ -113,12 +115,12 @@ export function WorkFinder({
           </svg>
         )}
       </button>
-      {open && <FinderDialog scope={scope} current={current} dismiss={() => setOpen(false)} />}
+      {open && <FinderDialog directory={directory} scope={scope} current={current} dismiss={() => setOpen(false)} />}
     </>
   );
 }
 
-function FinderDialog({ scope, current, dismiss }: { scope: Scope; current?: string; dismiss: () => void }) {
+function FinderDialog({ scope, current, dismiss, directory }: { directory: boolean; scope: Scope; current?: string; dismiss: () => void }) {
   const { language } = useLanguage(),
     cn = language === "cn";
   const [category, setCategory] = useState(scope);
@@ -131,6 +133,8 @@ function FinderDialog({ scope, current, dismiss }: { scope: Scope; current?: str
   const results = useRef<HTMLDivElement>(null);
   const pointer = useRef(false);
   const seriesPath = scope === "studio" && current ? current.slice(0, current.lastIndexOf("/") + 1) : null;
+  const destination = (item: WorkEntry) => directory && item.group === scope && !/[?#]/.test(item.href)
+    ? item.href + "?from=directory" : item.href;
   const matches = catalog?.findWork(query, category) ?? [];
   const projectGroup =
     scope === "projects"
@@ -235,7 +239,7 @@ function FinderDialog({ scope, current, dismiss }: { scope: Scope; current?: str
             spellCheck={false}
             ref={input}
             aria-label={label}
-            placeholder={cn ? "搜索项目、品牌、影片或地点" : "Search projects, films or places"}
+            placeholder={cn ? "项目、品牌、影片或地点" : "Projects, films or places"}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -293,7 +297,7 @@ function FinderDialog({ scope, current, dismiss }: { scope: Scope; current?: str
                 {items.map((item) => (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={destination(item)}
                     prefetch={false}
                     data-selected={entry === item}
                     aria-current={item.href === current ? "page" : undefined}
@@ -330,7 +334,7 @@ function FinderDialog({ scope, current, dismiss }: { scope: Scope; current?: str
                 ))}
               </div>
               <Link
-                href={entry.href}
+                href={destination(entry)}
                 prefetch={false}
                 tabIndex={-1}
                 aria-hidden="true"
