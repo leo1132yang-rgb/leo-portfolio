@@ -1,63 +1,161 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
-import * as THREE from 'three';
-import { useRoomLife } from './RoomLifeContext';
 
-const independent={independentPractical:true};
-function RiverStone({position,radius,index}:{position:[number,number,number];radius:number;index:number}){
- const geometry=useMemo(()=>{
-  const g=new THREE.IcosahedronGeometry(radius,1),p=g.attributes.position,colors:number[]=[];
-  for(let i=0;i<p.count;i++){
-   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),grain=1+.08*Math.sin(x*73+y*39+z*57+index);
-   p.setXYZ(i,x*grain,y*grain,z*grain);
-   const shade=.7+.2*(y/radius*.5+.5),moss=y>radius*.3;
-   colors.push(shade*(moss?.68:.78),shade*(moss?.78:.82),shade*(moss?.51:.75));
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { useRoomLife } from "./RoomLifeContext";
+import { AquariumFish } from "./AquariumFish";
+import { aquariumScenery } from "./aquariumScenery";
+import { AQUARIUM } from "@/data/leoRoomWorkspace";
+
+const independent = { independentPractical: true };
+
+const underwater = `
+  uniform float time;
+  uniform float level;
+  float caustics(vec2 p) {
+    vec2 q = p*35.;
+    float a=sin(q.x+sin(q.y+time)) + cos(1.12*q.y+.52*time+sin(q.x*.87));
+    float b=cos(q.x*.83-.64*time+sin(q.y*.71))+sin(q.y*1.31+cos(q.x-time));
+    return pow(max(0.,1.-abs(a*.66+b*.34)),5.);
   }
-  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g;
- },[radius,index]);
- useEffect(()=>()=>geometry.dispose(),[geometry]);
- return <mesh geometry={geometry} position={position} rotation={[.1,index*.8,.25]} scale={[1,.85,.65]}><meshStandardMaterial color="#75806c" vertexColors roughness={.92}/></mesh>;
+`;
+const reefVertex = `
+  varying vec3 tint, point, n;
+  void main() {
+    tint=color;
+    point=position;
+    n=normal;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }`;
+const reefFragment = underwater + `
+  varying vec3 tint, point, n;
+  void main() {
+    vec3 normal=normalize(n);
+    float top=dot(normal,normalize(vec3(.22,.86,.45)));
+    float lit=.27+.73*max(top,0.)+.24*abs(normal.z);
+    vec2 p=(point.xz+point.y*.37);
+    float grit=fract(52.982*fract(dot(floor(p*950.),vec2(.06711,.00584))));
+    float rays=caustics(p);
+    float light=lit*(.79+.29*grit+.46*rays);
+    vec3 col=tint*light*mix(vec3(.095,.26,.46),vec3(.92,1.,1.03),level);
+    col+=vec3(.006,.028,.04)*smoothstep(0.,.38,.19-point.z);
+    gl_FragColor=vec4(col,1.);
+    #include <colorspace_fragment>
+  }`;
+const panelVertex = `
+  varying vec2 vUv;
+  void main() {
+    vUv=uv;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }`;
+const backingFragment = underwater + `
+  varying vec2 vUv;
+  void main() {
+    float x=vUv.x, y=vUv.y;
+    float beam=sin(x*52.+y*3.2+time*.65)*cos(x*13.+time*.7)+sin(x*82.+y*6.-time*.3)*.45;
+    float strength=.19+.81*smoothstep(.0,1.1,y)*(1.+beam*.1);
+    strength*=1.-pow(abs(x-.5)*1.82,3.)*.7;
+    vec3 color=mix(vec3(.001,.009,.021),mix(vec3(.006,.045,.185),vec3(.025,.36,.41),level),strength*strength);
+    color+=vec3(.095,.17,.21)*smoothstep(.84,1.,y)*(.2+level*.8);
+    gl_FragColor=vec4(color,1.);
+    #include <colorspace_fragment>
+  }`;
+const waterFragment = underwater + `
+  varying vec2 vUv;
+  void main(){
+    float glint=caustics(vUv*vec2(.85,.31));
+    float edge=1.-smoothstep(.0,.029,min(vUv.y,1.-vUv.y));
+    gl_FragColor=vec4(vec3(.38,.86,.93)*(.4+.6*level),.16+.39*glint+.24*edge);
+    #include <colorspace_fragment>
+  }`;
+
+function AirPearls() {
+  const bubbles=useRef<THREE.InstancedMesh>(null);
+  const dummy=useMemo(()=>new THREE.Object3D(),[]);
+  useFrame(({clock})=>{
+    if(!bubbles.current)return;
+    for(let i=0;i<19;i++){
+      const t=(clock.elapsedTime*(.22+.02*(i%4))+i*.61)%1;
+      dummy.position.set(.376+Math.sin(i*19+t*9)*.012-.01*t, .138+t*.322,.008+Math.cos(i*32)*.015);
+      dummy.scale.setScalar((.35+i%5*.18)*Math.min(1,t*12,(1-t)*12));
+      dummy.updateMatrix();
+      bubbles.current.setMatrixAt(i,dummy.matrix);
+    }
+    bubbles.current.instanceMatrix.needsUpdate=true;
+  });
+  return <instancedMesh ref={bubbles} args={[undefined,undefined,19]} renderOrder={1}>
+    <icosahedronGeometry args={[.004,0]} />
+    <meshBasicMaterial color="#c5f6ff" transparent opacity={.61} depthWrite={false}/>
+  </instancedMesh>;
 }
-function AquaticPlants(){
- const ref=useRef<THREE.InstancedMesh>(null);
- useEffect(()=>{const m=new THREE.Object3D();for(let i=0;i<72;i++){const clump=Math.floor(i/12),j=i%12;const x=clump<3?-.32+clump*.1:.16+(clump-3)*.09;const h=.055+(j%5)*.019;m.position.set(x+Math.sin(j*2.4)*.045,.075+h*.6,.09+Math.cos(j*2.4)*.045);m.rotation.set(.2*Math.cos(j),j*.7,Math.sin(j*2.4)*.5);m.scale.set(.015,h,.008);m.updateMatrix();ref.current!.setMatrixAt(i,m.matrix);ref.current!.setColorAt(i,new THREE.Color(['#426b44','#71944a','#355d47','#8a9c58'][i%4]));}ref.current!.instanceMatrix.needsUpdate=true;if(ref.current!.instanceColor)ref.current!.instanceColor.needsUpdate=true;(ref.current!.material as THREE.Material).needsUpdate=true;},[]);
- return <instancedMesh ref={ref} args={[undefined,undefined,72]}><sphereGeometry args={[1,7,5]}/><meshStandardMaterial color="#28533b" roughness={.85}/></instancedMesh>;
-}
-function Driftwood(){
- const geometries=useMemo(()=>[
- [[-.25,.08,.07],[-.13,.15,.04],[-.06,.3,.02],[.06,.35,.04]],
- [[-.15,.13,.04],[-.02,.16,.01],[.13,.24,.06],[.21,.27,.1]],
- [[-.07,.26,.02],[-.16,.29,0],[-.2,.34,-.01]]
- ].map((points,i)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),12,.013-i*.003,5,false)),[]);
- useEffect(()=>()=>geometries.forEach(g=>g.dispose()),[geometries]);
- return <group>{geometries.map((g,i)=><mesh key={i} geometry={g}><meshStandardMaterial color="#534230" roughness={.95}/></mesh>)}</group>;
-}
-function Fish({index}:{index:number}){
- const ref=useRef<THREE.Group>(null),tail=useRef<THREE.Mesh>(null);
- useFrame(({clock})=>{const t=clock.elapsedTime*.22+index*1.9;if(!ref.current)return;ref.current.position.set(Math.sin(t)*.3,.24+Math.sin(t*.8+index)*.085,Math.cos(t)*.115);ref.current.rotation.y=Math.atan2(-Math.sin(t)*.115,Math.cos(t)*.3)*-1;if(tail.current)tail.current.rotation.y=Math.sin(clock.elapsedTime*5+index)*.25;});
- return <group ref={ref}>
- <mesh userData={independent} scale={[.048,.017,.012]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color={index===1?'#c2b276':'#9aaeb1'} roughness={.35} metalness={.18} emissive="#3e655f" emissiveIntensity={.28}/></mesh>
- <mesh position={[-.051,0,0]} ref={tail} rotation={[0,0,Math.PI/2]}><coneGeometry args={[.021,.035,3]}/><meshStandardMaterial color="#a87550" side={THREE.DoubleSide} roughness={.65}/></mesh>
- <mesh position={[.013,.018,0]} rotation={[0,0,-.3]}><coneGeometry args={[.015,.018,3]}/><meshStandardMaterial color="#a9aba0" transparent opacity={.65} side={THREE.DoubleSide}/></mesh>
- <mesh position={[.032,.004,.011]}><sphereGeometry args={[.003,6,4]}/><meshBasicMaterial color="#161b18"/></mesh>
- </group>;
-}
-export function DeskAquascape({surfaceY}:{surfaceY:number}){
- const life=useRoomLife(),[hover,setHover]=useState(false),light=useRef<THREE.PointLight>(null),strip=useRef<THREE.MeshStandardMaterial>(null),water=useRef<THREE.Mesh>(null),last=useRef(-Infinity);
- const glass=<meshPhysicalMaterial color="#d2e4dc" transparent opacity={hover?.1:.055} roughness={.1} metalness={0} clearcoat={.65} depthWrite={false} side={THREE.DoubleSide}/>;
- useFrame(({clock},dt)=>{const target=life?.aquariumBright?.18:.055;if(light.current)light.current.intensity=THREE.MathUtils.damp(light.current.intensity,target,6,dt);if(strip.current)strip.current.emissiveIntensity=THREE.MathUtils.damp(strip.current.emissiveIntensity,life?.aquariumBright?1.5:.45,6,dt);if(water.current)water.current.position.y=.468+Math.sin(clock.elapsedTime*.7)*.001;});
- return <group name="desk-aquascape" position={[-1.36,surfaceY,-.515]} onPointerDown={e=>e.stopPropagation()} onPointerOver={e=>{e.stopPropagation();if(e.nativeEvent.pointerType!=='touch')setHover(true);}} onPointerOut={()=>setHover(false)} onClick={e=>{e.stopPropagation();if(e.delta>8||!life?.objectsEnabled||performance.now()-last.current<400)return;last.current=performance.now();life.toggleAquarium();}}>
- <mesh position={[0,.014,0]}><boxGeometry args={[.94,.028,.45]}/><meshStandardMaterial color="#252c2a" metalness={.3} roughness={.65}/></mesh>
- <mesh position={[0,.046,0]}><boxGeometry args={[.9,.045,.41]}/><meshStandardMaterial color="#665741" roughness={1}/></mesh>
- <mesh position={[.04,.071,-.07]} rotation={[-Math.PI/2,0,.15]} scale={[1.8,.65,1]}><circleGeometry args={[.17,24]}/><meshStandardMaterial color="#c6ba95" roughness={1}/></mesh>
- {[[-.26,.13,.04,.11],[-.11,.16,.09,.14],[.26,.115,.04,.085],[.09,.09,.12,.055]].map(([x,y,z,r],i)=><RiverStone key={i} position={[x,y,z]} radius={r} index={i}/>)}
- <Driftwood/><AquaticPlants/>{[0,1,2].map(i=><Fish key={i} index={i}/>)}
- <mesh ref={water} position={[0,.468,0]} rotation={[-Math.PI/2,0,0]} renderOrder={2}><planeGeometry args={[.904,.414]}/><meshPhysicalMaterial color="#adc9bb" transparent opacity={.12} roughness={.18} metalness={.2} depthWrite={false} side={THREE.DoubleSide}/></mesh>
- {[-1,1].map(side=><group key={side}><mesh position={[0,.27,side*.218]} renderOrder={3}><boxGeometry args={[.928,.49,.007]}/>{glass}</mesh><mesh position={[side*.461,.27,0]} renderOrder={3}><boxGeometry args={[.007,.49,.432]}/>{glass}</mesh><mesh position={[side*.461,.27,.219]}><boxGeometry args={[.006,.49,.007]}/><meshBasicMaterial color="#c5d5c4" transparent opacity={.38}/></mesh></group>)}
- <mesh position={[0,.526,.055]}><boxGeometry args={[.82,.018,.052]}/><meshStandardMaterial color="#363c37" roughness={.4} metalness={.7}/></mesh>
- <mesh position={[0,.515,.055]} userData={independent}><boxGeometry args={[.76,.004,.038]}/><meshStandardMaterial ref={strip} color="#e4edcf" emissive="#e4edcf" emissiveIntensity={1.5}/></mesh>
- {[-.36,.36].map(x=><mesh key={x} position={[x,.503,.08]}><boxGeometry args={[.012,.044,.013]}/><meshStandardMaterial color="#515c53" metalness={.7} roughness={.35}/></mesh>)}
- <pointLight ref={light} userData={independent} position={[0,.42,.025]} color="#dbe8bc" intensity={.18} distance={1.25} decay={2} castShadow={false}/>
- </group>;
+
+export function DeskAquascape({surfaceY}:{surfaceY:number}) {
+  const life=useRoomLife();
+  const bright=life?.aquariumBright ?? true;
+  const light=useRef<THREE.PointLight>(null);
+  const strip=useRef<THREE.MeshStandardMaterial>(null);
+  const last=useRef(-Infinity);
+  const reef=useMemo(aquariumScenery,[]);
+  const uniforms=useMemo(()=>({time:new THREE.Uniform(0),level:new THREE.Uniform(1)}),[]);
+  // Pass shared uniforms at construction. The declarative uniforms prop
+  // copies their values, which would freeze the water and the night fade.
+  const shaders=useMemo(()=>({
+    bed:{uniforms,vertexShader:reefVertex,fragmentShader:reefFragment},
+    panel:{uniforms,vertexShader:panelVertex,fragmentShader:backingFragment},
+    water:{uniforms,vertexShader:panelVertex,fragmentShader:waterFragment},
+  }),[uniforms]);
+  useEffect(()=>()=>reef.dispose(),[reef]);
+  useFrame(({clock},dt)=>{
+    uniforms.time.value=clock.elapsedTime;
+    const level=uniforms.level.value=THREE.MathUtils.damp(uniforms.level.value,bright?1:0,5,dt);
+    if(light.current)light.current.intensity=.024+level*.16;
+    if(strip.current)strip.current.emissiveIntensity=.28+level*1.65;
+  });
+
+  return <group name="desk-aquascape" position={[AQUARIUM.x,surfaceY,AQUARIUM.z]}
+    onPointerDown={e=>e.stopPropagation()} onPointerOver={e=>e.stopPropagation()}
+    onClick={e=>{
+      e.stopPropagation();
+      if(e.delta>8 || !life?.objectsEnabled || performance.now()-last.current<400)return;
+      last.current=performance.now();
+      if(life.activeHotspot==="aquarium")life.toggleAquarium();
+      else life.focusHotspot("aquarium");
+    }}>
+    <mesh position={[0,.014,0]}><boxGeometry args={[.94,.028,.45]}/><meshStandardMaterial color="#202b2d" metalness={.5} roughness={.43}/></mesh>
+    <mesh position={[0,.25,-.211]}>
+      <planeGeometry args={[.918,.45]}/>
+      <shaderMaterial args={[shaders.panel]}/>
+    </mesh>
+    <mesh position={[0,.257,-.216]}><boxGeometry args={[.921,.468,.007]}/><meshStandardMaterial color="#16292b" roughness={.45}/></mesh>
+    <mesh geometry={reef}>
+      <shaderMaterial args={[shaders.bed]} vertexColors side={THREE.DoubleSide}/>
+    </mesh>
+    <AquariumFish level={uniforms.level}/>
+    <AirPearls/>
+    <mesh position={[0,.468,0]} rotation={[-Math.PI/2,0,0]} renderOrder={2}>
+      <planeGeometry args={[.918,.426]}/>
+      <shaderMaterial args={[shaders.water]} transparent depthWrite={false} side={THREE.DoubleSide}/>
+    </mesh>
+    <mesh position={[0,.264,.216]} renderOrder={3}>
+      <planeGeometry args={[.923,.473]}/>
+      <meshPhysicalMaterial color="#82d4e3" roughness={.12} transparent opacity={.073} clearcoat={.66} depthWrite={false} side={THREE.DoubleSide}/>
+    </mesh>
+    {[-1,1].map(side=><group key={side}>
+      <mesh position={[side*.457,.248,0]} rotation={[0,-side*Math.PI/2,0]}>
+        <planeGeometry args={[.422,.44]}/><shaderMaterial args={[shaders.panel]}/>
+      </mesh>
+      <mesh position={[side*.46,.264,0]} rotation={[0,Math.PI/2,0]} renderOrder={3}>
+        <planeGeometry args={[.43,.473]}/><meshPhysicalMaterial color="#abddea" transparent opacity={.155} roughness={.12} depthWrite={false} side={THREE.DoubleSide}/>
+      </mesh>
+      <mesh position={[side*.46,.264,.215]}><boxGeometry args={[.005,.473,.005]}/><meshStandardMaterial color="#84babb" roughness={.21} metalness={.32}/></mesh>
+      <mesh position={[0,.5,side*.215]}><boxGeometry args={[.926,.004,.006]}/><meshStandardMaterial color="#95c3c8" roughness={.17} metalness={.46}/></mesh>
+      <mesh position={[side*.46,.5,0]}><boxGeometry args={[.005,.004,.43]}/><meshStandardMaterial color="#95c3c8" roughness={.17} metalness={.46}/></mesh>
+      <mesh position={[side*.369,.507,-.095]} rotation={[-.21,0,0]}><boxGeometry args={[.015,.014,.227]}/><meshStandardMaterial color="#253134" roughness={.34} metalness={.65}/></mesh>
+    </group>)}
+    <mesh position={[0,.467,.214]}><boxGeometry args={[.916,.0025,.003]}/><meshBasicMaterial color="#9ee8e1" transparent opacity={.65} depthWrite={false}/></mesh>
+    <mesh position={[0,.535,.013]}><boxGeometry args={[.82,.018,.059]}/><meshStandardMaterial color="#243236" roughness={.4} metalness={.65}/></mesh>
+    <mesh userData={independent} position={[0,.525,.013]}><boxGeometry args={[.795,.004,.051]}/><meshStandardMaterial ref={strip} color="#c1eeed" emissive="#acfbff"/></mesh>
+    <pointLight ref={light} userData={independent} position={[0,.37,.196]} color="#70f7ff" distance={1.1} decay={2}/>
+  </group>;
 }

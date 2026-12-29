@@ -30,12 +30,12 @@ export const ROOM_LAYOUT = {
     yaw: 1.15,
   },
   gallery: {
-    position: [-3.8, 2.5, -halfDepth + ROOM.wall / 2 + .025] as [number, number, number],
-    scale: .62,
+    position: [-4.22, 2.54, -halfDepth + ROOM.wall / 2 + .025] as [number, number, number],
+    scale: .55,
   },
   digital: {
-    position: [2.45, 2.2, -halfDepth + ROOM.wall / 2 + .025] as [number, number, number],
-    scale: .65,
+    position: [4.12, 2.7, -halfDepth + ROOM.wall / 2 + .025] as [number, number, number],
+    scale: .48,
   },
   travel: {
     position: [halfWidth - ROOM.wall / 2 - .015, 2.15, -2.08] as [number, number, number],

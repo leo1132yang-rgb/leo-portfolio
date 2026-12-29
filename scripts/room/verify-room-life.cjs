@@ -57,12 +57,13 @@ async function run(width){
  await invoke(()=>interaction.focusHotspot('journey'));await frame();assert.equal(interaction.interactionState,'FOCUSED');await invoke(esc);free();
  const modules=[{type:'childhood'},{type:'world'},{type:'desk',selection:{id:'camera',center:[0,1.7,0],size:[.3,.2,.2]}},{type:'photo',id:'existing-photo'}];
  for(let round=0;round<3;round++)for(const content of modules){
+  const origin=pose();
   await invoke(()=>interaction.openContent(content));await frame();assert.equal(interaction.interactionState,'CONTENT_OPEN');assert.equal(orbit.enabled,false);await invoke(()=>interaction.interactLivingShelf('vinyl'));assert.equal(vinylIntent,true);
-  const before=pose();await invoke(round%2?esc:()=>interaction.returnToExplore());free();await frame();assert(equalPose(before,pose()),content.type+' close moved camera');
-  await invoke(()=>orbit.rotate(-.08,0,false));await frame();assert(!equalPose(before,pose()),content.type+' cannot rotate after close');
+  const before=pose();await invoke(round%2?esc:()=>interaction.returnToExplore());assert(equalPose(before,pose()),'close snapped');await frame();free();assert(equalPose(origin,pose()),content.type+' did not restore the pre-inspection view');
+  await invoke(()=>orbit.rotate(-.08,0,false));await frame();assert(!equalPose(origin,pose()),content.type+' cannot rotate after close');
  }
  // Close a desk transition before it settles: no jump to its queued destination.
- await invoke(()=>interaction.openContent(modules[2]));await frame(8);const mid=pose();await invoke(()=>interaction.returnToExplore());await frame();free();assert(equalPose(mid,pose()),'mid-desk close snapped');
+ const start=pose();await invoke(()=>interaction.openContent(modules[2]));await frame(8);const mid=pose();await invoke(()=>interaction.returnToExplore());assert(equalPose(mid,pose()),'mid-desk close snapped');await frame();free();assert(equalPose(start,pose()),'mid-desk close did not recover');
  // Late focus completions must not reopen a module or replace its state.
  await invoke(()=>interaction.focusHotspot('journey'));await frame(5);await invoke(()=>interaction.openContent({type:'world'}));await frame();assert.equal(interaction.content.type,'world');await invoke(esc);await frame();free();
  await invoke(()=>interaction.focusHotspot('gallery'));await frame();await invoke(()=>interaction.cancelBackground());free();

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LeoRoomFocusId } from "@/data/leoRoomCamera";
+import type { CollectionFigure } from "@/data/leoRoomCollection";
 import { CENTRAL_WORKSPACE } from "@/data/leoRoomWorkspace";
 import { ROOM_LIFE } from "@/data/leoRoomLife";
 import type { DeskSelection } from "@/data/deskItems";
@@ -19,7 +20,7 @@ export type RoomCameraSnapshot = {
 };
 export type RoomCameraDriver = {
   snapshot: () => RoomCameraSnapshot;
-  focus: (id: LeoRoomFocusId, selection?: DeskSelection) => Promise<void>;
+  focus: (id: LeoRoomFocusId, selection?: DeskSelection, figure?: CollectionFigure) => Promise<void>;
   restore: (snapshot: RoomCameraSnapshot) => Promise<void>;
   reset: () => Promise<void>;
   unlock: () => void;
@@ -28,16 +29,20 @@ export type RoomCameraDriver = {
   stand: () => Promise<void>;
 };
 export type LivingShelfItem = "lamp" | "vinyl" | "drawer" | "book" | "plant";
-type Model = { interactionState: RoomInteractionState; activeHotspot: LeoRoomFocusId | null; content: RoomContent | null; photoWallReady?: boolean };
+type Model = { interactionState: RoomInteractionState; activeHotspot: LeoRoomFocusId | null; content: RoomContent | null; figure?: CollectionFigure; photoWallReady?: boolean; deskReady?: boolean };
 const FREE: Model = { interactionState: "FREE_EXPLORE", activeHotspot: null, content: null };
 
 export function useRoomInteractionController() {
   const [model, setModel] = useState<Model>(FREE);
+  const walkInput = useRef({ x: 0, forward: 0 });
   const current = useRef(model);
   const [life, setLife] = useState({ lightingMode: "ROOM_LIGHT_ON" as "ROOM_LIGHT_ON" | "ROOM_LIGHT_OFF", lightingBusy: false, chairX: CENTRAL_WORKSPACE.chair.position[0] as number, chairDragging: false, aquariumBright:true, microHint: null as "lamp" | "chair" | "seat" | null });
   const [shelf, setShelf] = useState({ shelfLampOn: true, drawerOpen: false, readingBook: false, plantTouch: 0, activeLivingShelfItem: null as LivingShelfItem | null });
-  const transientDismiss=useRef<(()=>boolean)|null>(null);
-  const registerTransientDismiss=useCallback((dismiss:()=>boolean)=>{transientDismiss.current=dismiss;return()=>{if(transientDismiss.current===dismiss)transientDismiss.current=null;};},[]);
+  const transientDismiss = useRef(new Set<() => boolean>());
+  const registerTransientDismiss = useCallback((dismiss: () => boolean) => {
+    transientDismiss.current.add(dismiss);
+    return () => { transientDismiss.current.delete(dismiss); };
+  }, []);
   const vinylAction = useRef<(() => void) | null>(null);
   const registerVinylAction = useCallback((action: () => void) => { vinylAction.current=action; return () => { if(vinylAction.current===action)vinylAction.current=null; }; }, []);
   const shelfRef = useRef(shelf);
@@ -67,13 +72,13 @@ export function useRoomInteractionController() {
     }
   }, []);
 
-  const focusHotspot = useCallback((id: LeoRoomFocusId) => {
+  const focusHotspot = useCallback((id: LeoRoomFocusId, figure?: CollectionFigure) => {
     if (!driver.current || current.current.content || seatActive() || lifeRef.current.chairDragging) return;
-    capture();
+    if (!figure && id !== current.current.activeHotspot) capture();
     const token = ++generation.current;
-    publish({ interactionState: "FOCUSING", activeHotspot: id, content: null });
-    void driver.current.focus(id).then(() => {
-      if (generation.current === token) publish({ interactionState: "FOCUSED", activeHotspot: id, content: null });
+    publish({ interactionState: "FOCUSING", activeHotspot: id, content: null, figure });
+    void driver.current.focus(id, undefined, figure).then(() => {
+      if (generation.current === token) publish({ interactionState: "FOCUSED", activeHotspot: id, content: null, figure });
     }).catch(() => {
       if (generation.current === token) { driver.current?.unlock(); publish(FREE); }
     });
@@ -84,11 +89,15 @@ export function useRoomInteractionController() {
     updateLife({ microHint: null });
     const id = content.type === "world" ? "travel" : content.type === "childhood" ? "journey" : content.type === "photo" ? "gallery" : "desk";
     const token = ++generation.current;
-    if (current.current.interactionState === "FREE_EXPLORE") capture();
+    if (content.type === "desk" || current.current.interactionState === "FREE_EXPLORE") capture();
     driver.current.unlock(); // stop any unfinished hotspot transition before opening
     publish({ interactionState: "CONTENT_OPEN", activeHotspot: id, content });
     if (content.type === "desk") {
-      void driver.current.focus("desk", content.selection).catch(() => {
+      void driver.current.focus("desk", content.selection).then(() => {
+        if (generation.current === token && content.selection.id === "central-monitor") {
+          publish({ ...current.current, deskReady: true });
+        }
+      }).catch(() => {
         if (generation.current === token) { driver.current?.unlock(); publish(FREE); }
       });
     }
@@ -118,25 +127,42 @@ export function useRoomInteractionController() {
   }, [seatActive, updateLife]);
   const showMicroHint = useCallback((microHint: typeof life.microHint) => { if (!seatActive() && !current.current.content) updateLife({ microHint }); }, [seatActive, updateLife]);
 
+  const restoreView = useCallback((snapshot?: RoomCameraSnapshot) => {
+    const camera = driver.current;
+    if (!camera) return;
+    const token = ++generation.current;
+    publish({ interactionState: "RESTORING", activeHotspot: null, content: null });
+    const finish = () => {
+      if (generation.current !== token) return;
+      camera.unlock();
+      publish(FREE);
+    };
+    void (snapshot ? camera.restore(snapshot) : camera.reset()).then(finish, finish);
+  }, [publish]);
+
   const returnToExplore = useCallback(() => {
     if (seatActive()) { standUp(); return; }
+    if (current.current.figure) { focusHotspot("collection"); return; }
     endChairDrag(); updateLife({ microHint: null });
-    // Dismissal immediately cancels focus transitions and releases the camera.
-    ++generation.current;
+    // A close-up can put the eye over the tabletop. Resume at the pose the
+    // visitor chose, including their zoom, before re-enabling walking.
+    const previous = previousCameraSnapshot.current;
     previousCameraSnapshot.current = null;
+    if ((current.current.content?.type === "desk" || current.current.activeHotspot === "aquarium") && previous && driver.current) {
+      restoreView(previous);
+      return;
+    }
+    ++generation.current;
     driver.current?.unlock();
     // Photo activation survives dismissal, independently of the released focus lock.
     publish({ ...FREE, photoWallReady: current.current.content?.type === "photo" || current.current.photoWallReady });
-  }, [publish, seatActive, standUp, endChairDrag, updateLife]);
+  }, [publish, restoreView, seatActive, standUp, endChairDrag, updateLife, focusHotspot]);
 
   const resetView = useCallback(() => {
     if (!driver.current || current.current.content || seatActive() || lifeRef.current.chairDragging) return;
-    const token = ++generation.current;
-    publish({ interactionState: "RESTORING", activeHotspot: null, content: null });
-    void driver.current.reset().then(() => {
-      if (generation.current === token) { driver.current?.unlock(); publish(FREE); }
-    }).catch(() => { if (generation.current === token) { driver.current?.unlock(); publish(FREE); } });
-  }, [publish]);
+    previousCameraSnapshot.current = null;
+    restoreView();
+  }, [restoreView, seatActive]);
 
   const takeCameraControl = useCallback(() => {
     if (current.current.content || seatActive() || lifeRef.current.chairDragging || current.current.interactionState === "FREE_EXPLORE" || current.current.interactionState === "FOCUSED") return;
@@ -170,13 +196,20 @@ export function useRoomInteractionController() {
 
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
+      // The childhood game has its own map, pause and reader layers.
+      if (current.current.content?.type === "childhood" && typeof document !== "undefined" && document.querySelector("[data-childhood-game]")) return;
       if (event.type === "keydown" && event.code === "KeyE" && !event.repeat && !current.current.content) {
         if (shelfRef.current.activeLivingShelfItem) { interactLivingShelf(shelfRef.current.activeLivingShelfItem); return; }
         if (lifeRef.current.microHint === "lamp") toggleLighting();
         if (lifeRef.current.microHint === "seat") sitDown();
       }
       if (event.key !== "Escape" && event.key !== "Esc" && event.code !== "Escape") return;
-      if(event.type==='keydown' && !event.repeat && !current.current.content && !seatActive() && transientDismiss.current?.()){event.preventDefault();event.stopImmediatePropagation();return;}
+      if (event.type === "keydown" && !event.repeat && !current.current.content && !seatActive() &&
+          Array.from(transientDismiss.current).reverse().some(dismiss => dismiss())) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if(event.type==='keydown' && !event.repeat && !current.current.content && !seatActive() && (shelfRef.current.readingBook || shelfRef.current.drawerOpen)) {
         event.preventDefault(); event.stopImmediatePropagation(); updateShelf({readingBook:false,drawerOpen:false}); returnToExplore(); return;
       }
@@ -190,7 +223,7 @@ export function useRoomInteractionController() {
     return () => { ++generation.current; window.removeEventListener("keydown", escape, true); window.removeEventListener("keyup", escape, true); };
   }, [returnToExplore, toggleLighting, sitDown, interactLivingShelf, seatActive, updateShelf]);
 
-  return { ...model, ...life, ...shelf, registerTransientDismiss, registerVinylAction, interactLivingShelf, selectLivingShelfItem, seatActive: seatActive(), contentOpen: !!model.content, controlsEnabled: !model.content && !seatActive() && !life.chairDragging, objectsEnabled: !model.content && !seatActive() && !life.chairDragging,
+  return { ...model, ...life, ...shelf, walkInput, registerTransientDismiss, registerVinylAction, interactLivingShelf, selectLivingShelfItem, seatActive: seatActive(), contentOpen: !!model.content, controlsEnabled: !model.content && !seatActive() && !life.chairDragging, objectsEnabled: !model.content && !seatActive() && !life.chairDragging,
     toggleAquarium, toggleLighting, beginChairDrag, endChairDrag, moveChair, showMicroHint, sitDown, standUp, focusTarget: model.activeHotspot, previousCameraSnapshot,
     photoLightboxEnabled: !model.content && ((model.activeHotspot === "gallery" && model.interactionState === "FOCUSED") || (model.interactionState === "FREE_EXPLORE" && !!model.photoWallReady)),
     closePhotoLightbox: returnToExplore,

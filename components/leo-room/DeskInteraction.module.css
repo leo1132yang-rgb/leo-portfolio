@@ -7,3 +7,9 @@
 @keyframes detailIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media(max-width:767px){.detail{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));left:16px;right:16px;width:auto;max-height:37dvh;overflow:auto;transform:none;padding:18px 20px;padding-bottom:max(18px,env(safe-area-inset-bottom))}.detail h2{margin:12px 0 8px;font-size:21px}.body{font-size:13px;line-height:1.7}.cta{margin-top:12px}.foot{margin-top:9px}.eyebrow span{display:none}}
 @media(prefers-reduced-motion:reduce){.hover,.detail{animation:none}}
+@media(orientation:landscape) and (max-height:600px){
+  .detail[data-item="central-monitor"]{display:flex;align-items:center;gap:20px;left:max(12px,env(safe-area-inset-left));right:165px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:390px;min-height:56px;padding:5px 56px 5px 16px}
+  .detail[data-item="central-monitor"] :is(.eyebrow,.body,.foot){display:none}
+  .detail[data-item="central-monitor"] h2{font-size:15px;margin:0}
+  .detail[data-item="central-monitor"] .cta{margin:0 0 0 auto;gap:6px;border:0}
+}

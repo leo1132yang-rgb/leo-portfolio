@@ -6,6 +6,7 @@ export const DESK_PROP_SCALE = 2;
 const deskWidth = 4.81;
 const deskDepth = 1.52;
 const deskHeight = .798;
+export const AQUARIUM = { x: -1.36, z: -.515 } as const;
 
 export const CENTRAL_WORKSPACE = {
   position: ROOM_LAYOUT.rug.position,
@@ -25,13 +26,13 @@ export const CENTRAL_WORKSPACE = {
     z: -.08,
   },
   chair: {
-    position: [deskWidth * .17, 0, deskDepth * .93] as [number, number, number],
-    seatY: deskHeight * .59,
+    position: [deskWidth * .285, 0, deskDepth * .93] as [number, number, number],
+    seatY: .622,
     width: deskWidth * .22,
   },
   deskCamera: {
-    position: [2.9, 2.75, 4.45] as [number, number, number],
-    target: [0, deskHeight + .26, ROOM_LAYOUT.rug.position[2] + .28] as [number, number, number],
+    position: [-1.52, 2.39, 4.27] as [number, number, number],
+    target: [0, 1.21, ROOM_LAYOUT.rug.position[2] - .14] as [number, number, number],
     azimuth: [.2, 1.05] as [number, number],
   },
 } as const;

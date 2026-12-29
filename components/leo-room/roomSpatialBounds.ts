@@ -17,7 +17,7 @@ const inside=(p:Point,b:Bounds)=>p.x>b.min.x&&p.x<b.max.x&&p.y>b.min.y&&p.y<b.ma
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 /** Simple camera-volume guard, independent of decorative mesh density. */
 export function constrainRoomCamera(p:Point, chairX:number):Point {
-  const next={x:clamp(p.x,-ROOM.width/2+.32,ROOM.width/2-.32),y:clamp(p.y,.38,16),z:clamp(p.z,-ROOM.depth/2+.36,38)};
+  const next={x:clamp(p.x,-ROOM.width/2+.32,ROOM.width/2-.32),y:clamp(p.y,.38,ROOM.height-.27),z:clamp(p.z,-ROOM.depth/2+.36,ROOM.depth/2-.36)};
   const obstacles=[...roomCameraObstacles,box(chairX, .83,ROOM_LAYOUT.rug.position[2]+CENTRAL_WORKSPACE.chair.position[2],1.12,1.5,1.0)];
   for(const b of obstacles){
     if(!inside(next,b))continue;
@@ -40,4 +40,51 @@ export function sweepRoomCamera(from:Point,to:Point,chairX:number):Point {
     safe=p;
   }
   return end;
+}
+
+// A walking visitor has shoulders and legs. A detail camera can pass above
+// furniture, so use the floor footprints only for first-person movement.
+type Footprint = readonly [x: number, z: number, halfWidth: number, halfDepth: number];
+const footprints: Footprint[] = [
+  [0, ROOM_LAYOUT.rug.position[2], CENTRAL_WORKSPACE.desk.width / 2, CENTRAL_WORKSPACE.desk.depth / 2],
+  [1.83, .02, .58, .38], // GLB return extends behind the right edge
+  [ROOM_COLLECTION.position[0], ROOM_COLLECTION.position[2], ROOM_COLLECTION.width / 2, ROOM_COLLECTION.depth / 2],
+  [ROOM_FURNITURE.bookshelf[0], ROOM_FURNITURE.bookshelf[2], .77, .36],
+  [ROOM_FURNITURE.livingShelf[0], ROOM_FURNITURE.livingShelf[2], 2.08, .36],
+  [6, .35, .88, .84], [5.15, 1.68, .52, .52], [6.82, -.09, .22, .22],
+  [-6.55, -4.3, .34, .34], [-7, 4.02, .34, .76], [7.05, 3.9, .34, .34],
+  [0, 4.78, 3.04, .31], // window bench
+];
+const pad = .27;
+const screen = ROOM_LAYOUT.journey;
+const sin = Math.sin(screen.yaw), cos = Math.cos(screen.yaw);
+
+export function walkRoom(position: Point, dx: number, dz: number, chairX: number) {
+  const chairZ = ROOM_LAYOUT.rug.position[2] + CENTRAL_WORKSPACE.chair.position[2];
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .1));
+  let { x, z } = position;
+  // Resolve each axis independently so a diagonal step slides along the wall.
+  for (let i = 0; i < steps; i++) {
+    x += dx / steps;
+    z += dz / steps;
+    const pushOut = (cx: number, cz: number, w: number, d: number) => {
+      const a = x - cx, b = z - cz;
+      const px = w + pad - Math.abs(a), pz = d + pad - Math.abs(b);
+      if (px <= 0 || pz <= 0) return;
+      if (px < pz) x += (a < 0 ? -px : px);
+      else z += (b < 0 ? -pz : pz);
+    };
+    for (const rect of footprints) pushOut(...rect);
+    pushOut(chairX, chairZ, .53, .46);
+    // Keep the visitor on the visible side of the angled childhood display.
+    const rx = x - screen.position[0], rz = z - screen.position[2];
+    const normal = rx * sin + rz * cos;
+    if (Math.abs(rx * cos - rz * sin) < 2.65 && normal < .42) {
+      x += sin * (.42 - normal);
+      z += cos * (.42 - normal);
+    }
+    x = clamp(x, -ROOM.width / 2 + .54, ROOM.width / 2 - .54);
+    z = clamp(z, -ROOM.depth / 2 + .54, ROOM.depth / 2 - .54);
+  }
+  return { x, z };
 }

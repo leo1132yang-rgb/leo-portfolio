@@ -19,6 +19,54 @@ function usePrintedTexture(draw: (ctx: CanvasRenderingContext2D) => void, width 
   return texture;
 }
 
+// Bake contact darkening into a single transparent layer in desk coordinates.
+// It includes the return behind the right edge and never intercepts a tap.
+const desk = CENTRAL_WORKSPACE.desk;
+const rear = .7448;
+const drawContacts = (c: CanvasRenderingContext2D) => {
+  c.scale(1536 / desk.width, 720 / (desk.depth + rear));
+  c.translate(desk.width / 2, desk.depth / 2 + rear);
+  c.beginPath();
+  c.rect(-desk.width / 2 + .02, -desk.depth / 2 + .02, desk.width - .04, desk.depth - .04);
+  c.rect(desk.width / 2 - desk.wingWidth + .02, -desk.depth / 2 - rear + .02, desk.wingWidth - .04, rear + .03);
+  c.clip();
+  const shade = (x: number, z: number, w: number, d: number, opacity: number, rotation = 0) => {
+    c.save();
+    c.translate(x, z);
+    c.rotate(rotation);
+    c.scale(w, d);
+    const falloff = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    falloff.addColorStop(0, "#1a0c06");
+    falloff.addColorStop(.53, "#1a0c0699");
+    falloff.addColorStop(1, "#1a0c0600");
+    c.fillStyle = falloff;
+    c.globalAlpha = opacity;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  };
+  shade(0, -.46, .85, .45, .69);
+  shade(-.11, -.46, .32, .22, .85);
+  for (const x of [-.442, .442]) shade(x, -.51, .095, .255, .87);
+  shade(-1.36, -.51, .78, .44, .85);
+  shade(1.46, -.85, .39, .34, .88);
+  shade(.94, -.28, .14, .117, .78);
+  shade(-2.12, -.59, .25, .23, .72);
+  shade(2.22, -1.33, .26, .25, .67);
+  shade(-1.38, .39, .16, .22, .8);
+  shade(-.98, .37, .27, .34, .77, .13);
+  shade(1.28, .35, .07, .25, .64, -.1);
+  shade(1.94, -.02, .29, .21, .86, .3);
+  shade(-.08, .35, 1.02, .51, .52);
+};
+
+export function DeskContactShadows({ surfaceY }: { surfaceY: number }) {
+  const map = usePrintedTexture(drawContacts, 1536, 720);
+  return <mesh position={[0, surfaceY + .0018, -rear / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null} userData={{ independentPractical: true }}>
+    <planeGeometry args={[desk.width, desk.depth + rear]} />
+    <meshBasicMaterial map={map} transparent depthWrite={false} toneMapped={false} />
+  </mesh>;
+}
+
 const printCamera = (ctx: CanvasRenderingContext2D) => {
   ctx.fillStyle = "#d8d9d3";
   ctx.font = "bold 62px Arial";
@@ -83,12 +131,12 @@ const keyboardKeys=keyRows.flatMap((row,r)=>{
   return entries.map(key=>{const x=offset+key.w*unit/2;offset+=key.w*unit;return {...key,x,z:-.40+r*.158,width:key.w*unit-.01,row:r};});
 });
 const printKeys = (ctx: CanvasRenderingContext2D) => {
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='9px Arial';
-  keyboardKeys.forEach(key=>{ctx.fillStyle=key.label==='ESC'||key.row===0?'#e8e2d3':'#3b4039';if(key.label!=='SPACE')ctx.fillText(key.label,(key.x+.5)*512,(key.z+.5)*256);});
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 19px Arial';
+  keyboardKeys.forEach(key=>{ctx.fillStyle=key.label==='ESC'||key.row===0?'#e8e2d3':'#3b4039';if(key.label!=='SPACE')ctx.fillText(key.label,(key.x+.5)*1024,(key.z+.5)*512);});
 };
 export function Keycaps() {
   const ref=useRef<THREE.InstancedMesh>(null);
-  const texture=usePrintedTexture(printKeys);
+  const texture=usePrintedTexture(printKeys,1024,512);
   const { keyboard:k }=DESK_OBJECT_DIMENSIONS;
   const geometry=useMemo(()=>{
     // Bevel rings preserve a soft keycap silhouette without subdividing flat faces.
@@ -101,12 +149,44 @@ export function Keycaps() {
   },[]);
   useEffect(()=>()=>geometry.dispose(),[geometry]);
   useLayoutEffect(()=>{
-    const dummy=new THREE.Object3D();keyboardKeys.forEach((key,i)=>{dummy.position.set(key.x*k.width,k.height*.58,key.z*k.depth);dummy.scale.set(key.width*k.width,.006,k.depth*.135);dummy.updateMatrix();ref.current!.setMatrixAt(i,dummy.matrix);ref.current!.setColorAt(i,new THREE.Color(key.label==='ESC'?'#987454':key.row===0?'#555e52':key.label.length>1?'#a6aaa0':'#d2d0c2'));});ref.current!.instanceMatrix.needsUpdate=true;if(ref.current!.instanceColor)ref.current!.instanceColor.needsUpdate=true;
+    const dummy=new THREE.Object3D();keyboardKeys.forEach((key,i)=>{dummy.position.set(key.x*k.width,k.height*.71,key.z*k.depth);dummy.scale.set(key.width*k.width,.009,k.depth*.135);dummy.updateMatrix();ref.current!.setMatrixAt(i,dummy.matrix);ref.current!.setColorAt(i,new THREE.Color(key.label==='ESC'?'#d77d3e':key.row===0?'#384342':key.label.length>1?'#818c86':'#ddd8c5'));});ref.current!.instanceMatrix.needsUpdate=true;if(ref.current!.instanceColor)ref.current!.instanceColor.needsUpdate=true;
   },[k]);
   return <>
     <instancedMesh ref={ref} args={[geometry,undefined,keyboardKeys.length]} castShadow><meshStandardMaterial roughness={.72} /></instancedMesh>
-    <mesh position={[0,k.height*.58+.0031,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[k.width,k.depth]} /><meshBasicMaterial map={texture} transparent depthWrite={false} opacity={.9} /></mesh>
+    <mesh position={[0,k.height*.71+.00465,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[k.width,k.depth]} /><meshBasicMaterial map={texture} transparent depthWrite={false} opacity={.9} /></mesh>
   </>;
+}
+
+export function StudioMouse() {
+  const { width, length, height } = DESK_OBJECT_DIMENSIONS.mouse;
+  const shell = useMemo(() => {
+    const geometry = new THREE.SphereGeometry(1, 36, 22);
+    const p = geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      // Flatter nose, raised palm rest and a level bottom on the felt.
+      const top = y * (.77 + .21 * z) + .16 + .08 * z;
+      p.setXYZ(i, x * width * .5 * (1 + .085 * z),
+        (y >= 0 ? top : Math.max(-.74, y * 1.8 + .16 + .08 * z)) * height * .5,
+        z * length * .5);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }, [width, length, height]);
+  useEffect(() => () => shell.dispose(), [shell]);
+  return <group>
+    <mesh position={[0,-height * .424,0]} scale={[width * .456, height * .152, length * .461]} castShadow>
+      <cylinderGeometry args={[1,.92,1,36]} /><meshStandardMaterial color="#303333" roughness={.5} />
+    </mesh>
+    <mesh geometry={shell} castShadow receiveShadow><meshStandardMaterial color="#babcb8" roughness={.52} /></mesh>
+    <Cable points={[[0,.002,-.06],[0,.007,-.055],[0,.0107,-.045],[0,.0147,-.029],[0,.0182,-.008],[0,.0189,0]]} radius={.00055} color="#464a46" />
+    <mesh position={[0,.0144,-.022]} rotation={[0,0,Math.PI/2]}>
+      <cylinderGeometry args={[.008,.008,.0065,24]} /><meshStandardMaterial color="#474c4b" roughness={.78} />
+    </mesh>
+    <mesh position={[0,.0144,-.022]} rotation={[0,0,Math.PI/2]}>
+      <cylinderGeometry args={[.0082,.0082,.0018,24]} /><meshStandardMaterial color="#aeafac" roughness={.36} metalness={.66} />
+    </mesh>
+  </group>;
 }
 
 const printWatch=(ctx:CanvasRenderingContext2D)=>{

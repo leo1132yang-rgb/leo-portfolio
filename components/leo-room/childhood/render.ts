@@ -8,6 +8,8 @@ import { drawPlaceBackground, drawWayfinding, drawWoodSign } from './placeRender
 
 export type Art = Record<"countryside" | "town" | "interiors" | "characters" | "father-memory" | "props" | "reservoir" | "nature-places" | "outskirts" | "town-block" | "market-block" | "arcade-room" | "heng-room" | "gandong-room" | "grandpa-kitchen", HTMLImageElement>;
 const isOutdoor = (scene: SceneId) => !!scenes[scene].outdoor;
+// The three shop interiors scroll horizontally, but use close-up perspective.
+const figureScale = (scene: SceneId) => scene === "heng" ? 2.25 : scene === "arcade" || scene === "gandong" ? 2 : isOutdoor(scene) ? 1 : 2;
 const actorIndex: Record<Actor, number> = { leo: 0, father: 6, grandfather: 7, grandmother: 8, friend: 9, friend2: 10, dog: 11 };
 const actorHeight: Record<Actor, number> = { leo: 66, father: 88, grandfather: 83, grandmother: 77, friend: 63, friend2: 64, dog: 33 };
 const noise = (n: number) => { const k = Math.sin(n * 127.1 + 311.7) * 43758.5453; return k - Math.floor(k); };
@@ -18,12 +20,68 @@ function rect(c: CanvasRenderingContext2D, color: string, x: number, y: number, 
 function text(c: CanvasRenderingContext2D, value: string, x: number, y: number, size = 16, color = "#f6e8c5") {
   c.font = `600 ${size}px "Microsoft YaHei", monospace`; c.fillStyle = color; c.textAlign = "center"; c.fillText(value, Math.round(x), Math.round(y));
 }
+// The shop portrait uses a frontal stance, with his arms resting behind his back.
+// Keep a small raster of the costume so redrawing a walk frame is one blit.
+let suitPortrait: HTMLCanvasElement | undefined;
+function fatherInSuit() {
+  if (suitPortrait) return suitPortrait;
+  const sprite = document.createElement("canvas");
+  sprite.width=80;
+  sprite.height=200;
+  const c=sprite.getContext("2d")!;
+  c.scale(2,2);
+  const ink="#201c27";
+  function shape(fill:string,d:string,stroke?:string,w=0.6) {
+    const path=new Path2D(d);
+    c.fillStyle=fill;c.fill(path);
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path);}
+  }
+  // Black leather shoes and high, pleated trousers.
+  shape("#201d27","M9 93H19L21 98 20 100H8L7 98ZM21 92H30L31 94 36 96 37 98 35 99H22L20 98Z");
+  shape("#5f5862","M9 96L14 95 18 97H9ZM26 94L33 96 28 96ZM31 96H35L36 97H30Z");
+  shape("#353746","M10 44H31L33 66 30 81 31 85 29 92 31 95 26 96 20 95 19 80 18 77 17 69 16 81 19 88 18 91 20 94 15 96 8 94 9 89 8 84 9 71 7 65Z",ink,1);
+  shape("#505468","M12 48H16L17 60 14 79 16 86 12 85 16 89 11 91 10 75 9 63ZM24 49L30 51 31 67 27 79 29 81 23 93 21 89 22 70Z");
+  shape("#686a7b","M26 52L29 55 29 68 24 78 26 65ZM12 54L14 59 12 72ZM11 90L17 92 10 93ZM21 92L29 90 27 93Z");
+  shape("#282737","M20 47L21 58 23 59 21 77 20 88 18 78 17 68 18 58ZM28 84L23 87 24 84ZM25 49L23 60 23 50Z");
+  // Blue shirt, belt, brushed brass buckle.
+  shape("#334d72","M12 21L23 19 30 26 28 47 10 46Z",ink);
+  shape("#486690","M18 28L22 31 22 43 17 42 21 44 14 45 16 34ZM23 29L27 25 26 37 24 39Z");
+  shape("#1f1b24","M10 45L30 45V49L10 48Z");
+  rect(c,"#cda770",20,45,5,4);rect(c,ink,21,46,3,2);
+  for(const y of [32,37,42])rect(c,"#c19879",22,y,1,1);
+  // Sleeves angle in towards the waist behind the open blazer.
+  shape("#575e76","M13 22L4 25Q2 27 2 36L1 45 3 51 9 57H32L38 47 37 32 35 25 28 22Z",ink,1);
+  shape("#85899b","M5 25L3 32 2 44 6 48 4 44 7 41 7 31ZM34 25L37 40 34 44 35 40Z");
+  shape("#363949","M6 32L8 38 8 57 3 49 6 50 4 46 6 47ZM34 32L35 48 32 53Z");
+  shape("#777e98","M15 20L5 25 8 41 6 58 10 60 14 59 18 46 18 29ZM26 20L35 25 33 43 34 58 30 59 27 51 27 32Z",ink,0.9);
+  shape("#4d546b","M7 29L11 44 10 54 14 53 12 58 7 57 8 42ZM32 32L32 49 34 57 30 59 28 49ZM16 40L12 55 14 53Z");
+  shape("#9da3b6","M5 25L12 22 8 29 8 34ZM27 22L34 25 32 27Z");
+  shape("#9298ab","M15 20L10 27 14 28 11 30 18 43 18 35ZM26 20L31 26 29 27 31 29 27 40Z","#424458");
+  shape("#a0a3b4","M8 48L14 49 13 51 8 50ZM29 35L33 34 33 35 29 36Z","#45475d",.4);
+  rect(c,ink,15,47,1,1);rect(c,ink,14,52,1,1);
+  // Open collar, short side part and a slight turn towards the child.
+  shape("#c57b55","M16 14H25L26 22 22 28 16 23Z",ink);
+  shape("#8e4836","M16 17L25 18 25 22 22 24 17 23Z");
+  shape("#243653","M15 20L22 27 18 25 17 30ZM26 20L22 27 25 25 27 28Z",ink);
+  shape("#d99161","M12 6Q14 1 23 2L30 5 31 15 29 19 25 22 20 21 15 18 12 15Z","#462c2c",.9);
+  shape("#f2b779","M18 7L27 5 29 7 30 14 28 18 26 20 22 20 20 17 18 17 17 14Z");
+  shape("#ca774a","M18 11L23 10 24 12 21 12ZM27 11L30 10 30 12 28 12ZM25 12L27 15 24 15ZM18 15L21 14 22 16 20 16Z");
+  shape("#171823","M12 14L10 10 10 6 12 3 16 1 22 0 27 1 30 3 31 6 31 10 28 6 24 5 18 6 16 9 16 14Z",ink);
+  shape("#37313a","M11 8L13 4 17 2 24 1 27 3 22 2 16 4ZM15 7L19 4 25 4Z");
+  shape("#de9263","M15 13Q11 9 12 14Q13 17 16 16","#793d32");
+  shape("#402329","M18 10L20 9 24 10 24 11 20 10ZM26 10L29 9 30 10 26 11ZM22 17L28 17 26 18 23 18Z");
+  rect(c,ink,21,12,2,1);rect(c,ink,28,12,2,1);
+  suitPortrait=sprite;
+  return sprite;
+}
+
 function actor(c: CanvasRenderingContext2D, art: Art, who: Actor, x: number, feet: number, facing = 1, pose = 0, alpha = 1, scale = 1) {
   const b = spriteBounds[who === "leo" ? pose : actorIndex[who]];
   const h = actorHeight[who] * scale * (who === "leo" && pose === 4 ? .66 : 1), w = b.w / b.h * h;
   c.save(); c.globalAlpha = alpha;
   c.translate(Math.round(x), Math.round(feet)); c.scale(facing, 1);
-  c.drawImage(art.characters, b.x, b.y, b.w, b.h, -w / 2, -h, w, h);
+  if (who === "father" && pose === 1) c.drawImage(fatherInSuit(), -h * .2, -h, h * .4, h);
+  else c.drawImage(art.characters, b.x, b.y, b.w, b.h, -w / 2, -h, w, h);
   c.restore();
 }
 function prop(c: CanvasRenderingContext2D, art: Art, index: number, x: number, bottom: number, width: number, height?: number) {
@@ -31,7 +89,7 @@ function prop(c: CanvasRenderingContext2D, art: Art, index: number, x: number, b
   c.drawImage(art.props, b.x, b.y, b.w, b.h, x - width / 2, bottom - h, width, h);
 }
 function renderLeoDetail(c: CanvasRenderingContext2D, art: Art, g: ChildhoodEngine) {
-  const scale = isOutdoor(g.scene) ? 1 : 2;
+  const scale = figureScale(g.scene);
   if (g.smallAction) {
     const { interaction: item, elapsed: t } = g.smallAction;
     const pose = ["sit", "water", "pet"].includes(item.kind) ? 4 : item.kind === "stone" ? 1 : 5;
@@ -147,7 +205,7 @@ function renderEncounter(c: CanvasRenderingContext2D, art: Art, g: ChildhoodEngi
     rect(c, "#3a4144", 75, 270, 240, Math.min(220, t * 60));
     for (let y = 275; y < 270 + Math.min(220, t * 60); y += 7) rect(c, "#686656", 75, y, 240, 1);
     if (t < 4) {
-      actor(c, art, "father", x - 20, GROUND); actor(c, art, "leo", x - 75, GROUND);
+      actor(c, art, "father", x - 20, GROUND, -1, 1, 1, 2); actor(c, art, "leo", x - 105, GROUND, 1, 0, 1, 2);
     } else {
       const frame = Math.floor((t - 4) * 1.3) % 2;
       const img = art["father-memory"];
@@ -209,7 +267,7 @@ function renderEncounter(c: CanvasRenderingContext2D, art: Art, g: ChildhoodEngi
     return true;
   }
   if (e.kind === "photo") {
-    actor(c, art, "leo", x, GROUND, 1, 0);
+    actor(c, art, "leo", x-44, GROUND, 1, 0, 1, figureScale(g.scene));
     if (t > 2 && t < 2.2) { c.save(); c.globalAlpha = .16; rect(c, "#ffedbe", g.camera, 0, g.viewWidth, 600); c.restore(); }
     return true;
   }
@@ -225,7 +283,7 @@ function renderEncounter(c: CanvasRenderingContext2D, art: Art, g: ChildhoodEngi
     rect(c, e.id === "spicy-strips" ? "#ad3b2c" : "#a56438", leo + 15, GROUND - 26, 13, 6); return true;
   }
   if (e.kind === "trade") {
-    actor(c, art, "leo", leo + Math.sin(p * Math.PI) * 25, GROUND, 1, 5);
+    actor(c, art, "leo", x - 58 + Math.sin(p * Math.PI) * 16, GROUND, 1, 5, 1, figureScale(g.scene));
     return true;
   }
   return false;
@@ -238,6 +296,9 @@ export function drawWorld(c: CanvasRenderingContext2D, art: Art, g: ChildhoodEng
   const offset = Math.max(0, (g.viewWidth - scenes[g.scene].width) / 2);
   c.translate(Math.round(-g.camera + offset), 0);
   if (g.scene === 'reservoir') reservoir(c, art, g, reducedMotion); else if (isOutdoor(g.scene)) environment(c, art, g); else interior(c, art, g);
+  // The narrow strip of floor starts lower in the clothing store illustration.
+  if (g.scene === "heng") c.translate(0, 60);
+  const size = figureScale(g.scene);
   drawWayfinding(c, g);
   drawAmbient(c, g, reducedMotion);
   const e = g.encounter?.event;
@@ -255,7 +316,11 @@ export function drawWorld(c: CanvasRenderingContext2D, art: Art, g: ChildhoodEng
     const daily = !e && !reducedMotion;
     if (npc.actor === "dog" && g.ambient.dogMode === "rest" && !e) { c.translate(0, y); c.scale(1, .64); c.translate(0, -y); }
     if (daily && ["father", "grandfather", "grandmother"].includes(npc.actor)) { c.translate(x, y); c.rotate(Math.sin(g.time * .7 + x) * .012); c.translate(-x, -y); }
-    actor(c, art, npc.actor, x, y, facing, 0, 1, isOutdoor(g.scene) ? 1 : 2);
+    const portrait = npc.actor === "father" && ["arcade", "heng", "gandong", "shop"].includes(g.scene);
+    if (portrait) {
+      c.fillStyle = "#21152465"; c.beginPath(); c.ellipse(x, y+1, 17*size, 3*size, 0, 0, Math.PI*2); c.fill();
+    }
+    actor(c, art, npc.actor, x, y, facing, portrait ? 1 : 0, 1, size);
     c.restore();
     if (daily && npc.actor === "dog" && ["wag", "sniff"].includes(g.ambient.dogMode)) { c.strokeStyle = "#28271e"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - facing * 16, y - 12); c.quadraticCurveTo(x - facing * 27, y - 18, x - facing * 23 + Math.sin(g.time * 9) * 3, y - 26); c.stroke(); }
   }
@@ -263,11 +328,11 @@ export function drawWorld(c: CanvasRenderingContext2D, art: Art, g: ChildhoodEng
   if (!hidden && !renderLeoDetail(c, art, g)) {
     const pose = !g.grounded ? 3 : g.moving ? (Math.floor(g.time * 9) % 2) + 1 : 0;
     c.save(); c.globalAlpha = .25; c.fillStyle = "#091915"; c.beginPath(); c.ellipse(g.x, GROUND + 2, 18, 4, 0, 0, Math.PI * 2); c.fill(); c.restore();
-    actor(c, art, "leo", g.x, g.y + (g.moving && g.grounded ? Math.sin(g.time * 18) * 1.5 : 0), g.facing, pose, 1, isOutdoor(g.scene) ? 1 : 2);
+    actor(c, art, "leo", g.x, g.y + (g.moving && g.grounded ? Math.sin(g.time * 18) * 1.5 : 0), g.facing, pose, 1, size);
   }
   drawNearLife(c, g, reducedMotion);
   if (g.nearby) {
-    const x = g.nearby.value.x, y = GROUND - 104 + (reducedMotion ? 0 : Math.sin(g.time * 2) * 3);
+    const x = g.nearby.value.x, y = GROUND - 104*size + (reducedMotion ? 0 : Math.sin(g.time * 2) * 3);
     const done = g.nearby.type === "event" && g.completed.includes(g.nearby.value.id);
     c.fillStyle = done ? "#8fbaad" : "#eed28f"; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 4, y); c.lineTo(x, y + 5); c.lineTo(x - 4, y); c.fill();
   }

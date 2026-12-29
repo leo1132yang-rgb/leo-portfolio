@@ -46,7 +46,7 @@ Module._load = function(name,parent,isMain){
 };
 for(const ext of ['.ts','.tsx'])require.extensions[ext]=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2020}}).outputText,filename);
 const {StitchCollectionCabinet}=require('../../components/leo-room/StitchCollectionCabinet.tsx');
-const {ROOM_COLLECTION}=require('../../data/leoRoomCollection.ts');
+const {ROOM_COLLECTION,figureCenter}=require('../../data/leoRoomCollection.ts');
 const {RoomLifeContext}=require('../../components/leo-room/RoomLifeContext.tsx');
 const {CentralWorkspace}=require('../../components/leo-room/CentralWorkspace.tsx');
 const {DeskInteractionScope}=require('../../components/leo-room/DeskInteractiveItem.tsx');
@@ -55,7 +55,15 @@ const {CENTRAL_WORKSPACE,DESK_PROP_SCALE}=require('../../data/leoRoomWorkspace.t
 const canvas={style:{},width:1280,height:720,addEventListener(){},removeEventListener(){},getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),getContext:()=>({})};
 const renderer={domElement:canvas,render(){},setSize(){},setPixelRatio(){},setClearAlpha(){},shadowMap:{},xr:{enabled:false,isPresenting:false,addEventListener(){},removeEventListener(){}},capabilities:{},getPixelRatio:()=>1,dispose(){},forceContextLoss(){},renderLists:{dispose(){}}};
 let state,lastSelection=null,lastFocus=null;
-const renderTree=()=>jsx(DeskInteractionScope,{enabled:true,onSelect:s=>{lastSelection=s}},jsx(React.Fragment,null,jsx('group',{name:'desk-test'},jsx(CentralWorkspace)),jsx(RoomLifeContext.Provider,{value:{objectsEnabled:true,focusHotspot:id=>{lastFocus=id}}},jsx(StitchCollectionCabinet,{wood:new THREE.Texture()}))));
+let lastFigure;
+const life={
+  objectsEnabled:true,
+  focusHotspot:(id,figure)=>{lastFocus=id;lastFigure=figure},
+  toggleLighting:()=>{lastSelection={id:'desk-lamp'}},
+};
+const renderTree=()=>jsx(DeskInteractionScope,{enabled:true,onSelect:s=>{lastSelection=s}},
+  jsx(RoomLifeContext.Provider,{value:life},
+    jsx('group',{name:'desk-test'},jsx(CentralWorkspace)),jsx(StitchCollectionCabinet)));
 const assert=(condition,message)=>{if(!condition)throw Error(message)};
 const fire=(event,payload)=>{for(const fn of listeners.get(event)||[])fn(payload)};
 (async()=>{
@@ -115,6 +123,17 @@ const fire=(event,payload)=>{for(const fn of listeners.get(event)||[])fn(payload
   ch.onPointerDown({stopPropagation(){},nativeEvent:{clientX:10,clientY:10}});
   ch.onClick({stopPropagation(){},delta:12,nativeEvent:{clientX:22,clientY:10}});
   assert(lastFocus===null,'Dragging collection must not click');
+  life.activeHotspot='collection';
+  life.interactionState='FOCUSED';
+  for(const figure of ROOM_COLLECTION.figures){
+    const centre=new THREE.Vector3(...figureCenter(figure));
+    const origin=centre.clone().add(new THREE.Vector3(.72,.23,1.52));
+    const ray=new THREE.Ray(origin,centre.sub(origin).normalize());
+    const event={stopPropagation(){},nativeEvent:{clientX:10,clientY:10},delta:0,ray};
+    ch.onPointerDown(event);ch.onClick(event);
+    assert(lastFigure===figure,'Glass blocked selection of '+figure.id);
+  }
+  life.activeHotspot=null;lastFocus=null;
   for(let i=0;i<topItems.length;i++){
     const a=topItems[i],id=a.userData.interactiveId,box=boxes.get(id);
     const support=surface+(['keyboard','mouse'].includes(id)?.008*DESK_PROP_SCALE:0);
@@ -126,6 +145,11 @@ const fire=(event,payload)=>{for(const fn of listeners.get(event)||[])fn(payload
   assert(Math.abs(boxes.get('keyboard').getSize(new THREE.Vector3()).x-.44*DESK_PROP_SCALE)<.0001,'Keyboard width');
   const pc=boxes.get('desktop-pc');const desk=state.scene.getObjectsByProperty('type','Group').find(g=>g.userData.interactiveId==='office-desk');
   const aquarium=state.scene.getObjectByName('desk-aquascape');
+  const tapTank=aquarium.__r3f.handlers.onClick;
+  tapTank({stopPropagation(){},delta:12});
+  assert(!lastFocus,'Tank captured a drag');
+  tapTank({stopPropagation(){},delta:0});
+  assert(lastFocus==='aquarium','Tank did not focus');
   const tankBox=new THREE.Box3().setFromObject(aquarium);
   // The tank body must be supported by the tabletop, with no phone/prop overlap.
   assert(tankBox.min.z>=CENTRAL_WORKSPACE.position[2]-CENTRAL_WORKSPACE.desk.depth/2,'Aquarium overhangs the back edge');

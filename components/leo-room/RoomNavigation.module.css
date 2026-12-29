@@ -41,3 +41,49 @@
 
 /* Keep inspect controls off the subject, especially the lowest bookshelf row. */
 @media(min-width:768px){.focus{left:30px;top:86px;bottom:auto;transform:none;max-width:235px;align-items:flex-start;flex-direction:column;padding:0;border:0;background:none;text-shadow:0 1px 8px #000}.focus p{margin:0}.focus>.button:last-child{display:none}}
+
+/* Keep the centre and the photograph wall clear in the seated composition. */
+.viewport .navigation{gap:8px}
+.menuBackdrop{position:absolute;inset:0;z-index:44;border:0;background:transparent;touch-action:none}
+.mobileMenu button{border:1px solid transparent;border-radius:7px;cursor:pointer}
+.mobileMenu button:hover,.mobileMenu button:focus-visible{border-color:#f7d29566;background:#3e3832;color:#fff8ed}
+.viewport .button,.viewport .heading :global(.leo-room__world-entry){display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:39px;padding:0 15px;margin:0;border:1px solid #f1dabc35;border-radius:22px;background:#11181dde;box-shadow:0 3px 18px #04040312;color:#efe7d9;font:450 12px/1.4 system-ui,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.viewport .button:hover,.viewport .heading :global(.leo-room__world-entry:hover){border-color:#f7d29599;background:#28251ef2;color:white}
+.viewport .button svg,.viewport .heading svg{color:#e2be85}
+.viewport .heading:not([hidden]){top:max(20px,env(safe-area-inset-top));left:calc(clamp(16px,2.25vw,42px) + 117px);display:flex;align-items:center;gap:14px;max-width:none;padding:0}
+.viewport .heading h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.viewport .heading :global(.leo-room__world-entry) b{color:inherit;font:inherit}
+.viewport .status .button{letter-spacing:.02em}
+.viewport[data-room-content="desk"] :global(canvas){pointer-events:none}
+.shortcuts{display:flex;gap:18px;width:756px;animation:wake .3s ease-out}
+.shortcuts a{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;height:182px;gap:18px;border-radius:26px;border:2px solid #ffffff49;background:linear-gradient(135deg,#243c4ee8,#101f2ce8);box-shadow:0 14px 32px #0d172843;color:#fffaf1;font:500 34px/1.1 system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:transform .18s,background .18s}
+.shortcuts a svg{color:#ffdaa0}
+.shortcuts a:nth-child(2) svg{color:#a7e5cf}
+.shortcuts a:last-child svg{color:#bcd9ff}
+.shortcuts a:hover,.shortcuts a:focus-visible{transform:translateY(-6px);background:#16364f;outline:3px solid #fff5d5;outline-offset:1px}
+@keyframes wake{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.shortcuts{animation:none}.shortcuts a{transition:none}}
+@media(min-width:768px){.viewport .focus p{padding:8px 12px;border-radius:10px;background:#11181dde;font-size:13px}.viewport .focus p small{font-size:11px;color:#d3cabb}}
+.walkHint{position:absolute;z-index:32;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;border:1px solid #f6d4a327;padding:9px 16px;background:#0e1419cf;color:#eee6dc;border-radius:24px;pointer-events:none;white-space:nowrap;font:12px/1.45 system-ui,sans-serif}
+.walkHint kbd{color:#f3d4a5;letter-spacing:.12em;font:11px ui-monospace,monospace}
+.walkHint span{border-left:1px solid #fff3;padding-left:10px}
+.reticle{position:absolute;z-index:35;top:50%;left:50%;width:7px;height:7px;border-radius:50%;border:1px solid #0009;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 5px #0005;pointer-events:none}
+:global(body):has(.viewport[data-pointer-locked="true"]) :global(.sun-cursor),:global(body):has(.viewport[data-pointer-locked="true"]) :global(.sound-toggle){display:none}
+.walkPad{position:absolute;z-index:42;left:max(20px,env(safe-area-inset-left));bottom:calc(86px + env(safe-area-inset-bottom));width:92px;height:92px;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:50%;border:1px solid #fff6;background:radial-gradient(circle,#0f14184d,#10151880);display:grid;place-items:center}
+.walkPad::before,.walkPad::after{content:"";position:absolute;inset:8px 44px;border-top:3px solid #fffd;border-bottom:3px solid #fffd}
+.walkPad::after{transform:rotate(90deg)}
+.walkPad span{width:36px;height:36px;border:1px solid #ffeaccaa;border-radius:50%;background:#fbe6c79e;box-shadow:0 2px 10px #17161455;pointer-events:none}
+@media(max-width:767px),(pointer:coarse) and (max-height:600px){
+.viewport .heading:not([hidden]){display:none}
+.viewport .button{font-size:11px;padding:0 11px;min-height:42px}
+.viewport .walkHint{top:calc(66px + env(safe-area-inset-top));bottom:auto;max-width:94%;padding:7px 12px;font-size:11px}
+.viewport .navigation{gap:5px}
+}
+@media(max-height:480px){.walkPad{bottom:70px;width:78px;height:78px}.walkPad::before,.walkPad::after{inset:8px 37px}}
+@media(max-width:767px) and (min-height:620px){
+  .viewport:is([data-room-hotspot="aquarium"],[data-room-hotspot="collection"]) .focus p small{display:block;color:#d3cabb}
+}
+@media(max-height:600px) and (orientation:landscape) and (pointer:coarse){
+  .mobileRoot:is([data-room-hotspot="aquarium"],[data-room-hotspot="collection"]) .navigation>button:nth-child(2){display:inline-flex}
+  .mobileRoot:is([data-room-hotspot="aquarium"],[data-room-hotspot="collection"]) .focus{display:none}
+}

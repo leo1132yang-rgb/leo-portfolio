@@ -16,7 +16,7 @@ export function DeskDetailOverlay({ id, onClose }: { id: DeskItemId; onClose: ()
     close.current?.focus({ preventScroll: true });
     return () => previous?.focus?.({ preventScroll: true });
   }, []);
-  return <aside className={styles.detail} role="dialog" aria-modal="false" aria-labelledby="desk-item-title" key={id}>
+  return <aside className={styles.detail} data-item={id} role="dialog" aria-modal="false" aria-labelledby="desk-item-title" key={id}>
     <button ref={close} type="button" className={styles.close} onClick={onClose} aria-label={cn ? "关闭物件介绍，返回房间" : "Close detail and return to room"}>×</button>
     <p className={styles.eyebrow}>LEO’S DESK <span>/ {item.tag}</span></p>
     <h2 id="desk-item-title">{cn ? item.title : item.en}</h2>

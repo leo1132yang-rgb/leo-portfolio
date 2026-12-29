@@ -40,6 +40,7 @@ export function RoomLightingScope({ children }: { children: ReactNode }) {
   useEffect(()=>{tween.current={from:amount.current,to:life?.lightingMode==="ROOM_LIGHT_OFF"?0:1,elapsed:0,started:performance.now()};},[life?.lightingMode]);
   useFrame(()=>{
     const t=tween.current, p=Math.min(1,(performance.now()-t.started)/(ROOM_LIFE.lightDuration*1000));
+    if (p === 1 && amount.current === t.to) return;
     amount.current=THREE.MathUtils.lerp(t.from,t.to,p*p*(3-2*p));
     for(const entry of entries.current)entry.apply(amount.current);
   });

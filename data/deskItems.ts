@@ -9,7 +9,7 @@ export type DeskSelection = {
 type Item = { title: string; en: string; tag: string; cn: string; body: string; href?: string; cta?: string; ctaEn?: string };
 
 export const deskItems: Record<DeskItemId, Item> = {
-  "central-monitor": { title: "中央控制台", en: "Central Console", tag: "DESIGN / SYSTEMS / AI", cn: "把视觉、内容与系统工作连接在一起。进入数字工作室，看看这些工具如何成为工作方法。", body: "Where visual, content and systems work come together. Explore the tools and methods in the digital workspace.", href: "/leo-os", cta: "进入数字工作室", ctaEn: "Open digital workspace" },
+  "central-monitor": { title: "中央控制台", en: "Central Console", tag: "DESIGN / SYSTEMS / AI", cn: "屏幕上是花莲的海岸。点一下图标，看看我的项目、履历，或走进我的数字工作室。", body: "That's the Hualien coast on my desktop. Choose an icon to see my work, follow my timeline or visit my digital studio.", href: "/leo-os", cta: "进入数字工作室", ctaEn: "Open digital workspace" },
   keyboard: { title: "键盘", en: "Keyboard", tag: "WORDS INTO ACTION", cn: "写作、设计与 AI 工作流的输入端。想法从这里开始成为可以执行的内容。", body: "The input for writing, design and AI workflows. Where ideas become something actionable.", href: "/leo-os", cta: "查看工作方法", ctaEn: "Explore the workflow" },
   mouse: { title: "鼠标", en: "Mouse", tag: "ATTENTION TO DETAIL", cn: "选择、移动、微调。让视觉和系统里的细节准确落位。", body: "Select, move, refine. A small tool for getting the details right.", href: "/leo-os", cta: "进入数字工作室", ctaEn: "Open digital workspace" },
   "desk-lamp": { title: "桌边的暖光", en: "A pool of warm light", tag: "AFTER HOURS", cn: "屏幕之外，给工作台留一小束温暖的光。", body: "A small pool of warm light beyond the screen." },

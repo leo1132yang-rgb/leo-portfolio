@@ -454,6 +454,12 @@ export const photoWallImages: PhotoWallImage[] = [
   },
 ];
 
+// Share the same photographs and captions with the desk and rear lightbox.
+export const studioPhotos = {
+  coast: photoWallImages.find(photo => photo.id === "pw-21")!,
+  sunset: photoWallImages.find(photo => photo.id === "pw-22")!,
+};
+
 export const photoWallSummary = {
   total: 29,
   landscape: 16,

@@ -1,10 +1,12 @@
 "use client";
+import { useRoomLife } from "./RoomLifeContext";
 import { useEffect } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
 /** Keep the cover on the physical TV surface so the bezel and furniture occlude it. */
 export function TelevisionScreen() {
+  const life = useRoomLife();
   const texture = useTexture("/room/leo-open-world-cover.webp");
   useEffect(() => {
     const image = texture.image as { width: number; height: number };
@@ -27,6 +29,6 @@ export function TelevisionScreen() {
   }, [texture]);
   return <mesh name="television-cover" position={[0, 0, .145]}>
     <planeGeometry args={[6.08, 2.8975]} />
-    <meshBasicMaterial map={texture} toneMapped={false} depthTest depthWrite />
+    <meshBasicMaterial map={texture} color={life?.activeHotspot === "digital" ? "#ffffff" : "#aab1bd"} toneMapped={false} depthTest depthWrite />
   </mesh>;
 }

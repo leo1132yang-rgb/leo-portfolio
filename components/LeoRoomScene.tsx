@@ -1,20 +1,21 @@
 "use client";
 
 import { useRoomMobile } from "@/components/leo-room/useRoomMobile";
-import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, events as pointerEvents, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type ReactElement } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
-import { CosmicBackdrop, WindowCosmicExterior } from "@/components/leo-room/CosmicBackdrop";
+import { OrbitRelief, StudioBackWall } from "@/components/leo-room/StudioBackWall";
+import { WindowCosmicExterior } from "@/components/leo-room/CosmicBackdrop";
 import { CentralWorkspace } from "@/components/leo-room/CentralWorkspace";
 import { StudioInterior } from "@/components/leo-room/StudioInterior";
 import { DeskInteractionScope } from "@/components/leo-room/DeskInteractiveItem";
 import type { DeskSelection } from "@/data/deskItems";
 import { WallDisplays } from "@/components/leo-room/WallDisplays";
 import type { ChildhoodStoryId } from "@/data/childhoodStories";
-import { leoRoomOverviewCamera } from "@/data/leoRoomCamera";
+import { leoRoomExploreProfiles, leoRoomOverviewCamera } from "@/data/leoRoomCamera";
 import { RoomLifeContext } from "@/components/leo-room/RoomLifeContext";
 import { RoomLightingScope } from "@/components/leo-room/RoomLightingScope";
 import { RoomCameraControls } from "@/components/leo-room/RoomCameraControls";
@@ -22,11 +23,17 @@ import type { RoomInteractionController } from "@/components/leo-room/useRoomInt
 import { ROOM, ROOM_LAYOUT, ROOM_LIGHTING, ROOM_STRUCTURE } from "@/data/leoRoomDimensions";
 import type { PhotoWallImage } from "@/data/photoWall";
 
-// Archviz-style three-quarter view: high enough to read the floor plan, but
-// still low enough for the walls and window to feel like a real room.
-const CAMERA_POSITION = leoRoomOverviewCamera.position;
-const CAMERA_TARGET = leoRoomOverviewCamera.target;
-
+// With pointer lock the browser cursor is stationary. Hit-test the crosshair.
+const roomEvents: typeof pointerEvents = store => {
+  const events = pointerEvents(store);
+  const compute = events.compute!;
+  events.compute = (event, state, previous) => {
+    if (document.pointerLockElement !== state.gl.domElement) return compute(event, state, previous);
+    state.pointer.set(0, 0);
+    state.raycaster.setFromCamera(state.pointer, state.camera);
+  };
+  return events;
+};
 
 function generatedTexture(kind: "wall" | "wood" | "rug" | "window") {
   const width = kind === "wood" ? 512 : 256;
@@ -42,10 +49,10 @@ function generatedTexture(kind: "wall" | "wood" | "rug" | "window") {
 
       if (kind === "wall") {
         const grain = ((x * 17 + y * 31) % 19) - 9;
-        const wave = Math.sin(x * .19 + y * .13) * 2.2;
-        red = 37 + grain * .17 + wave;
-        green = 38 + grain * .15 + wave;
-        blue = 37 + grain * .13 + wave;
+        const wave = Math.sin(x * .19 + y * .13) * .35;
+        red = 54 + grain * .31 + wave;
+        green = 58 + grain * .28 + wave;
+        blue = 59 + grain * .26 + wave;
       }
 
       if (kind === "wood") {
@@ -165,7 +172,7 @@ function RoomShell() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[ROOM.width, ROOM.depth]} />
-        <meshStandardMaterial map={woodTexture} color="#ead8bd" roughness={.55} metalness={.015} />
+        <meshStandardMaterial map={woodTexture} color="#c0b5ac" roughness={.65} metalness={.015} />
       </mesh>
 
       <ArchitecturalBlock
@@ -186,8 +193,7 @@ function RoomShell() {
       <ArchitecturalBlock size={[ROOM.wall, window.sill, window.width]} position={[halfWidth, window.sill / 2, window.centerZ]} material={wallMaterial} />
       <ArchitecturalBlock size={[ROOM.wall, topFillHeight, window.width]} position={[halfWidth, ROOM.height - topFillHeight / 2, window.centerZ]} material={wallMaterial} />
 
-      {/* A cut-away ceiling edge keeps the room readable from above while
-          preserving the proportions of a finished interior. */}
+      {/* Recessed trim meets the ceiling at the cornice. */}
       <ArchitecturalBlock size={[ROOM.width - .08, .2, ceilingEdgeDepth]} position={[0, ROOM.height + .015, -halfDepth + ceilingEdgeDepth / 2]} material={trimMaterial} />
       <ArchitecturalBlock size={[ceilingEdgeWidth, .2, ROOM.depth - .08]} position={[-halfWidth + ceilingEdgeWidth / 2, ROOM.height + .015, 0]} material={trimMaterial} />
       <ArchitecturalBlock size={[ceilingEdgeWidth, .2, ROOM.depth - .08]} position={[halfWidth - ceilingEdgeWidth / 2, ROOM.height + .015, 0]} material={trimMaterial} />
@@ -246,11 +252,11 @@ function StudioRug() {
     <group position={position}>
       <mesh position={[0, .025, .42]} receiveShadow>
         <boxGeometry args={[5.35, .045, 3.72]} />
-        <meshStandardMaterial map={rugTexture} bumpMap={rugTexture} bumpScale={.009} color="#eee3ce" roughness={1} metalness={0} />
+        <meshStandardMaterial map={rugTexture} bumpMap={rugTexture} bumpScale={.009} color="#9d9d91" roughness={1} metalness={0} />
       </mesh>
       {[-1, 1].map(side => <group key={side}>
-        <mesh position={[side * 2.59, .049, .42]}><boxGeometry args={[.065, .004, 3.64]} /><meshStandardMaterial color="#9c8460" roughness={1} /></mesh>
-        <mesh position={[0, .049, .42 + side * 1.77]}><boxGeometry args={[5.18, .004, .045]} /><meshStandardMaterial color="#9c8460" roughness={1} /></mesh>
+        <mesh position={[side * 2.59, .049, .42]}><boxGeometry args={[.065, .004, 3.64]} /><meshStandardMaterial color="#706247" roughness={1} /></mesh>
+        <mesh position={[0, .049, .42 + side * 1.77]}><boxGeometry args={[5.18, .004, .045]} /><meshStandardMaterial color="#706247" roughness={1} /></mesh>
       </group>)}
     </group>
   );
@@ -274,7 +280,7 @@ function CeilingSpot({ x }: { x: number }) {
         target={target}
         position={[0, -.18, .02]}
         color="#ffd2a2"
-        intensity={9}
+        intensity={5.8}
         distance={9.5}
         angle={.65}
         penumbra={.82}
@@ -297,23 +303,23 @@ function RoomLighting() {
 
   return (
     <group>
-      <hemisphereLight userData={{roomNightIntensity:.4,roomNightColor:"#a8c3df"}} args={["#c5c7c4", "#654129", .75]} />
-      <ambientLight userData={{roomNightIntensity:.16,roomNightColor:"#b0c4df"}} color="#dfcbb2" intensity={.3} />
+      <hemisphereLight userData={{roomNightIntensity:.55,roomNightColor:"#aac7ed"}} args={["#c5d7ee", "#86634a", .96]} />
+      <ambientLight userData={{roomNightIntensity:.22,roomNightColor:"#a6c4e7"}} color="#dfcbb2" intensity={.3} />
 
-      <rectAreaLight position={[0, ROOM.height * .76, .35]} rotation={[-Math.PI / 2, 0, 0]} color="#ffd0a0" intensity={3.4} width={ROOM.width * .55} height={ROOM.depth * .48} />
-      <rectAreaLight userData={{roomNightIntensity:1.6}} position={[ROOM_STRUCTURE.halfWidth - .55, ROOM_STRUCTURE.window.sill + ROOM_STRUCTURE.window.height / 2, ROOM_STRUCTURE.window.centerZ]} rotation={[0, Math.PI / 2, 0]} color="#adc7da" intensity={1.6} width={ROOM_STRUCTURE.window.width} height={ROOM_STRUCTURE.window.height} />
+      <rectAreaLight userData={{roomNightIntensity:.28,roomNightColor:"#9fbeff"}} position={[0, ROOM.height * .76, .35]} rotation={[-Math.PI / 2, 0, 0]} color="#ffe2bf" intensity={1.22} width={ROOM.width * .55} height={ROOM.depth * .48} />
+      <rectAreaLight userData={{roomNightIntensity:2.25}} position={[ROOM_STRUCTURE.halfWidth - .55, ROOM_STRUCTURE.window.sill + ROOM_STRUCTURE.window.height / 2, ROOM_STRUCTURE.window.centerZ]} rotation={[0, Math.PI / 2, 0]} color="#9ac7ff" intensity={3.25} width={ROOM_STRUCTURE.window.width} height={ROOM_STRUCTURE.window.height} />
 
       <mesh position={[0, ROOM_LIGHTING.coveY, ROOM_LIGHTING.backZ]}>
         <boxGeometry args={[ROOM_LIGHTING.backStripLength, .055, .065]} />
-        <meshStandardMaterial color="#ffb76c" emissive="#ffad61" emissiveIntensity={4.2} />
+        <meshStandardMaterial color="#ffb76c" emissive="#ffad61" emissiveIntensity={1.85} />
       </mesh>
       <mesh position={[ROOM_LIGHTING.leftX, ROOM_LIGHTING.coveY, 0]}>
         <boxGeometry args={[.065, .055, ROOM_LIGHTING.sideStripLength]} />
-        <meshStandardMaterial color="#ffb76c" emissive="#ffad61" emissiveIntensity={3.8} />
+        <meshStandardMaterial color="#ffb76c" emissive="#ffad61" emissiveIntensity={1.7} />
       </mesh>
       <mesh position={[ROOM_LIGHTING.rightX, ROOM_LIGHTING.coveY, 0]}>
         <boxGeometry args={[.065, .055, ROOM_LIGHTING.sideStripLength]} />
-        <meshStandardMaterial color="#ffb76c" emissive="#ffad61" emissiveIntensity={3.8} />
+        <meshStandardMaterial color="#ffb76c" emissive="#ffad61" emissiveIntensity={1.7} />
       </mesh>
 
       <pointLight position={[0, ROOM_LIGHTING.coveY - .3, ROOM_LIGHTING.backZ + .24]} color="#ffc17b" intensity={4.8} distance={10.8} decay={2} />
@@ -327,9 +333,9 @@ function RoomLighting() {
       {[-.41, -.14, .14, .41].map((ratio) => <CeilingSpot key={ratio} x={ROOM_LIGHTING.trackLength * ratio} />)}
 
       <directionalLight userData={{roomNightIntensity:.2,roomNightColor:"#adc7da"}}
-        position={[-ROOM.width * .18, ROOM.height * 1.2, ROOM.depth * .65]}
-        color="#ffd4ad"
-        intensity={1.8}
+        position={[4.5, 6.6, 3.4]}
+        color="#dee9ff"
+        intensity={1.15}
         castShadow
         shadow-mapSize-width={mobile?512:1024}
         shadow-mapSize-height={mobile?512:1024}
@@ -337,7 +343,9 @@ function RoomLighting() {
         shadow-camera-right={ROOM.width * .56}
         shadow-camera-top={ROOM.width * .56}
         shadow-camera-bottom={-ROOM.width * .56}
-        shadow-bias={-.00018}
+        shadow-bias={-.00028}
+        shadow-normalBias={.015}
+        shadow-radius={3.5}
       />
     </group>
   );
@@ -383,11 +391,12 @@ function EmptyRoom({
   return (
     <>
       <color attach="background" args={["#02050d"]} />
-      <CosmicBackdrop />
       <WindowCosmicExterior />
       <RoomLightingScope>
       <group onClick={(event) => { event.stopPropagation(); if (event.delta <= 8) interaction.cancelBackground(); }}>
         <RoomShell />
+        <OrbitRelief />
+        <StudioBackWall onPhoto={onPhotoSelect} />
         <CityWindow />
         <StudioRug />
         <StudioInterior />
@@ -404,11 +413,27 @@ function EmptyRoom({
         photoLightboxEnabled={photoLightboxEnabled}
       />
       <RoomLighting />
-      <ContactShadows position={[0, .018, .3]} scale={ROOM.width * .82} opacity={.32} blur={2.3} far={ROOM.height + 1} resolution={mobile?256:512} color="#1c120d" />
+      <ContactShadows frames={1} position={[0, .018, .3]} scale={ROOM.width * .82} opacity={.32} blur={2.3} far={ROOM.height + 1} resolution={mobile?256:512} color="#1c120d" />
       </RoomLightingScope>
       <RoomCameraControls interaction={interaction} />
     </>
   );
+}
+
+// Camera motion changes neither the key light nor its occluders. Refresh
+// shadows only while the chair moves, a drawer opens or new geometry mounts.
+function RoomShadows({ interaction }: { interaction: RoomInteractionController }) {
+  const { gl } = useThree();
+  const settle = useRef(0);
+  useEffect(() => {
+    settle.current = .8;
+  }, [interaction.chairX, interaction.drawerOpen, interaction.readingBook]);
+  useFrame((_, delta) => {
+    if (settle.current <= 0) return;
+    gl.shadowMap.needsUpdate = true;
+    settle.current -= Math.min(.1, delta);
+  });
+  return null;
 }
 
 function MobileFrameSample() {
@@ -450,19 +475,19 @@ export function LeoRoomScene({
   const mobile=useRoomMobile();
   return (
     <Canvas
-      shadows
+      events={roomEvents}
+      shadows={{ type: THREE.PCFShadowMap, autoUpdate: false }}
       frameloop={interaction.content && interaction.content.type !== "desk" ? "demand" : "always"}
       onPointerMissed={() => interaction.cancelBackground()}
       dpr={mobile?[1,1.25]:[1,1.5]}
-      camera={{ position: CAMERA_POSITION, fov: 48, near: .1, far: 80 }}
+      camera={{ position: leoRoomOverviewCamera.position, fov: leoRoomExploreProfiles[mobile ? "mobile" : "desktop"].fov, near: .035, far: 48 }}
       gl={{ antialias: true, alpha: false, stencil: true, powerPreference: "high-performance" }}
       onCreated={({ gl, camera }) => {
-        gl.shadowMap.enabled = true;
-        gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        gl.shadowMap.needsUpdate = true;
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.25;
-        camera.lookAt(...CAMERA_TARGET);
+        gl.toneMappingExposure = 1.03;
+        camera.lookAt(...leoRoomOverviewCamera.target);
       }}
     >
       <Suspense fallback={null}>
@@ -477,6 +502,7 @@ export function LeoRoomScene({
         photoLightboxEnabled={photoLightboxEnabled}
       />
       </RoomLifeContext.Provider>
+      <RoomShadows interaction={interaction} />
       <MobileFrameSample /><RoomRendered onReady={onReady} />
       </Suspense>
     </Canvas>

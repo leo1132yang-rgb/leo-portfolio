@@ -1,19 +1,20 @@
 "use client";
 
-import { RoundedBox as DreiRoundedBox, useGLTF, useTexture } from "@react-three/drei";
+import { RoundedBox as DreiRoundedBox, useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef, type ComponentProps, type RefObject } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CENTRAL_WORKSPACE, DESK_OBJECT_DIMENSIONS, DESK_PROP_SCALE } from "@/data/leoRoomWorkspace";
 import { RoomFurnitureAsset } from './RoomFurnitureAsset';
+import { StudioDisplay } from "./StudioDisplay";
 import { DeskAquascape } from "./DeskAquascape";
 import { SculptedDeskPlant } from "./SculptedDeskPlant";
 import { LampPullChain } from "./LampPullChain";
 import { ChairMotion } from "./RoomLifeFurniture";
 import { DeskInteractiveItem } from "./DeskInteractiveItem";
-import { DetailedFujiCamera, DeskCables, Keycaps, WatchFace } from "./DeskDetails";
+import { DetailedFujiCamera, DeskCables, DeskContactShadows, Keycaps, StudioMouse, WatchFace } from "./DeskDetails";
 import { RuntianReferenceModel, PropContact } from "./DeskPersonalProps";
-import { useThree } from "@react-three/fiber";
+
 
 // Thin devices need a bevel smaller than their thinnest dimension. Larger
 // radii create inverted extrusion walls in Drei's RoundedBox geometry.
@@ -78,7 +79,7 @@ const DESKTOP_PC_TRANSFORM = (() => {
   return {
     position: [
       rightLegInnerEdge - sideClearance - scaledWidth / 2,
-      scaledHeight / 2,
+      scaledHeight / 2 + .048,
       Math.max(desk.depth * .08, railFrontEdge + railClearance + scaledDepth / 2),
     ] as [number, number, number],
     rotation: [0, 0, 0] as [number, number, number],
@@ -88,7 +89,16 @@ const DESKTOP_PC_TRANSFORM = (() => {
 
 function OfficeDesk() {
   // Hits bubble to the existing deskTapHandlers; the GLB adds no interaction layer.
-  return <group userData={META.desk}><RoomFurnitureAsset url="/room/models/leo-desk.glb"/></group>;
+  // The model ends at y=.14. Add levelling feet down to the rug surface.
+  return <group userData={META.desk}>
+    <RoomFurnitureAsset url="/room/models/leo-desk.glb"/>
+    <mesh position={[-1.873, .094, .05]} receiveShadow castShadow>
+      <boxGeometry args={[.8, .094, .97]} /><meshStandardMaterial color="#211c1a" roughness={.8} />
+    </mesh>
+    {[-1.27, -.48, .48].map(z => <mesh key={z} position={[2.225, .095, z]} castShadow>
+      <cylinderGeometry args={[.051, .06, .096, 20]} /><meshStandardMaterial color="#1d1e1c" roughness={.58} metalness={.38} />
+    </mesh>)}
+  </group>;
 }
 
 function OfficeChair() {
@@ -98,32 +108,35 @@ function OfficeChair() {
   const meta = META.chair;
   return (
     <group position={[x, 0, z]} rotation={[0, -.15, 0]} userData={meta}>
-      <RoundedBox args={[w, .23, .82]} radius={.13} smoothness={6} position={[0, chair.seatY, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#8c4b2e" roughness={.69} metalness={0} />
+      <RoundedBox args={[w * .77, .16, .72]} radius={.13} smoothness={6} position={[0, chair.seatY, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#583526" roughness={.69} metalness={0} />
       </RoundedBox>
-      <RoundedBox args={[w * .94, 1.02, .2]} radius={.15} smoothness={6} position={[0, chair.seatY + .6, .33]} rotation={[-.08, 0, 0]} castShadow>
-        <meshStandardMaterial color="#995938" roughness={.66} />
+      <RoundedBox args={[w * .73, .65, .15]} radius={.15} smoothness={6} position={[0, chair.seatY + .4, .3]} rotation={[-.08, 0, 0]} castShadow>
+        <meshStandardMaterial color="#65402e" roughness={.66} />
       </RoundedBox>
-      <RoundedBox args={[w * .76, .16, .11]} radius={.065} smoothness={5} position={[0, chair.seatY + 1.08, .27]} castShadow>
-        <meshStandardMaterial color="#6f2f1c" roughness={.5} />
+      <RoundedBox args={[w * .57, .115, .085]} radius={.065} smoothness={5} position={[0, chair.seatY + .69, .25]} castShadow>
+        <meshStandardMaterial color="#4a291e" roughness={.5} />
       </RoundedBox>
-      {[-.3, 0, .3].map(x => <RoundedBox key={x} args={[.012, .73, .012]} radius={.004} position={[x * w, chair.seatY + .61, .446]}><meshStandardMaterial color="#794029" roughness={.78} /></RoundedBox>)}
+      {[-.23, 0, .23].map(x => <RoundedBox key={x} args={[.006, .42, .006]} radius={.004} position={[x * w, chair.seatY + .38, .378]}><meshStandardMaterial color="#794029" roughness={.78} /></RoundedBox>)}
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * (w / 2 + .1), chair.seatY + .15, -.02]}>
-          <mesh position={[0, .08, .04]} castShadow><boxGeometry args={[.07, .32, .07]} /><meshStandardMaterial color="#17191b" roughness={.38} metalness={.62} /></mesh>
+        <group key={side} position={[side * (w * .39 + .049), chair.seatY + .15, -.02]}>
+          <mesh position={[0, .06, .04]} castShadow><boxGeometry args={[.065, .38, .07]} /><meshStandardMaterial color="#17191b" roughness={.38} metalness={.62} /></mesh>
+          <mesh position={[-side * .074, -.117, .04]}><boxGeometry args={[.21, .051, .105]} /><meshStandardMaterial color="#17191b" roughness={.44} metalness={.62} /></mesh>
           <RoundedBox args={[.16, .09, .55]} radius={.055} smoothness={4} position={[0, .26, -.1]} castShadow>
             <meshStandardMaterial color="#2a211e" roughness={.54} />
           </RoundedBox>
         </group>
       ))}
-      <mesh position={[0, chair.seatY - .34, .03]} castShadow><cylinderGeometry args={[.065, .075, .48, 16]} /><meshStandardMaterial color="#111315" roughness={.3} metalness={.75} /></mesh>
-      <group position={[0, chair.seatY - .59, .03]}>
+      <mesh position={[0, chair.seatY - .25, .03]} castShadow><cylinderGeometry args={[.065, .075, .48, 16]} /><meshStandardMaterial color="#111315" roughness={.3} metalness={.75} /></mesh>
+      <group position={[0, .19, .03]}>
         {[0, 1, 2, 3, 4].map((index) => (
           <group key={index} rotation={[0, index * Math.PI * .4, 0]}>
-            <RoundedBox args={[.08, .055, .72]} radius={.035} smoothness={4} position={[0, 0, -.3]} castShadow>
+            <RoundedBox args={[.066, .055, .43]} radius={.035} smoothness={4} position={[0, 0, -.19]} castShadow>
               <meshStandardMaterial color="#121416" roughness={.34} metalness={.7} />
             </RoundedBox>
-            <mesh position={[0, -.035, -.69]} rotation={[Math.PI / 2, 0, 0]} castShadow><torusGeometry args={[.075, .032, 10, 18]} /><meshStandardMaterial color="#090a0b" roughness={.56} /></mesh>
+            <mesh position={[0, -.038, -.382]}><cylinderGeometry args={[.026, .026, .08, 12]} /><meshStandardMaterial color="#474542" metalness={.67} /></mesh>
+            <mesh position={[0, -.082, -.389]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[.06, .06, .064, 24]} /><meshStandardMaterial color="#121416" roughness={.56} /></mesh>
+            <mesh position={[0, -.082, -.389]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[.026, .026, .067, 16]} /><meshStandardMaterial color="#625c50" metalness={.6} /></mesh>
           </group>
         ))}
       </group>
@@ -132,59 +145,58 @@ function OfficeChair() {
 }
 
 function CentralMonitor() {
-  const texture = useTexture("/room/leo-central-console-desk.webp");
-  const { monitor, desk } = CENTRAL_WORKSPACE;
-  const meta = META.monitor;
-  const surfaceY = .14 + desk.height + desk.topThickness / 2;
-
-  useEffect(() => {
-    const image = texture.image as { width?: number; height?: number } | undefined;
-    const imageAspect = image?.width && image?.height ? image.width / image.height : 16 / 9;
-    const screenAspect = monitor.width / monitor.height;
-
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = THREE.ClampToEdgeWrapping;
-    texture.wrapT = THREE.ClampToEdgeWrapping;
-    texture.center.set(.5, .5);
-    if (imageAspect < screenAspect) {
-      const visibleHeight = imageAspect / screenAspect;
-      texture.repeat.set(1, visibleHeight);
-      texture.offset.set(0, (1 - visibleHeight) / 2);
-    } else {
-      const visibleWidth = screenAspect / imageAspect;
-      texture.repeat.set(visibleWidth, 1);
-      texture.offset.set((1 - visibleWidth) / 2, 0);
-    }
-    texture.anisotropy = 8;
-    texture.needsUpdate = true;
-  }, [monitor.height, monitor.width, texture]);
-
+  const { monitor: m, desk } = CENTRAL_WORKSPACE;
+  const y = .14 + desk.height + desk.topThickness / 2;
+  const face = m.depth / 2;
   return (
-    <DeskInteractiveItem position={[0, 0, monitor.z]} meta={meta}>
-      <RoundedBox args={[monitor.width + .018, monitor.height + .024, monitor.depth]} radius={.018} smoothness={4} position={[0, monitor.centerY, 0]} castShadow>
-        <meshStandardMaterial color="#252828" roughness={.43} metalness={.65} />
+    <DeskInteractiveItem position={[0, 0, m.z]} meta={META.monitor}>
+      <group position={[0, m.centerY, 0]} rotation={[-.042, 0, 0]}>
+        <RoundedBox args={[m.width + .018, m.height + .022, m.depth]} radius={.011} position={[0, -.002, 0]} castShadow>
+          <meshStandardMaterial color="#626b6d" roughness={.34} metalness={.8} />
+        </RoundedBox>
+        <RoundedBox args={[m.width + .015, m.height + .019, .004]} radius={.002} position={[0,-.002,face-.001]}>
+          <meshStandardMaterial color="#0d1114" roughness={.4} metalness={.16}/>
+        </RoundedBox>
+        <StudioDisplay />
+        <RoundedBox args={[.38, .19, .029]} radius={.01} position={[0, -.024, -.025]} castShadow>
+          <meshStandardMaterial color="#2c3235" roughness={.5} metalness={.4}/>
+        </RoundedBox>
+        <mesh position={[0,-.054,-.046]} rotation={[0,0,Math.PI/2]}>
+          <cylinderGeometry args={[.022,.022,.093,24]}/><meshStandardMaterial color="#93938e" metalness={.77} roughness={.29}/>
+        </mesh>
+        <mesh position={[.299, -m.height/2-.006, face+.0013]}><circleGeometry args={[.0013,12]}/><meshBasicMaterial color="#beffdd" toneMapped={false}/></mesh>
+        <mesh position={[0,-m.height/2-.006,face+.0013]}><planeGeometry args={[.023,.0014]}/><meshBasicMaterial color="#adb2ae"/></mesh>
+      </group>
+      {/* Two separated supports carry the riser above the cable channel. */}
+      {[-1,1].map(side => <group key={side} position={[side*.221,y,0]}>
+        <RoundedBox position={[0,.021,0]} args={[.022,.042,.143]} radius={.004} castShadow>
+          <meshStandardMaterial color="#24292a" roughness={.45} metalness={.65}/>
+        </RoundedBox>
+        <mesh position={[0,.007,.072]}><boxGeometry args={[.019,.002,.001]}/><meshStandardMaterial color="#cfac72" metalness={.65}/></mesh>
+      </group>)}
+      <RoundedBox position={[0,y+.051,0]} args={[.54,.018,.166]} radius={.005} receiveShadow castShadow>
+        <meshStandardMaterial color="#74402a" roughness={.51}/>
       </RoundedBox>
-      <mesh userData={{roomNightFactor:.7}} position={[0, monitor.centerY, monitor.depth / 2 + .004]}>
-        <planeGeometry args={[monitor.width, monitor.height]} />
-        <meshStandardMaterial map={texture} emissiveMap={texture} emissive="#ffffff" emissiveIntensity={.28} roughness={.13} metalness={.08} toneMapped={false} />
-      </mesh>
-      <RoundedBox args={[monitor.width * .52, monitor.height * .48, .025]} radius={.008} smoothness={3} position={[0, monitor.centerY - .045, -.024]} castShadow><meshStandardMaterial color="#191e22" roughness={.61} metalness={.25} /></RoundedBox>
-      <mesh position={[0,monitor.centerY-.1,-.044]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.036,.036,.025,24]}/><meshStandardMaterial color="#353936" roughness={.38} metalness={.72}/></mesh>
-      <RoundedBox args={[.052, .25, .028]} radius={.006} smoothness={3} position={[0, surfaceY + .135, -.029]} castShadow>
-        <meshStandardMaterial color="#15181b" roughness={.32} metalness={.68} />
+      <RoundedBox position={[0,y+.066,-.015]} args={[.244,.012,.128]} radius={.005} castShadow receiveShadow>
+        <meshStandardMaterial color="#555b5c" roughness={.37} metalness={.72}/>
       </RoundedBox>
-      <RoundedBox args={[.29, .015, .19]} radius={.006} smoothness={3} position={[0, surfaceY + .0075, .02]} castShadow receiveShadow>
-        <meshStandardMaterial color="#141619" roughness={.35} metalness={.66} />
+      <RoundedBox position={[0,y+.156,-.057]} args={[.066,.17,.021]} radius={.006} castShadow>
+        <meshStandardMaterial color="#666d6c" roughness={.38} metalness={.78}/>
       </RoundedBox>
-      <mesh position={[monitor.width*.42,monitor.centerY-monitor.height/2-.006,monitor.depth/2+.001]}><circleGeometry args={[.0018,8]}/><meshBasicMaterial color="#cbd9bc"/></mesh>
-      <rectAreaLight userData={{roomNightIntensity:.2}} position={[0, monitor.centerY, monitor.depth + .24]} rotation={[0, 0, 0]} color="#ccd5d9" intensity={.35} width={monitor.width * .78} height={monitor.height * .72} />
+      <RoundedBox position={[-.055,y+.017,.014]} args={[.181,.034,.11]} radius={.007} castShadow>
+        <meshStandardMaterial color="#303635" roughness={.42} metalness={.64}/>
+      </RoundedBox>
+      {[-.109,-.084,-.059].map(x => <mesh key={x} position={[x,y+.017,.0695]}>
+        <boxGeometry args={[.014,.004,.001]}/><meshBasicMaterial color="#0e1113"/>
+      </mesh>)}
+      <mesh position={[.014,y+.017,.07]}><circleGeometry args={[.0014,10]}/><meshBasicMaterial color="#8ae3d6"/></mesh>
+      <rectAreaLight userData={{roomNightIntensity:2.1}} position={[0,m.centerY,face+.025]} rotation={[0,Math.PI,0]} color="#9abfe2" intensity={.85} width={m.width * 2} height={m.height * 2} />
     </DeskInteractiveItem>
   );
 }
 
 function DeskLamp({ surfaceY }: { surfaceY: number }) {
   const meta = META.lamp;
-  const { size } = useThree();
   const shade=useMemo(()=>new THREE.LatheGeometry([[.335,.915],[.34,.93],[.325,.955],[.26,1.035],[.15,1.12],[.045,1.145],[.035,1.13],[.135,1.1],[.245,1.014],[.313,.938],[.321,.92]].map(([r,y])=>new THREE.Vector2(r,y)),32),[]);
   useEffect(()=>()=>shade.dispose(),[shade]);
   return (
@@ -197,7 +209,7 @@ function DeskLamp({ surfaceY }: { surfaceY: number }) {
       <mesh geometry={shade} castShadow><meshPhysicalMaterial color="#363d32" roughness={.42} metalness={.28} clearcoat={.2} clearcoatRoughness={.4} side={THREE.DoubleSide}/></mesh>
       <mesh position={[0,.922,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.329,.007,8,32]}/><meshStandardMaterial color="#b09b71" roughness={.4} metalness={.7}/></mesh>
       <mesh position={[0, .95, 0]} scale={[1,.55,1]}><sphereGeometry args={[.095, 18, 12]} /><meshStandardMaterial color="#ffe1ac" emissive="#ffd099" emissiveIntensity={1.8} /></mesh>
-      <pointLight position={[0, .88, .02]} color="#ffd099" intensity={.72} distance={2.7} decay={2} castShadow={size.width >= 768} shadow-mapSize-width={256} shadow-mapSize-height={256} />
+      <pointLight position={[0, .84, .02]} color="#ffcd89" intensity={.85} distance={2.7} decay={2} />
     </DeskInteractiveItem>
   );
 }
@@ -216,14 +228,15 @@ function KeyboardAndMouse({ surfaceY }: { surfaceY: number }) {
     <>
       <DeskInteractiveItem position={[-.05, surfaceY + keyboard.height / 2 + .008, .35]} meta={META.keyboard}>
         <RoundedBox args={[keyboard.width, keyboard.height, keyboard.depth]} radius={.009} smoothness={4} castShadow>
-          <meshStandardMaterial color="#494d49" roughness={.46} metalness={.45} />
+          <meshStandardMaterial color="#293032" roughness={.46} metalness={.45} />
+        </RoundedBox>
+        <RoundedBox args={[keyboard.width-.016, .004, keyboard.depth-.009]} radius={.0018} position={[0,.012,0]}>
+          <meshStandardMaterial color="#101416" roughness={.84}/>
         </RoundedBox>
         <Keycaps />
       </DeskInteractiveItem>
       <DeskInteractiveItem position={[.28, surfaceY + mouse.height / 2 + .008, .36]} rotation={[0, -.08, 0]} meta={META.mouse}>
-        <mesh castShadow scale={[mouse.width / 2, mouse.height / 2, mouse.length / 2]}><sphereGeometry args={[1, 24, 16]} /><meshStandardMaterial color="#bab9ae" roughness={.61} /></mesh>
-        <mesh position={[0,mouse.height*.46,-.033]}><boxGeometry args={[.0008,.001,.023]}/><meshStandardMaterial color="#454941" roughness={.85}/></mesh>
-        <mesh position={[0, mouse.height * .45, -mouse.length * .16]}><boxGeometry args={[.008, .004, .026]} /><meshStandardMaterial color="#7b838b" roughness={.5} /></mesh>
+        <StudioMouse />
       </DeskInteractiveItem>
     </>
   );
@@ -298,6 +311,44 @@ export function DesktopPC({ groupRef }: { groupRef?: RefObject<THREE.Group | nul
   );
 }
 
+function DeskPad({ surfaceY }: { surfaceY: number }) {
+  const mat = DESK_OBJECT_DIMENSIONS.deskMat;
+  const grain = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 448;
+    const c = canvas.getContext("2d")!;
+    c.fillStyle = "#2a3333";
+    c.fillRect(0, 0, 1024, 448);
+    // Short, irregular fibres in the felt and a blind-stitched hem.
+    let seed = 9;
+    const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 50000; i++) {
+      c.fillStyle = next() < .5 ? "#deead717" : "#00000033";
+      c.fillRect(next() * 1024, next() * 448, next() * 3, 1);
+    }
+    c.setLineDash([4, 4]);
+    c.strokeStyle = "#b9b59b99";
+    c.strokeRect(7, 7, 1010, 434);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    return texture;
+  }, []);
+  useEffect(() => () => grain.dispose(), [grain]);
+  return <group position={[-.04,surfaceY+mat.height+.00012,.35]}>
+    <mesh rotation={[-Math.PI/2,0,0]} receiveShadow>
+      <planeGeometry args={[mat.width-.007,mat.depth-.007]}/>
+      <meshStandardMaterial map={grain} roughness={.96}/>
+    </mesh>
+    <group position={[-.01,.0001,0]} scale={[3.35,1,1.2]}><PropContact radius={.075} opacity={.72}/></group>
+    <group position={[.32,.0001,.01]} scale={[.64,1,1]}><PropContact radius={.053} opacity={.78}/></group>
+    <RoundedBox position={[-.01,.006,.111]} args={[.438,.012,.054]} radius={.0055} castShadow receiveShadow>
+      <meshStandardMaterial color="#62402f" roughness={.63}/>
+    </RoundedBox>
+  </group>;
+}
+
 export function DeskAccessories() {
   const { desk } = CENTRAL_WORKSPACE;
   const mat = DESK_OBJECT_DIMENSIONS.deskMat;
@@ -305,8 +356,9 @@ export function DeskAccessories() {
   return (
     <group>
       <RoundedBox args={[mat.width, mat.height, mat.depth]} radius={.018} smoothness={5} position={[-.04, surfaceY + mat.height / 2, .35]} receiveShadow castShadow>
-        <meshStandardMaterial color="#393d35" roughness={.96} />
+        <meshStandardMaterial color="#242d2f" roughness={.99} />
       </RoundedBox>
+      <DeskPad surfaceY={surfaceY} />
       <KeyboardAndMouse surfaceY={surfaceY} />
       <DeskLamp surfaceY={surfaceY} />
       <DeskPlant position={[-1.06, surfaceY + .06075, -.12]} scale={.45} meta={META.plantLeft} />
@@ -328,6 +380,7 @@ export function CentralWorkspace() {
   return (
     <group position={CENTRAL_WORKSPACE.position}>
       <group ref={deskBoundsRef}><OfficeDesk /></group>
+      <DeskContactShadows surfaceY={surfaceY} />
       <ChairMotion><OfficeChair /></ChairMotion>
       {/* Scale about the supporting surface, so every prop stays grounded.
           Move the enlarged arrangement back to keep the mat inside the edge. */}
