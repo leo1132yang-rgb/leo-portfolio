@@ -26,6 +26,11 @@ async function verify(browser, width, height) {
   });
   p.setDefaultTimeout(8500);
   const button = (name) => p.getByRole("button", { name, exact: true });
+  const setLanguage = async code => {
+    if (phone) await click(button(code === "EN" ? "打开探索导航" : "Open explore navigation"));
+    await click(button(code));
+    if (phone) await click(button(code === "EN" ? "Close navigation" : "关闭导航"));
+  };
   const click = (loc) => (phone ? loc.tap() : loc.click());
   const go = async (path) => {
     const r = await p.goto(base + "/projects" + path);
@@ -177,14 +182,12 @@ async function verify(browser, width, height) {
             "/projects/content/moss",
           );
         }
-        await click(button("EN"));
-        await button("CN").waitFor();
+        await setLanguage("EN");
         await check(group + "-" + slug + "-en");
-        await click(button("CN"));
-        await button("EN").waitFor();
-        if (slug !== slugs.at(-1)) await click(p.locator("main header a[data-turn='next']"));
+        await setLanguage("CN");
+        if (slug !== slugs.at(-1)) await click(p.locator("main a[data-turn='next']:visible").first());
       }
-      await click(p.locator("main header a[href$='#" + slugs.at(-1) + "']"));
+      await click(p.locator((phone ? "header.site-nav" : "main header") + " a[href$='#" + slugs.at(-1) + "']"));
       await p.waitForURL("**/projects/" + group + "#" + slugs.at(-1));
       await p.waitForTimeout(470);
       assert(

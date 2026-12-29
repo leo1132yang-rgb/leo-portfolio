@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "@/components/brand/BrandLink";
+import Link, { beforeRouteSnapshot, isDirectoryReturn } from "@/components/brand/BrandLink";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { CinemaButton, ProjectCinema, ThumbnailRail } from "./brand/ProjectCinema";
 import { Arrow, BrandHeader, BrandFooter } from "./brand/Brand";
-import { finishJourneyReturn, isJourneyViewport, readJourney, rememberJourney, rememberProjectFilter } from "@/lib/mobileJourney";
+import { isJourneyViewport, layoutTop } from "@/lib/mobileJourney";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
 import { featuredHref } from "@/hooks/useFeatured";
 import { useSelectionMotion } from "./brand/useSelectionMotion";
 import { catalogue } from "@/data/workCatalogue";
@@ -21,7 +22,7 @@ const compact = {
   brand: copy("品牌", "Brand"),
   design: copy("视觉", "Visual"),
   digital: copy("数字", "Digital"),
-  stories: copy("影像", "Stories"),
+  stories: copy("影像与写作", "Stories"),
 };
 type Filter = keyof typeof filters;
 const options = Object.keys(filters) as Filter[];
@@ -66,8 +67,9 @@ function toolbarBottom(anchor: HTMLElement) {
 }
 
 function Cards({
-  items, list, expanded, toggle,
+  items, list, expanded, toggle, phone,
 }: {
+  phone: boolean;
   items: readonly Project[];
   list: boolean;
   expanded: string[];
@@ -81,24 +83,35 @@ function Cards({
         const { name, kind, contents } = catalogue[p.id];
         const open = expanded.includes(p.id);
         const panel = "contents-" + p.id;
+        const grouped = phone && !!contents;
+        const card = (
+          <>
+            <WorkCover project={p} />
+            <div className={s.info + " " + b.approach}>
+              <small className={s.client}>{p.title[language]} <i>/</i> {kind[language]}</small>
+              <h3>{name[language]}</h3>
+              <p>{p.text[language]}</p>
+            </div>
+            {!grouped && <div className={s.go} aria-hidden><Arrow angle={-45} size={23} /></div>}
+          </>
+        );
+        const cardClass = s.card + " projects-gallery__card";
         return (
           <div key={p.id} className={s.entry}>
-            <div className={s.pair}>
-              <Link
-                id={p.id === "articles" ? "journal" : undefined}
-                href={"/projects/" + p.id}
-                prefetch={false}
-                className={s.card + " projects-gallery__card"}
-                style={{ animationDelay: i * 40 + "ms" }}
-              >
-                <WorkCover project={p} />
-                <div className={s.info + " " + b.approach}>
-                  <small className={s.client}>{p.title[language]} <i>/</i> {kind[language]}</small>
-                  <h3>{name[language]}</h3>
-                  <p>{p.text[language]}</p>
-                </div>
-                <div className={s.go} aria-hidden><Arrow angle={-45} size={23} /></div>
-              </Link>
+            <div className={s.pair} data-collection={grouped || undefined}>
+              {grouped ? (
+                <div className={cardClass}>{card}</div>
+              ) : (
+                <Link
+                  id={p.id === "articles" ? "journal" : undefined}
+                  href={"/projects/" + p.id}
+                  prefetch={false}
+                  className={cardClass}
+                  style={{ animationDelay: i * 40 + "ms" }}
+                >
+                  {card}
+                </Link>
+              )}
               {contents && (
                 <button
                   type="button"
@@ -156,6 +169,11 @@ function Cards({
                         </Link>
                       );
                     })}
+                    {grouped && (
+                      <Link href={"/projects/" + p.id} className={s.overview} prefetch={false}>
+                        {cn ? "查看完整合集" : "View collection"} <Arrow size={16} />
+                      </Link>
+                    )}
                   </nav>
                 </div>
               </div>
@@ -172,22 +190,25 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
   const { language } = useLanguage();
   const [active, setActive] = useState(0);
   useLayoutEffect(() => {
-    const source = new URLSearchParams(location.search).get("selected") || history.state?.leoFeature;
+    const source = history.state?.leoFeature || new URLSearchParams(location.search).get("selected");
     const index = selection.findIndex((item) => item.slug === source);
     if (index < 0) return;
     setActive(index);
-    if (location.hash === "#" + anchor) {
+    if (!mobile && location.hash === "#" + anchor) {
       const frame = requestAnimationFrame(() => {
         document.getElementById(anchor)?.scrollIntoView({ block: "start", behavior: "instant" });
       });
       return () => cancelAnimationFrame(frame);
     }
-  }, [anchor]);
+  }, [anchor, mobile]);
   const item = selection[active];
   function remember(slug: string) {
     history.replaceState({ ...history.state, leoFeature: slug }, "", "/#" + anchor);
   }
-  const { prints, change, swipe } = useSelectionMotion(active, selection.length, setActive, mobile);
+  const { prints, change, swipe } = useSelectionMotion(active, selection.length, (index) => {
+    setActive(index);
+    if (mobile) history.replaceState({ ...history.state, leoFeature: selection[index].slug }, "");
+  }, mobile);
   const photographs = (
     <div className={s.prints} ref={prints}>
       {selection.map((entry, i) => (
@@ -209,14 +230,13 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
     const cn = language === "cn";
     return (
       <section id={anchor} className={b.wrap + " " + s.picks} aria-labelledby="featured-title">
-        <p className={b.eyebrow}>Selected work</p>
         <div className={s.pickHead}>
           <h2 id="featured-title" className={b.pageTitle}>
             {cn ? "作品精选" : "Selected work"}
           </h2>
-          <a href="#projects" className={b.textLink}>
-            {cn ? "全部项目" : "All work"} <Arrow angle={90} size={16} />
-          </a>
+          <Link href="/projects" className={b.textLink}>
+            {cn ? "全部作品" : "All work"} <Arrow angle={-45} size={16} />
+          </Link>
         </div>
         <div {...swipe}>
           <Link
@@ -314,22 +334,29 @@ export function SelectedWork({ mobile = false }: { mobile?: boolean } = {}) {
   );
 }
 
-export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {}) {
-  const { language } = useLanguage(),
-    cn = language === "cn";
-  const Title = embedded ? "h2" : "h1";
-  const [filter, select] = useState<Filter>(() => {
-    if (embedded && window.location.hash === "#journal") return "all";
-    const last = embedded ? (readJourney()?.filter as Filter) : "all";
-    return options.includes(last) ? last : "all";
-  });
-  const [list, setList] = useState(() => embedded && (readJourney()?.list ?? true));
-  const [expanded, setExpanded] = useState<string[]>(() => {
-    const state = embedded ? readJourney() : null;
-    return state?.chapter === "projects" && state.pending ? state.directories ?? [] : [];
-  });
+type ReturnPoint = {
+  filter: Filter;
+  list: boolean;
+  y: number;
+  cinema?: string;
+  directories: string[];
+  href?: string;
+  top?: number;
+  width?: number;
+};
+const phoneKey = "leo-project-index-v1";
+
+export function ProjectsIndex() {
+  const { language } = useLanguage(), cn = language === "cn";
+  const phone = useMobileViewport();
+  const [filter, select] = useState<Filter>("all");
+  const [list, setList] = useState(false);
+  const [expanded, setExpanded] = useState<string[]>([]);
   function toggle(id: string) {
     setExpanded((open) => {
+      // Closing an earlier row while opening another would pull the target
+      // out from under a phone user's finger.
+      if (phone && !open.includes(id)) return [...open, id];
       if (open.includes(id)) return open.filter((key) => key !== id);
       const type = projects.find((p) => p.id === id)?.type;
       const peers = projects.filter((p) => p.type === type);
@@ -425,82 +452,73 @@ export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {})
     }
   }, [filter, list]);
 
-  // The desktop back link and browser Back should both lead to the same selection.
+  // Use the browser entry for a history traversal and the one-time saved
+  // position for the explicit return action. Measure a link, not the whole page.
   useLayoutEffect(() => {
-    function restoreCinema(id: string, category: Filter) {
-      const entry = projects.find((p) => p.id === id && (category === "all" || p.type === category));
-      if (entry) setCinema(entry);
-    }
-    if (embedded) {
-      const saved = readJourney();
-      if (
-        saved?.pending &&
-        saved.chapter === "projects" &&
-        saved.cinema &&
-        (!location.hash || location.hash === "#projects" || history.state?.leoMobileJourneyReturn)
-      )
-        restoreCinema(saved.cinema, saved.filter as Filter);
-      return;
-    }
-    // Browser Back from a direct phone visit returns to /projects, outside MobileJourney.
-    const phone = isJourneyViewport();
-    if (phone) setList(true);
+    const compact = isJourneyViewport();
+    const key = compact ? phoneKey : desktopKey;
+    const requested = new URLSearchParams(location.search).get("group") as Filter;
+    if (compact) setList(true);
+    if (options.includes(requested)) select(requested);
+    let saved: ReturnPoint | undefined;
     try {
-      const previous = phone && history.state?.leoMobileJourneyReturn ? readJourney() : null;
-      const saved = phone ? previous : JSON.parse(sessionStorage.getItem(desktopKey) || "null");
-      if (phone && (!previous?.pending || previous.chapter !== "projects")) return;
-      if (!saved || !options.includes(saved.filter)) return;
-      select(saved.filter);
-      setList(saved.list);
-      setExpanded(saved.directories ?? []);
-      if (saved.cinema) restoreCinema(saved.cinema, saved.filter);
-      let cancelled = false;
-      queueMicrotask(() => {
-        if (cancelled) return;
-        window.scrollTo({ top: saved.y, behavior: "instant" });
-        if (previous) return finishJourneyReturn(previous);
-        try {
-          sessionStorage.removeItem(desktopKey);
-        } catch {}
-      });
-      return () => {
-        cancelled = true;
-      };
-    } catch {
-      /* Storage is optional. */
+      if (compact) saved = history.state?.leoWork;
+      if (!saved && (!compact || isDirectoryReturn())) {
+        saved = JSON.parse(sessionStorage.getItem(key) || "null");
+      }
+    } catch { return; }
+    if (!saved || !options.includes(saved.filter) || location.hash ||
+        (requested && requested !== saved.filter)) return;
+    const point = saved;
+    select(point.filter);
+    setList(point.list);
+    setExpanded(point.directories ?? []);
+    if (point.cinema) {
+      setCinema(projects.find(p => p.id === point.cinema &&
+        (point.filter === "all" || p.type === point.filter)) ?? null);
     }
-  }, [embedded]);
+    const restore = () => {
+      if (compact && !requested && point.filter !== "all") {
+        history.replaceState({ ...history.state, leoWork: point }, "", "/projects?group=" + point.filter);
+      }
+      const row = point.href && Array.from(section.current?.querySelectorAll("a") || [])
+        .find(a => a.getAttribute("href") === point.href && a.getClientRects().length);
+      const y = row && point.top != null && !point.cinema
+        ? layoutTop(row) - (point.width === innerWidth ? point.top : Math.max(118, Math.min(point.top, innerHeight / 2)))
+        : point.y;
+      window.scrollTo({ top: y, behavior: "instant" });
+      try { sessionStorage.removeItem(key); } catch { /* The history entry is enough. */ }
+    };
+    if (beforeRouteSnapshot(restore)) return;
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const items = projects.filter((p) => filter === "all" || p.type === filter);
   const content = (
     <section
       ref={section}
       className={b.wrap + " " + s.work}
-      data-embedded={embedded}
+      id="projects"
       data-filter={filter}
       onClickCapture={(event) => {
         if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const href = (event.target as Element).closest("a")?.getAttribute("href");
-        if (!href?.startsWith("/projects/") && !href?.startsWith("/cases/")) return;
-        if (embedded) rememberJourney("projects", filter, href, cinema?.id, expanded);
-        else {
-          // On phones the case back link opens the home chapter, even from a direct /projects visit.
-          if (isJourneyViewport()) {
-            rememberJourney("projects", filter, href, cinema?.id, expanded);
-            return;
-          }
-          try {
-            sessionStorage.setItem(
-              desktopKey,
-              JSON.stringify({ filter, list, y: scrollY, cinema: cinema?.id, directories: expanded }),
-            );
-          } catch {}
-        }
+        const link = (event.target as Element).closest("a");
+        const href = link?.getAttribute("href");
+        if (!link || (!href?.startsWith("/projects/") && !href?.startsWith("/cases/"))) return;
+        const point: ReturnPoint = {
+          filter, list, y: scrollY, cinema: cinema?.id, directories: expanded,
+          href, top: layoutTop(link) - scrollY, width: innerWidth,
+        };
+        if (phone) history.replaceState({ ...history.state, leoWork: point }, "");
+        try {
+          sessionStorage.setItem(phone ? phoneKey : desktopKey, JSON.stringify(point));
+        } catch { /* The history entry is enough. */ }
       }}
     >
       <header className={s.heading}>
         <div>
           <p className={b.eyebrow}>Work index</p>
-          <Title className={b.pageTitle}>{cn ? "项目作品" : "Projects"}</Title>
+          <h1 className={b.pageTitle}>{cn ? "项目作品" : "Projects"}</h1>
         </div>
         <CinemaButton items={items} open={() => setCinema(items[0])} />
       </header>
@@ -521,7 +539,13 @@ export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {})
                 if (key === filter) return;
                 beforeChange(false);
                 select(key);
-                if (embedded) rememberProjectFilter(key);
+                if (phone) {
+                  const url = new URL(location.href);
+                  url.hash = "";
+                  if (key === "all") url.searchParams.delete("group");
+                  else url.searchParams.set("group", key);
+                  history.replaceState({ ...history.state, leoWork: null }, "", url);
+                }
               }}
             >
               <i aria-hidden="true" />
@@ -564,26 +588,22 @@ export function ProjectsIndex({ embedded = false }: { embedded?: boolean } = {})
         if (!group.length) return null;
         return (
           <section key={key} className={s.discipline} data-discipline={key} aria-label={label[language]}>
-            <div className={s.groupName} hidden={filter !== "all"}>
+            <div className={s.groupName} hidden={!phone && filter !== "all"}>
               <span>0{i + 1}</span>
               <h2>{label[language]}</h2>
               {cn && <small>{label.en}</small>}
             </div>
-            <Cards items={group} list={list} expanded={expanded} toggle={toggle} />
+            <Cards phone={phone} items={group} list={list} expanded={expanded} toggle={toggle} />
           </section>
         );
       })}
-      {!embedded && (
-        <Link href="/profile" className={s.next + " " + b.textLink}>
+      <Link href="/profile" className={s.next + " " + b.textLink}>
           {cn ? "了解我的经历" : "Read my profile"}
           <Arrow angle={-45} />
-        </Link>
-      )}
+      </Link>
     </section>
   );
-  return embedded ? (
-    content
-  ) : (
+  return (
     <div className={b.frame}>
       <BrandHeader page="projects" />
       <main>{content}</main>

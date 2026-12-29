@@ -31,8 +31,9 @@ export function usePhotoDrag(step: (delta: number) => void) {
       const el = e.currentTarget;
       const dx = e.clientX - start.x;
       if (!start.moving) {
-        if (Math.abs(dx) < 7) return;
-        if (Math.abs(e.clientY - start.y) > Math.abs(dx)) {
+        const dy = Math.abs(e.clientY - start.y);
+        if (Math.max(Math.abs(dx), dy) < 9) return;
+        if (dy * 1.25 >= Math.abs(dx)) {
           drag.current = null;
           return;
         }

@@ -45,6 +45,11 @@ const routes = [
       });
       const btn = (name) => p.getByRole("button", { name, exact: true });
       const wait = (n) => p.waitForTimeout(n);
+      const setLanguage = async code => {
+        if (mobile) await click(btn(code === "EN" ? "打开探索导航" : "Open explore navigation"));
+        await click(btn(code));
+        if (mobile) await click(btn(code === "EN" ? "Close navigation" : "关闭导航"));
+      };
       const click = async (target) => {
         await target.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
         await (mobile ? target.tap() : target.click());
@@ -377,11 +382,11 @@ const routes = [
             await click(btn("关闭视频"));
           }
           if (name !== "cases") {
-            await click(btn("EN"));
+            await setLanguage("EN");
             await wait(110);
             await shot(name + "-en");
             assert(!/[\u4e00-\u9fff]/.test(await p.locator("main h1").innerText()));
-            await click(btn("CN"));
+            await setLanguage("CN");
           }
         }
         assert.deepEqual(errors, []);

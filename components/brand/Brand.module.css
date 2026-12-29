@@ -801,10 +801,14 @@
     --gutter: clamp(19px, 6vw, 34px);
     --chapter-space: clamp(46px, 12vw, 76px);
     --chapter-title: clamp(32px, 8.8vw, 48px);
-    --nav: calc(68px + env(safe-area-inset-top));
+    --nav: calc(56px + env(safe-area-inset-top));
+  }
+  .frame .header {
+    backdrop-filter: none;
+    transition: color .2s, background-color .2s;
   }
   .frame .header:not([data-glass="true"], [data-light="true"]) {
-    background: rgb(16 20 23 / 96%);
+    background: var(--paper);
   }
   .frame .header,
   .menuTop {
@@ -814,28 +818,51 @@
     display: flex;
     justify-content: space-between;
   }
-  .links,
-  .navRight .contact {
+  :global(html):has(.frame) { scroll-behavior: auto; }
+  .navRight .contact, .navRight .lang, .links a:is([data-page="home"], [data-page="world"]) {
     display: none;
   }
-  .navRight {
-    gap: clamp(0px, 5vw - 17px, 12px);
-  }
-  .hamburger {
+  .navRight { gap: 0; }
+  .navRight > button { margin: 0; }
+  .header .links {
     display: flex;
-    width: 44px;
+    gap: clamp(0px, 2vw, 18px);
+    margin-left: auto;
+    margin-right: clamp(4px, 3vw, 18px);
   }
-  .lang button {
+  .header .links a:is([data-page="projects"], [data-page="profile"]) {
+    display: inline-flex;
+    align-items: center;
+  }
+  .header .links a {
     min-width: 44px;
+    min-height: 44px;
+    padding: 0 4px;
+    justify-content: center;
+    font-weight: 500;
+    line-height: 1.3;
+    font-size: 15px;
+    opacity: 1;
   }
+  .header .links a[data-page="projects"] { order: -1; }
+  .header .links a[aria-current] { color: var(--gold); }
+  .header .links a::after, .header .links .marker { display: none; }
+  .hamburger { display: flex; width: 44px; }
+  .menuTop .lang { margin-left: auto; }
+  .menuTop .lang button { min-width: 44px; font: 600 14px/1 sans-serif; text-align: center; }
   .lang button + button { margin-left: 0; }
   .lang button + button::before { left: 0; }
-  .header .logo { min-height: 44px; white-space: nowrap; }
+  .header .logo { min-height: 44px; white-space: nowrap; font-size: 23px; gap: 7px; }
+  .header .logo .sun { width: 25px; height: 25px; }
   .header .trail {
-    max-width: calc(100% - 178px - clamp(0px, 10vw - 34px, 24px));
-    font-size: 16px;
+    flex: 1;
+    max-width: none;
+    font: 500 15px/1.35 "Helvetica Neue", "PingFang SC", sans-serif;
     gap: 7px;
   }
+  .header .trail:lang(en) { font-size: 14px; }
+  .header .trail span { white-space: normal; overflow-wrap: anywhere; }
+  .header .trail:active, .links a:active { opacity: .65; }
   .drawer {
     padding-block-end: max(26px, env(safe-area-inset-bottom));
     overscroll-behavior: contain;
@@ -864,16 +891,6 @@
     padding: 0 21px;
     min-height: 50px;
   }
-  /* The eight-pixel anchor allowance belongs to the arriving chapter. */
-  .frame [data-mobile-chapter="profile"]::before,
-  .frame [data-mobile-chapter="projects"]::before {
-    content: "";
-    position: absolute;
-    inset: -9px 0 auto;
-    height: 10px;
-    background: var(--paper);
-    pointer-events: none;
-  }
   .closing .signature {
     position: absolute;
     right: 0;
@@ -899,7 +916,12 @@
   }
 }
 @media (max-width: 350px) {
-  .header .logo { font-size: 23px; gap: 5px; }
+  .header .logo { font-size: 20px; gap: 5px; }
+  .header .links { margin-right: 0; gap: 0; }
+  .header .links a, .header .trail { font-size: 14px; }
+  .header .links a:lang(en) { font-size: 13px; }
+  .header .trail:lang(en) { font-size: 13px; }
+  .navRight .hamburger { justify-content: center; margin-right: -8px; }
   .menuSound button { font-size: 13px; }
   .menuActions { gap: 10px; }
   .menuSound { flex: 1; justify-content: flex-end; }

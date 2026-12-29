@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import dynamic from "next/dynamic";
+import Link from "./brand/BrandLink";
 import { ToolStrip } from "./brand/HomeStudio";
 import { Showreel } from "./brand/Showreel";
 import { Arrow } from "./brand/Brand";
@@ -128,10 +129,15 @@ export function LeoHero({ embedded = false }: { embedded?: boolean }) {
               )}
             </p>
             <div className={s.actions}>
-              <a href={embedded ? "#featured" : "#projects"}>
-                {cn ? "浏览精选" : "Selected work"}
-                <Arrow angle={90} size={19} />
-              </a>
+              {embedded ? (
+                <Link href="/projects">
+                  {cn ? "浏览全部作品" : "All projects"} <Arrow angle={-45} size={18} />
+                </Link>
+              ) : (
+                <a href="#projects">
+                  {cn ? "浏览精选" : "Selected work"} <Arrow angle={90} size={19} />
+                </a>
+              )}
               <button
                 className={s.reel}
                 onClick={() => setPlaying("reel")}

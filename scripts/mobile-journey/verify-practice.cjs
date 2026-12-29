@@ -56,18 +56,18 @@ async function verify(browser, width) {
     await hit(item.locator("summary"));
     await hit(item.locator('a[href="/projects/brand-strategy?profile=04"]'));
     await main.locator('[data-practice="brand-strategy"]').waitFor();
-    const back = main.locator('header a[data-turn="back"]');
+    const back = p.locator(phone ? "header.site-nav [data-turn=back]" : "main header a[data-turn=back]");
     assert.match(await back.innerText(), /个人履历/);
     await hit(back);
     await item.locator("details[open]").waitFor();
     if (phone) {
       await visit("/projects");
-      await p.locator('[data-embedded="false"] [data-layout="list"]').first().waitFor();
+      await p.locator('#projects [data-layout="list"]').first().waitFor();
       await hit(button("品牌策略与运营"));
       await hit(p.locator('.projects-gallery__card[href="/projects/user-operations"]'));
       await main.locator("#segments").waitFor();
       await hit(back);
-      await p.locator("[data-mobile-journey] .projects-gallery__filters").waitFor();
+      await p.locator("#projects .projects-gallery__filters").waitFor();
       assert.equal(await button("品牌策略与运营").getAttribute("aria-pressed"), "true");
       await hit(button("全部"));
     }
@@ -76,7 +76,10 @@ async function verify(browser, width) {
     await p.waitForTimeout(620);
     await hit(button("品牌策略与运营"));
     assert.equal(await p.locator(".projects-gallery__card").count(), 3);
-    await hit(p.locator('.projects-gallery__card[href="/projects/brand-strategy"]'));
+    if (phone) {
+      await hit(p.locator('[aria-controls=contents-brand-strategy]'));
+      await hit(p.locator('#contents-brand-strategy a[href="/projects/brand-strategy"]'));
+    } else await hit(p.locator('.projects-gallery__card[href="/projects/brand-strategy"]'));
     const exhibit = main.locator("#crown");
     await hit(main.locator('a[href="/projects/brand-strategy/zhai-crown"]:visible').first());
     await p.waitForTimeout(900);
@@ -107,7 +110,10 @@ async function verify(browser, width) {
     await hit(exhibit.getByRole("button", { name: /看珠结片段/ }));
     await p.waitForFunction(() => document.querySelector("dialog video")?.currentTime >= 111);
     await hit(button("关闭视频"));
-    await hit(main.locator('header a[href="/projects/brand-strategy/luanfeng"]:visible').first());
+    if (phone) {
+      await hit(p.locator("header.site-nav button[aria-haspopup=dialog]").first());
+      await hit(p.locator('dialog[open] a[href="/projects/brand-strategy/luanfeng"]'));
+    } else await hit(main.locator('header a[href="/projects/brand-strategy/luanfeng"]:visible').first());
     await p.waitForTimeout(600);
     const series = main.locator("#luanfeng");
     for (const label of ["日常自戴", "新婚赠礼", "婚礼主角"]) {
@@ -184,7 +190,7 @@ async function verify(browser, width) {
     assert.match(await series.innerText(), /有效咨询率/);
     await hit(back);
     await main.locator("#case-luanfeng").waitFor();
-    await hit(main.locator('header a[data-turn="next"]'));
+    await hit(main.locator('a[data-turn="next"]:visible').first());
     const story = main.locator("#storyboard");
     await story.waitFor();
     assert.match(await main.locator("h1").innerText(), /iPhone Duo/);
@@ -227,7 +233,7 @@ async function verify(browser, width) {
     );
     assert.match(totals[2], /48,000/);
     await check("duo");
-    await hit(main.locator('header a[data-turn="next"]'));
+    await hit(main.locator('a[data-turn="next"]:visible').first());
     const coffee = main.locator("#coffee");
     await coffee.waitFor();
     const operations = main.locator('[data-practice="user-operations"]');

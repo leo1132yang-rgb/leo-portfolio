@@ -64,19 +64,23 @@ const sizes = process.argv.slice(2);
         await click(btn("下一张"));
         await wait(620);
         await shot("coast");
+        if (phone) await click(btn("打开探索导航"));
         await click(btn("EN"));
+        if (phone) await click(btn("Close navigation"));
         await click(btn("Next photo"));
         await wait(640);
         await shot("en");
+        if (phone) await click(btn("Open explore navigation"));
         await click(btn("CN"));
+        if (phone) await click(btn("关闭导航"));
         await wait(100);
         if (phone) {
           await click(btn("打开探索导航"));
           await shot("drawer");
           await click(p.getByRole("dialog").getByRole("link", { name: /个人履历/ }));
           await wait(1150);
-          assert.equal(new URL(p.url()).hash, "#profile");
-          assert(Math.abs((await p.locator("#profile").boundingBox()).y - 76) < 14, "profile position");
+          assert.equal(new URL(p.url()).pathname, "/profile");
+          assert.equal(await y(), 0, "profile position");
         } else {
           await click(link("向下探索"));
           await wait(1100);
@@ -112,12 +116,7 @@ const sizes = process.argv.slice(2);
         await click(p.locator("#coordinate-02 summary"));
         await p.locator("#coordinate-02 details[open]").waitFor();
         await shot("open");
-        await click(
-          p
-            .locator('header.site-nav a[href="/projects"]')
-            .or(p.locator('#profile a[href="#projects"]'))
-            .first(),
-        );
+        await click(p.locator('header.site-nav a[href="/projects"]'));
         await wait(1000);
         const work = p.locator(phone ? "#projects" : "main");
         await work.locator(".projects-gallery__filters").waitFor();
@@ -127,7 +126,7 @@ const sizes = process.argv.slice(2);
           await wait(120);
           assert.equal(await work.locator(".projects-gallery__card").count(), count);
         }
-        await click(btn("列表视图"));
+        if (!phone) await click(btn("列表视图"));
         await shot("list");
         const article = work.locator('a[href="/projects/articles"]');
         await reveal(article);
@@ -136,15 +135,15 @@ const sizes = process.argv.slice(2);
         await p.waitForURL("**/projects/articles");
         await shot("writing");
         assert.equal(await p.locator("main ol a").count(), 9);
-        await click(link("返回项目作品"));
-        await p.waitForURL(phone ? "**/#projects" : "**/projects");
+        await click(phone ? p.locator("header.site-nav [data-turn=back]") : link("返回项目作品"));
+        await p.waitForURL(phone ? "**/projects?group=stories" : "**/projects");
         await wait(750);
         const after = await y();
         console.log(size, "return", before, after, JSON.stringify(errors));
-        assert.equal(await btn("列表视图").getAttribute("aria-pressed"), "true");
+        assert.equal(await work.locator("[data-layout=list]").count(), 1);
         assert.equal(await btn("影像与写作").getAttribute("aria-pressed"), "true");
         assert(Math.abs(after - before) < 10, "return scroll " + before + " vs " + after);
-        if (phone) assert.equal(await p.locator("#coordinate-01 details").evaluate((e) => e.open), true);
+        if (phone) assert.equal(await p.locator("#timeline").count(), 0);
         await click(btn("画廊视图"));
         await click(btn("影像与写作"));
         await wait(450);
@@ -165,7 +164,9 @@ const sizes = process.argv.slice(2);
         await wait(700);
         assert.equal(await btn("影像与写作").getAttribute("aria-pressed"), "true");
         assert(Math.abs(scroll - (await y())) < 10, "back scroll " + scroll + " vs " + (await y()));
+        if (phone) await click(btn("打开探索导航"));
         await click(btn("EN"));
+        if (phone) await click(btn("Close navigation"));
         await shot("englishwork");
         await click(btn("All"));
         await shot("all");

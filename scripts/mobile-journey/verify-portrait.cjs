@@ -128,11 +128,7 @@ async function checkBackground(page) {
         window.scrollTo({ top: end - innerHeight, behavior: "instant" });
       });
       await checkBackground(p);
-      if (phone)
-        await p
-          .locator("#profile")
-          .evaluate((n) => n.scrollIntoView({ block: "start", behavior: "instant" }));
-      else await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await checkPhoto();
       await p.emulateMedia({ reducedMotion: "reduce" });
       await replay.waitFor({ state: "hidden" });
@@ -143,11 +139,11 @@ async function checkBackground(page) {
       if (!phone) await checkPointer(p, true);
       if (phone) {
         const bg = p.locator("[data-profile-background] canvas");
-        await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await p.locator('header.site-nav a[href="/projects"]').tap();
+        await p.locator("#projects[data-filter]").waitFor();
         await bg.waitFor({ state: "detached" });
-        await p
-          .locator("#profile")
-          .evaluate((node) => node.scrollIntoView({ block: "start", behavior: "instant" }));
+        await p.locator('header.site-nav a[href="/profile"]').tap();
+        await p.locator('[data-profile-background][data-reduced="true"]').waitFor();
         await checkBackground(p);
       }
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

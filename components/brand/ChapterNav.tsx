@@ -7,7 +7,9 @@ import s from "./ChapterNav.module.css";
 
 type Chapters = readonly (readonly string[])[];
 const num = (i: number) => String(i).padStart(2, "0");
-const motion = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+const motion = (distance = 0) =>
+  Math.abs(distance) > innerHeight * 1.4 || matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "instant" : "smooth";
 
 export function ChapterNav({ items, label }: { items: Chapters; label?: string }) {
   const { language } = useLanguage();
@@ -97,15 +99,15 @@ export function ChapterNav({ items, label }: { items: Chapters; label?: string }
     history.replaceState(history.state, "", "#" + key);
     if (!target.matches("a,button,[tabindex]")) target.tabIndex = -1;
     target.focus({ preventScroll: true });
-    target.scrollIntoView({ behavior: motion(), block: "start" });
+    target.scrollIntoView({ behavior: motion(target.getBoundingClientRect().top), block: "start" });
   }
   return (
     <nav data-chapters="" ref={bar} className={s.bar} aria-label={label || (cn ? "案例章节" : "Case chapters")}>
       <button type="button" className={s.toggle} ref={toggle} aria-controls={id} aria-expanded={open}
         aria-label={(cn ? "章节目录，当前 " : "Chapters, current ") + name(active)}
         onClick={() => setOpen(!open)}>
-        <span>{num(active + 1)} / {num(items.length)}</span>
-        {name(active)}
+        <span>{cn ? "目录" : "Chapters"}</span>
+        <b>{name(active)}</b>
         <Arrow angle={open ? -90 : 90} size={15} />
       </button>
       <div id={id} data-open={open} className={s.links}>
@@ -128,7 +130,7 @@ export function ChapterNav({ items, label }: { items: Chapters; label?: string }
           history.replaceState(history.state, "", location.pathname + location.search);
           const heading = bar.current?.closest("main")?.querySelector("h1");
           if (heading) { heading.tabIndex = -1; heading.focus({preventScroll: true}); }
-          window.scrollTo({top:0, behavior: motion()});
+          window.scrollTo({top:0, behavior: motion(scrollY)});
         }}><Arrow angle={-90} size={17} /></button>
     </nav>
   );

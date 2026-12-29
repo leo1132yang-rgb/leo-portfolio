@@ -48,7 +48,12 @@
 }
 @media(max-width:960px) {
   .bar { gap: 0; }
-  .bar .toggle { overflow: hidden; text-overflow: ellipsis; }
+  .bar .toggle { min-width: 0; }
+  .bar .toggle b { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .bar .toggle span { color: var(--sub); font: inherit; opacity: 1; }
+  .bar .toggle span::after { content: " /"; margin-left: 3px; color: var(--line); }
+  .bar :is(a,button) { min-height: 44px; }
+  .bar { backdrop-filter: none; background: var(--paper); }
   .bar .toggle { display: flex; flex: 1; justify-content: flex-start; color: var(--accent); }
   .bar .next { display: flex; padding: 0 7px; }
   .links {
@@ -70,4 +75,3 @@
   .links a[aria-current]::before { content:""; width: 5px; height: 5px; background: currentColor; border-radius: 50%; position: absolute; right: 3px; }
 }
 @keyframes enter { from { opacity: 0; translate: 0 -5px; } }
-@media(max-width:370px) { .bar .toggle span { display: none; } }

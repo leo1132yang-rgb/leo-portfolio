@@ -94,8 +94,9 @@ export function useSelectionMotion(index: number, count: number, select: (i: num
         if (!start || e.pointerId !== start.id || !surface) return;
         const dx = e.clientX - start.x;
         if (!suppressClick.current) {
-          if (Math.abs(dx) < 7) return;
-          if (Math.abs(e.clientY - start.y) > Math.abs(dx)) {
+          const dy = Math.abs(e.clientY - start.y);
+          if (Math.max(Math.abs(dx), dy) < 9) return;
+          if (dy * 1.25 >= Math.abs(dx)) {
             drag.current = null;
             return;
           }

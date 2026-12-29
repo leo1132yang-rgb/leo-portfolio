@@ -3,6 +3,7 @@
 import Link, { useRouteArrival } from "./BrandLink";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useMobileViewport, useReadingPosition } from "@/hooks/useMobileViewport";
 import { worldName } from "@/data/worldCopy";
 import s from "./Brand.module.css";
 import { useGlobalAudio } from "@/hooks/useGlobalAudio";
@@ -146,19 +147,23 @@ export function BrandHeader({
   page,
   continuous = false,
   trail,
+  phoneTools,
 }: {
   page: "home" | "profile" | "projects";
   continuous?: boolean;
+  phoneTools?: React.ReactNode;
   trail?: { href: string; label: string; title: string; art: string };
 }) {
   const { language, setLanguage } = useLanguage(),
     cn = language === "cn";
   useRouteArrival();
+  useReadingPosition();
+  const phone = useMobileViewport();
   const [active, select] = useState<string>(page);
   const [scrolled, setScrolled] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   const card = useRef<HTMLDialogElement>(null);
-  const href = (item: (typeof links)[number]) => (continuous ? "#" + item.id : item.href);
+  const href = (item: (typeof links)[number]) => (continuous && (item.id === "world" || item.id === "home") ? "#" + item.id : item.href);
   const [light, setLight] = useState(false);
   const threshold = trail ? 96 : 24;
   useLayoutEffect(() => {
@@ -206,18 +211,35 @@ export function BrandHeader({
       <Arrow size={16} angle={-45} />
     </button>
   );
+  const languages = (
+    <div className={s.lang} aria-label={cn ? "语言" : "Language"}>
+      {(["cn", "en"] as const).map(code => (
+        <button key={code} type="button" aria-pressed={language === code} onClick={() => setLanguage(code)}>
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
   const navigation = (drawer: boolean) => (
     <nav className={drawer ? s.drawerLinks : s.links} aria-label={cn ? "主导航" : "Main navigation"}>
       {links.map((item, i) => (
         <Link
           key={item.id}
           href={href(item)}
+          data-page={item.id}
           prefetch={false}
           aria-current={active === item.id ? "page" : undefined}
-          onClick={() => menu.current?.close()}
+          onClick={event => {
+            menu.current?.close();
+            if (phone && item.href === location.pathname && item.id === "projects") {
+              event.preventDefault();
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }
+          }}
         >
           {drawer && <small>0{i + 1}</small>}
-          {item[language]}
+          {!drawer && phone && item.id === "projects" ? (cn ? "作品" : "Work")
+            : !drawer && phone && item.id === "profile" ? (cn ? "履历" : "Profile") : item[language]}
           {!drawer && active === item.id && <i aria-hidden className={s.marker} />}
           {drawer && <Arrow angle={-45} />}
         </Link>
@@ -228,17 +250,17 @@ export function BrandHeader({
     <>
       <header className={s.header + " site-nav"} data-light={light} data-glass={page === "home" && !scrolled}>
         <div className={s.wrap}>
-          {trail && scrolled ? (
+          {trail && (phone || scrolled) ? (
             <Link
               className={s.trail}
               href={trail.href}
               title={trail.label}
-              aria-label={trail.title + " · " + trail.label}
+              aria-label={phone ? trail.label : trail.title + " · " + trail.label}
               data-turn="back"
               data-return-art={trail.art}
             >
               <Arrow angle={180} size={19} />
-              <span>{trail.title}</span>
+              <span>{phone ? trail.label : trail.title}</span>
             </Link>
           ) : (
             <Link className={s.logo} href={href(links[0])} aria-label={cn ? "李阳 Leo 首页" : "Leo Li home"}>
@@ -246,21 +268,10 @@ export function BrandHeader({
               Leo Li
             </Link>
           )}
-          {navigation(false)}
+          {phone && trail ? phoneTools : navigation(false)}
           <div className={s.navRight}>
             <WorkFinder />
-            <div className={s.lang} aria-label={cn ? "语言" : "Language"}>
-              {(["cn", "en"] as const).map((code) => (
-                <button
-                  type="button"
-                  key={code}
-                  aria-pressed={language === code}
-                  onClick={() => setLanguage(code)}
-                >
-                  {code.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            {!phone && languages}
             {contact}
             <button
               className={s.hamburger}
@@ -281,6 +292,7 @@ export function BrandHeader({
             <Sun />
             Leo Li
           </span>
+          {phone && languages}
           <button onClick={() => menu.current?.close()} aria-label={cn ? "关闭导航" : "Close navigation"}>
             ×
           </button>
@@ -351,7 +363,7 @@ export function BrandFooter({ continuous = false }: { continuous?: boolean }) {
         <div className={s.footerLinks}>
           <span>© {new Date().getFullYear()} Leo Li</span>
           {links.slice(1).map((item) => (
-            <Link key={item.id} prefetch={false} href={continuous ? "#" + item.id : item.href}>
+            <Link key={item.id} prefetch={false} href={continuous && (item.id === "world" || item.id === "home") ? "#" + item.id : item.href}>
               {item[language]}
             </Link>
           ))}

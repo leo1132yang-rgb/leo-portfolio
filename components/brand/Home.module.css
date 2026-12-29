@@ -1051,3 +1051,15 @@ p.role {
     color: #101417;
   }
 }
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero:global(.leo-hero) { min-height: max(516px, 82svh); }
+  .cover { padding-top: calc(var(--nav) + clamp(22px, 4.2svh, 50px)); padding-bottom: 120px; }
+  .intro .name { width: min(74vw, 43svh, 400px); margin-block: 12px 16px; }
+  .intro .bio { font-size: clamp(14px, 3.85vw, 17px); margin-top: 12px; }
+  .intro .actions { gap: clamp(12px, 4vw, 22px); margin-top: 18px; }
+  .intro .actions a { padding-inline: clamp(13px, 4vw, 21px); }
+  .rail { bottom: 14px; }
+  .hero .intro, .hero .photos { animation: none; }
+  .photo[data-photo="hualien"] img { animation: none; }
+}

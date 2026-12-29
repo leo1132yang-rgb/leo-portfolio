@@ -61,10 +61,10 @@ async function check(browser, width) {
     await at(collection+"?featured=luanfeng");
     await click("#related a");
     await at(crown+"?featured=luanfeng&via=luanfeng");
-    await click("main header a[data-turn=back]");
+    await click(mobile ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]");
     await at(collection+"?featured=luanfeng#related");
     assert((await page.locator("#related").boundingBox()).y < 240);
-    assert.match(await page.locator('main header a[data-turn=back]').first().getAttribute("href"),/^\/\?selected=luanfeng#/);
+    assert.match(await page.locator(mobile ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]").first().getAttribute("href"),/^\/\?selected=luanfeng#/);
     await go(crown);
     await click('#related a[href*="film-silk-road"]');
     await page.locator("dialog[open] video").waitFor();
@@ -80,7 +80,7 @@ async function check(browser, width) {
     await go("/projects/videos#film-zhai-crown");
     await click('dialog[open] a[href*="/zhai-crown?via=clip-"]');
     await at(crown+"?via=clip-zhai-crown");
-    await click("main header a[data-turn=back]");
+    await click(mobile ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]");
     await at("/projects/videos#still-zhai-crown");
     const still = await page.locator("#still-zhai-crown").boundingBox();
     assert(still.y >= 105 && still.y < 320,"film list y " + still.y);
@@ -89,7 +89,7 @@ async function check(browser, width) {
     await chapter("implementation");
     await click('#related a[href*="user-operations"]');
     await at("/projects/user-operations?via=platform");
-    await click("main header a[data-turn=back]");
+    await click(mobile ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]");
     await at("/projects/platform#related");
     assert.deepEqual(errors,[]);
     console.log("PASS",width,"legacy links, chapter clearance, related works, featured and film returns");

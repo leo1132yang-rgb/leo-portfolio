@@ -1,27 +1,31 @@
-'use client';
-import { useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { useMobileViewport } from '@/hooks/useMobileViewport';
+"use client";
+import { useLayoutEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { isJourneyViewport } from "@/lib/mobileJourney";
 
-// Existing category return links remain valid URLs. On mobile their normal
-// same-tab click returns to the continuous Projects chapter, including direct visits.
+// Keep bookmarks to the former continuous phone page working. Normal links
+// use real routes, so browser Back and the site's back link share a destination.
 export function MobileJourneyNavigation() {
-  const mobile = useMobileViewport();
   const pathname = usePathname();
   const router = useRouter();
-  useEffect(() => {
-    if (!mobile || !/^\/(projects\/|cases\/|work\/)/.test(pathname)) return;
-    const handle = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
-      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
-      const url = new URL(link.href, location.href);
-      if (url.origin !== location.origin || url.pathname !== '/projects' || url.search) return;
-      event.preventDefault(); event.stopPropagation();
-      router.push('/#projects', { scroll: false });
+  useLayoutEffect(() => {
+    if (pathname !== "/") return;
+    const resolve = () => {
+      if (!isJourneyViewport()) return;
+      const hash = location.hash;
+      if (hash === "#profile") router.replace("/profile");
+      if (hash === "#journal") router.replace("/projects#journal");
+      if (hash === "#projects") {
+        const selected = new URLSearchParams(location.search).get("selected");
+        if (selected) {
+          history.replaceState(history.state, "", location.search + "#featured");
+          document.getElementById("featured")?.scrollIntoView({ behavior: "instant" });
+        } else router.replace("/projects");
+      }
     };
-    document.addEventListener('click', handle, true);
-    return () => document.removeEventListener('click', handle, true);
-  }, [mobile, pathname, router]);
+    resolve();
+    window.addEventListener("hashchange", resolve);
+    return () => window.removeEventListener("hashchange", resolve);
+  }, [pathname, router]);
   return null;
 }

@@ -46,7 +46,7 @@ async function check(browser, width) {
       links.map((a) => !!document.getElementById(a.hash.slice(1))));
     assert.deepEqual(targets, [true, true, true]);
     await settle();
-    await click("main header a[data-turn=back]");
+    await click(phone ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]");
     await p.waitForURL((u) => u.searchParams.get("selected") === "workspace");
     await settle();
     assert.match(await p.locator(first).getAttribute("href"), /featured=workspace/);
@@ -55,7 +55,7 @@ async function check(browser, width) {
     await click("#working-note a");
     await p.waitForURL((u) => u.searchParams.get("method")?.endsWith("-plan"));
     await settle();
-    await click("main header a[data-turn=back]");
+    await click(phone ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]");
     await p.waitForURL((u) => u.hash === "#working");
     await settle();
     assert.match(await p.locator('#working [aria-pressed="true"]').innerText(), /策划/);
@@ -70,10 +70,12 @@ async function check(browser, width) {
       await p.goto(site + path);
       await settle();
       const index = '[aria-controls="contents-identity"]';
-      await click(index);
+      // A reload of the same history entry can already have the directory open.
+      if (await p.locator(index).getAttribute("aria-expanded") === "false") await click(index);
       await settle();
+      assert.equal(await p.locator(index).getAttribute("aria-expanded"), "true");
       const item = "#contents-identity a:first-of-type";
-      assert.equal(await p.locator("#contents-identity a").count(), 3);
+      assert.equal(await p.locator("#contents-identity a").count(), phone ? 4 : 3);
       const before = (await p.locator(item).boundingBox()).y;
       await click(item);
       await p.waitForURL("**/projects/identity/wujian?from=directory");
@@ -87,8 +89,8 @@ async function check(browser, width) {
         await p.waitForURL("**/projects/identity/wujian?from=directory");
         await settle();
       }
-      await click("main header a[data-turn=back]");
-      await p.waitForURL(phone ? "**/#projects" : "**/projects");
+      await click(phone ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]");
+      await p.waitForURL("**/projects");
       await settle();
       assert.equal(await p.locator(index).getAttribute("aria-expanded"), "true");
       const after = (await p.locator(item).boundingBox()).y;

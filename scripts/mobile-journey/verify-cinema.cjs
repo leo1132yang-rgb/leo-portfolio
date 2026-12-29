@@ -46,7 +46,9 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
       };
       await p.goto(base + "/");
       await p.waitForTimeout(680);
-      await swipe(Math.round(height * 0.76));
+      const cover = await p.locator('#home').boundingBox();
+      // Swipe the actual photograph, above the buttons along its bottom edge.
+      await swipe(Math.round(cover.height * .76));
       await p.locator("#home[data-scene=maldives]").waitFor();
       if (!phone) {
         await p.locator("#home button[aria-pressed=true]").first().press("ArrowRight");
@@ -58,8 +60,8 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
         await picks.locator('a[href*="featured=workspace"]').waitFor();
       }
       if (phone) {
-        await click(p.locator('#featured a[href="#projects"]'));
-        await p.waitForURL("**/#projects");
+        await click(p.locator('#featured a[href="/projects"]'));
+        await p.waitForURL("**/projects");
         await p.waitForTimeout(1200);
       } else {
         await p.goto(base + "/projects");
@@ -116,7 +118,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
       await shot("photo");
       await click(dialog.getByRole("link", { name: "进入项目" }));
       await p.waitForURL("**/projects/photography");
-      await click(p.locator("main header").getByRole("link", { name: "返回项目作品" }).first());
+      await click(p.locator(phone ? "header.site-nav" : "main header").getByRole("link", { name: "返回项目作品" }).first());
       await dialog.locator('[data-current=true][data-image="photography"]').waitFor();
       await click(button("关闭沉浸浏览"));
       await p.waitForTimeout(480);

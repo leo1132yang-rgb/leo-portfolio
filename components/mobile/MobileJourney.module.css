@@ -34,3 +34,27 @@
 .worldContent h2 {
   font-size: 32px;
 }
+
+.guide, .about { padding-block: 32px 36px; border-top: 1px solid var(--line); }
+.guide h2, .about h2 {
+  font: 400 clamp(24px, 7.4vw, 34px)/1.25 var(--serif);
+  letter-spacing: -.02em;
+}
+.guide h2 { margin-bottom: 10px; }
+.guide a, .about > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.guide a {
+  padding-block: 17px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.guide a + a { border-top: 1px solid var(--line); }
+.guide small { display: block; color: var(--sub); font-size: 14px; margin-top: 4px; }
+.guide svg, .about a svg { color: var(--gold); }
+.guide a:active { color: var(--gold); }
+.about > div a { min-height: 44px; }
+.about > section { margin-top: 18px; }

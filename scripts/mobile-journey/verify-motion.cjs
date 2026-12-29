@@ -53,6 +53,20 @@ async function check(browser, width) {
       await swipe(125, false);
       assert.match(await link.getAttribute("href"), /workspace/);
       await click('#featured [aria-label="上一件精选"]');
+      await settle();
+      const startY = await page.evaluate(() => scrollY);
+      for (const dy of [0, 30, 80, 150]) {
+        await client.send("Input.dispatchTouchEvent", {
+          type: dy ? "touchMove" : "touchStart",
+          touchPoints: [{ x: 150 + dy / 3, y: Math.round(point.y + 187) - dy }],
+        });
+        await page.waitForTimeout(35);
+      }
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await settle();
+      assert(await page.evaluate(() => scrollY) > startY + 60, "vertical pan stays native");
+      assert.match(await link.getAttribute("href"), /luanfeng/);
+      assert.equal(new URL(page.url()).pathname, "/");
     } else {
       const rows = page.locator("#projects a[data-on]");
       await rows.nth(2).focus();
@@ -83,14 +97,14 @@ async function check(browser, width) {
     await click(item);
     await page.waitForURL("**/projects/identity/wujian?from=directory");
     await settle();
-    await click("main header a[data-turn=back]");
-    await page.waitForURL(mobile ? "**/#projects" : "**/projects");
+    await click(mobile ? "header.site-nav a[data-turn=back]" : "main header a[data-turn=back]");
+    await page.waitForURL("**/projects");
     await settle();
     const after = (await page.locator(item).boundingBox()).y;
     assert(Math.abs(after - before) < 10, "directory location " + before + " -> " + after);
     if (supported) {
       const shots = await page.evaluate(() => window.shots);
-      if (reduced) assert.deepEqual(shots, []);
+      if (mobile || reduced) assert.deepEqual(shots, []);
       else assert(shots.at(-1) != null && Math.abs(shots.at(-1) - after) < 10, "snapshot " + shots);
     }
     await click(toggle);

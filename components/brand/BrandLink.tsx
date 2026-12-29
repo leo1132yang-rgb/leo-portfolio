@@ -1,11 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { isJourneyViewport } from "@/lib/mobileJourney";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from "react";
 
 type Pending = { path: string; commit: () => void; restore?: () => void };
 let pending: Pending | undefined;
+
+// A direct return should consume the detail entry. A shared URL or a detour
+// through another case must never send someone back to an unrelated page.
+let step: { from: string; to: string; length: number } | undefined;
+function forgetStep() { step = undefined; }
+
+// History entries hold the actual position. Only the explicit back action
+// after a detour through sibling projects needs the saved directory as fallback.
+let restoreDirectory = false;
+export function isDirectoryReturn() { return restoreDirectory; }
 let stopTransition: (() => void) | undefined;
 
 // In-page links and the full-screen film player handle their own movement.
@@ -59,9 +70,30 @@ export default function BrandLink({
       ref={anchor}
       onNavigate={(e) => {
         const routePath = typeof href === "string" ? href.split(/[?#]/)[0] : "";
+        if (isJourneyViewport()) {
+          if (typeof href !== "string" || !brandPath.test(routePath) || routePath === location.pathname) return;
+          restoreDirectory = false;
+          if (location.pathname === "/") {
+            history.replaceState({ ...history.state, leoHomeY: scrollY, leoHomeWidth: innerWidth }, "");
+          }
+          if (anchor.current?.dataset.turn === "back") {
+            e.preventDefault();
+            if (!href.includes("#working") && step?.to === location.pathname && step.from === routePath && step.length + 1 === history.length) {
+              router.back();
+            } else {
+              restoreDirectory = routePath === "/projects";
+              router.replace(href, { scroll });
+            }
+            forgetStep();
+          } else if (!replace && ["/", "/profile", "/projects"].includes(location.pathname)) {
+            step = { from: location.pathname, to: routePath, length: history.length };
+            window.addEventListener("popstate", forgetStep, { once: true });
+          } else forgetStep();
+          return;
+        }
         if (
           typeof href !== "string" ||
-          (href.includes("#") && anchor.current?.dataset.turn !== "back" && !href.includes("?from=directory") && href !== "/#projects") ||
+          (href.includes("#") && anchor.current?.dataset.turn !== "back" && !href.includes("?from=directory")) ||
           href.includes("#film-") ||
           (href.includes("?") && !/\?(featured|selected|profile|method|note|from|via)=/.test(href)) ||
           !brandPath.test(routePath) ||
@@ -136,9 +168,7 @@ export default function BrandLink({
               pending = { path: routePath, commit };
               // Never hold a screenshot while waiting for a slow network response.
               timeout = window.setTimeout(commit, 220);
-              // The mobile chapter itself restores the original link under the toolbar.
-              const chapter = href === "/#projects" || href === "/#profile";
-              router[replace ? "replace" : "push"](href, { scroll: chapter ? false : scroll });
+              router[replace ? "replace" : "push"](href, { scroll });
             }),
         );
         const cleanup = () => {

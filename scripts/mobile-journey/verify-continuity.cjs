@@ -35,7 +35,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
         const pick = p.locator("#featured a[href*='featured=']");
         assert.match(await pick.getAttribute("href"), /featured=luanfeng/);
         await choose(pick);
-        await choose(p.locator("main header").getByRole("link", { name: "返回首页精选" }));
+        await choose(p.locator(mobile ? "header.site-nav" : "main header").getByRole("link", { name: "返回首页精选" }));
         await p.waitForURL((u) => u.pathname === "/" && u.hash === "#featured");
         await settle();
         const touch = await p.context().newCDPSession(p);
@@ -57,7 +57,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
         await p.waitForURL((u) => u.pathname === "/" && u.hash === "#featured");
         await settle();
         assert.equal(await pick.locator("h3").innerText(), "香港印象");
-        assert(Math.abs((await p.locator("#featured").boundingBox()).y - 76) < 10);
+        assert(Math.abs((await p.locator("#featured").boundingBox()).y - 64) < 10);
       } else {
         const items = p.locator("#projects a[data-on]");
         await items.first().focus();
@@ -67,7 +67,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
         assert.equal(await items.last().getAttribute("data-on"), "true");
       }
       console.log(width, "selected");
-      await p.goto(base + (mobile ? "/#profile" : "/profile"));
+      await p.goto(base + ("/profile"));
       if (mobile) await p.reload();
       await settle();
       await p.locator("[data-profile-background][data-particles] canvas").waitFor();
@@ -91,7 +91,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
       await choose(btn("画册"));
       await settle();
       const trail = p.locator("header.site-nav a[data-turn=back]");
-      assert.match(await trail.getAttribute("href"), mobile ? /#profile/ : /profile#coordinate-02/);
+      assert.match(await trail.getAttribute("href"), /profile#coordinate-02/);
       await choose(trail);
       await related.waitFor();
       await settle();
@@ -104,7 +104,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
       const groups = p.locator("[data-discipline]");
       assert.equal(await groups.count(), 4);
       if (mobile) {
-        assert.equal(await btn("列表视图").getAttribute("aria-pressed"), "true");
+        assert.equal(await p.locator("[data-layout=list]").count(), 4);
       } else {
         for (const group of await groups.all()) {
           const covers = await group
@@ -126,10 +126,10 @@ const base = process.env.TEST_URL || "http://127.0.0.1:3000";
         await choose(p.locator("main a[href^='/cases/wechat-system']"));
         await p.waitForURL("**/cases/wechat-system?featured=workspace");
         await settle();
-        await choose(p.locator("main header a").first());
+        await choose(p.locator(mobile ? "header.site-nav a[data-turn=back]" : "main header a").first());
         await p.waitForURL("**/projects/platform?featured=workspace");
         await settle();
-        await choose(p.locator("main header a").first());
+        await choose(p.locator(mobile ? "header.site-nav a[data-turn=back]" : "main header a").first());
         await p.waitForURL((u) => u.pathname === "/" && u.hash === (mobile ? "#featured" : "#projects"));
         await settle();
         assert.equal(

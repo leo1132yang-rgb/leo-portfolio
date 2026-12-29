@@ -72,7 +72,9 @@ async function verify(page, phone) {
   assert.equal(await dialog.locator("a[data-selected]").count(), 6);
   await click(dialog.locator('a[data-selected][href="/cases/okx"]'));
   await page.waitForURL("**/cases/okx");
+  if (phone) await click(button("打开探索导航"));
   await click(button("EN"));
+  if (phone) await click(button("Close navigation"));
   await click(button("Search work"));
   await search.fill("香港印象");
   await result.waitFor();
@@ -81,7 +83,9 @@ async function verify(page, phone) {
   await dialog.locator("video").waitFor();
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
+  if (phone) await click(button("Open explore navigation"));
   await click(button("CN"));
+  if (phone) await click(button("关闭导航"));
   await click(button("搜索作品"));
   await search.fill("青海湖");
   await result.waitFor();
@@ -105,7 +109,7 @@ async function verify(page, phone) {
       document.querySelectorAll(".projects-gallery__card").length === 12,
   );
   await cards.last().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  await click(button("列表视图"));
+  if (!phone) await click(button("列表视图"));
   await click(button("画廊视图"));
   await click(page.locator(".projects-gallery__filters").getByRole("button", { name: "影像与写作", exact: true }));
   await page.waitForFunction(() => {

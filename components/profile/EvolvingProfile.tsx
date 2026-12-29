@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLanguage } from "../LanguageProvider";
 import { Arrow, BrandHeader, BrandFooter } from "../brand/Brand";
 import { getProfileArchive } from "@/data/profileArchiveCopy";
+import { useMobileViewport } from "@/hooks/useMobileViewport";
 import { readJourney } from "@/lib/mobileJourney";
 import { MethodNotes } from "../brand/MethodNotes";
 import { ParticlePortrait } from "./ParticlePortrait";
@@ -47,6 +48,7 @@ export function EvolvingProfile({ embedded = false }: { embedded?: boolean } = {
     ...entry,
     scene: "/profile/stage-" + entry.number + "-" + artwork[i] + ".webp",
   }));
+  const phone = useMobileViewport();
   const current = frames.at(-1)!;
   const Title = embedded ? "h2" : "h1";
   const returning = useRef(false);
@@ -209,7 +211,7 @@ export function EvolvingProfile({ embedded = false }: { embedded?: boolean } = {
                   <li data-timeline-entry key={entry.id} id={"coordinate-" + entry.number}>
                     <details
                       className={s.record + " " + b.approach}
-                      open={!embedded && entry === current ? true : undefined}
+                      open={!embedded && !phone && entry === current ? true : undefined}
                     >
                       <summary>
                         <img loading="lazy" alt="" className={s.scene} src={entry.scene} />

@@ -106,6 +106,20 @@ export function WorkPage({ id, title, intro, section, eyebrow, event, series, ch
           title: title ?? project.title[language],
           art: items[index].image,
         }}
+        phoneTools={
+          origin ? (
+            <Link className={s.phoneIndex} href={event ? eventList : series ? "/projects/" + id : catalogueHref}>
+              {event || series ? (cn ? "看合集" : "Series") : (cn ? "全部作品" : "All work")}
+            </Link>
+          ) : (
+            <div className={s.phoneIndex}>
+              <WorkFinder scope={series ? "studio" : event ? "events" : "projects"}
+                current={items[index].href} directory={directory}>
+                <span>{cn ? "同组" : "Group"} {index + 1}/{items.length}</span>
+              </WorkFinder>
+            </div>
+          )
+        }
       />
       <main className={b.wrap + " " + s.work}>
         <header className={s.heading} data-feature={wuwangCase || undefined}>
